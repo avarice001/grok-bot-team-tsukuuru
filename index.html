@@ -111,19 +111,26 @@ a{color:var(--cyan)}
    linear-gradient(90deg, rgba(56,189,248,.05) 1px, transparent 1px);
   background-size:44px 44px; background-color:#0a1322; touch-action:none}
 @media(max-width:600px){ .graph-wrap{height:480px} }
-.graph-wrap svg{position:absolute; inset:0; width:100%; height:100%}
+.graph-wrap svg{position:absolute; inset:0; width:100%; height:100%; z-index:1}
+#nodeLayer{position:absolute; inset:0; z-index:5; pointer-events:none}
 .linkhit{stroke:transparent; stroke-width:18; fill:none; cursor:pointer; pointer-events:stroke}
 .linkbase{fill:none; pointer-events:none}
 .flowchev{fill:none; pointer-events:none; stroke-linecap:round; stroke-linejoin:round}
-.node{position:absolute; width:136px; margin-left:-68px; margin-top:-30px; text-align:center; cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; z-index:3}
+.node{position:absolute; width:136px; margin-left:-68px; margin-top:-30px; text-align:center; cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; z-index:5; pointer-events:auto; touch-action:none}
 .node:active{cursor:grabbing}
 .node .avatar{width:60px;height:60px;border-radius:50%; margin:0 auto; display:flex;align-items:center;justify-content:center; font-size:28px; border:3px solid rgba(255,255,255,.85); overflow:hidden; background:#334155; position:relative}
 .node .avatar img{width:100%;height:100%;object-fit:cover}
 .node.selected .avatar{box-shadow:0 0 0 4px rgba(56,189,248,.55), 0 0 20px rgba(56,189,248,.5)}
 .node.connecting .avatar{box-shadow:0 0 0 4px rgba(251,191,36,.7)}
-.node .nname{font-weight:800; font-size:14.5px; margin-top:5px; text-shadow:0 2px 6px #000; word-break:break-word}
-.node .nrole{color:#b8cbe2; font-size:11.5px; text-shadow:0 2px 6px #000; word-break:break-word}
+.node .nname{font-weight:800; font-size:14.5px; margin:5px auto 0; padding:1px 7px; max-width:136px; background:rgba(7,13,26,.78); border-radius:8px; text-shadow:0 1px 3px #000; word-break:break-word; line-height:1.35}
+.node .nrole{color:#cfe2f5; font-size:11.5px; margin:2px auto 0; padding:1px 7px; max-width:136px; background:rgba(7,13,26,.68); border-radius:8px; text-shadow:0 1px 3px #000; word-break:break-word; line-height:1.35}
 .node.staged{position:static; margin:0; width:96px; cursor:pointer}
+@media(max-width:600px){
+  .node{width:118px; margin-left:-59px; margin-top:-26px}
+  .node .avatar{width:52px;height:52px;font-size:24px}
+  .node .nname{font-size:13px; max-width:118px}
+  .node .nrole{font-size:11px; max-width:118px}
+}
 /* right detail */
 .detail h2{font-size:21px; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
 .detail .kind{color:var(--muted); font-size:13px; margin-top:2px}
@@ -144,17 +151,22 @@ a{color:var(--cyan)}
 .notebox{border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:12px; font-size:13px}
 .notebox .t{font-weight:700; margin-bottom:4px}
 /* org chart */
-.org-wrap{overflow-x:auto; padding:8px 4px 4px}
-.org-tree{display:flex; flex-direction:column; align-items:center; gap:0; min-width:520px}
-.org-level{display:flex; gap:22px; justify-content:center; flex-wrap:wrap}
-.org-conn{width:2px; height:26px; background:var(--yellow)}
-.org-hbar{height:3px; background:var(--yellow); margin:0 auto}
-.org-card{text-align:center; width:128px; padding:6px 2px; cursor:pointer}
+.org-wrap{overflow:hidden; padding:8px 4px 4px}
+.org-tree{display:flex; flex-direction:column; align-items:center; gap:0; width:100%}
+.org-level{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; width:100%}
+.org-conn{width:2px; height:26px; background:var(--yellow); flex:none}
+.org-conn.short{height:14px}
+.org-hbar{height:3px; background:var(--yellow); margin:0 auto; max-width:92%}
+.org-card{text-align:center; flex:1 1 128px; max-width:168px; min-width:118px; padding:10px 8px; cursor:pointer; background:var(--panel); border:1.5px solid var(--line2); border-radius:14px; margin:4px 0; box-sizing:border-box}
 .org-card .avatar{width:56px;height:56px;border-radius:50%; margin:0 auto; display:flex;align-items:center;justify-content:center; font-size:26px; border:3px solid rgba(255,255,255,.85); overflow:hidden}
 .org-card .avatar img{width:100%;height:100%;object-fit:cover}
-.org-card .nname{font-weight:800; margin-top:4px; font-size:14px}
-.org-card .nrole{color:var(--muted); font-size:11.5px}
-.org-card .ndesc{color:var(--muted2); font-size:11px}
+.org-card .nname{font-weight:800; margin-top:4px; font-size:14px; word-break:break-word; line-height:1.4}
+.org-card .nrole{color:var(--muted); font-size:11.5px; word-break:break-word; line-height:1.45}
+.org-card .ndesc{color:var(--muted2); font-size:11px; word-break:break-word; line-height:1.45}
+@media(max-width:600px){
+  .org-card{flex-basis:calc(50% - 10px); max-width:calc(50% - 7px); min-width:0}
+  .org-level{gap:10px}
+}
 /* ER */
 .er-wrap{position:relative; height:560px; background:#0a1322; border-radius:12px; overflow:hidden;
   background-image:linear-gradient(rgba(56,189,248,.05) 1px, transparent 1px),linear-gradient(90deg, rgba(56,189,248,.05) 1px, transparent 1px); background-size:44px 44px}
@@ -165,6 +177,11 @@ a{color:var(--cyan)}
 .er-card .eh .eicon img{width:100%;height:100%;object-fit:cover}
 .er-card ul{margin:6px 0 10px; padding:0 12px 0 26px; font-size:12.5px; color:#c7d6ea; line-height:1.7}
 .er-rel{position:absolute; transform:translate(-50%,-50%); background:#0b1426; border:1px solid var(--line); border-radius:99px; padding:2px 10px; font-size:11px; font-weight:700; z-index:3; white-space:nowrap}
+/* ER: 狭い幅では重ねずに縦に積む（JSが付けるクラスと、画面幅の両方で切り替える） */
+.er-wrap.er-stacked{height:auto !important; padding:10px}
+.er-wrap.er-stacked svg{display:none}
+.er-wrap.er-stacked .er-card{position:static; width:100%; margin-bottom:10px}
+.er-wrap.er-stacked .er-rel{position:static; display:inline-block; transform:none; margin:0 6px 10px 0}
 /* skills */
 .skills-grid{display:grid; grid-template-columns:280px minmax(0,1fr); gap:12px}
 @media(max-width:760px){ .skills-grid{grid-template-columns:1fr} }
@@ -228,7 +245,7 @@ html.is-mac .modal-x{right:auto; left:12px}
   .org-tree{min-width:0}
 }
 /* ===== amoeba sync character (今の状態を同期) ===== */
-.amoeba{position:absolute; width:104px; margin-left:-52px; margin-top:-46px; z-index:6; text-align:center; cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none}
+.amoeba{position:absolute; width:104px; margin-left:-52px; margin-top:-46px; z-index:2; text-align:center; cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none}
 .amoeba .amoeba-body{width:84px; height:76px; margin:0 auto; position:relative; filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .amoeba svg{width:100%; height:100%; display:block; overflow:visible}
 .amoeba .blob{fill:#0a0e15; stroke:#e8eef7; stroke-width:2.5; transition:fill .45s, stroke .45s}
@@ -1224,9 +1241,8 @@ function renderBotList(){
 }
 function assignBot(id){
   var b=botById(id); if(!b||b.assigned) return;
-  var count=state.bots.filter(function(x){return x.assigned;}).length;
   b.assigned=true;
-  if(b.x===50 && b.y===50){ b.x=30+(count%5)*11; b.y=58+(count%3)*10; }
+  placeBotFree(b);
   state.selectedBot=b.id; state.selectedLink=null; save(); renderAll(); toast(b.name+t_("toastAssignedSuffix"));
 }
 function renderLists(){ renderTeamList(); renderBotList(); }
@@ -1236,8 +1252,175 @@ function renderStaging(){ /* 追加スペースは廃止。未配属Botはボッ
 var drag=null, suppressClickUntil=0, lastNodeClick={id:null,t:0};
 function suppressNodeClick(){ return Date.now()<suppressClickUntil; }
 function nodePos(b, wrap){ return { x: b.x/100*wrap.clientWidth, y: b.y/100*wrap.clientHeight }; }
+/* ---- 相関図の自動配置：重なり解消（手で置いた位置はなるべく尊重する） ----
+   Node footprint: desktop 136px wide / mobile 118px, height incl. name+role ~118px.
+   Positions are stored as % of the wrap; all collision math is done in px. */
+function graphWrapEl(){ return document.getElementById("graphWrap"); }
+function nodeFootprint(W){ return W<=600 ? {w:128, h:118} : {w:150, h:122}; }
+function graphSize(){
+  var wrap=graphWrapEl();
+  var W=(wrap && wrap.clientWidth) || Math.min(window.innerWidth||800, 900);
+  var H=(wrap && wrap.clientHeight) || 560;
+  if(W<200) W=window.innerWidth||800;
+  if(H<200) H=560;
+  return {W:W, H:H};
+}
+function clampBotPx(px, py, W, H){
+  var fp=nodeFootprint(W);
+  var minX=fp.w/2+4, maxX=Math.max(minX, W-fp.w/2-4);
+  var minY=40, maxY=Math.max(minY, H-88);
+  return { x:Math.min(maxX, Math.max(minX, px)), y:Math.min(maxY, Math.max(minY, py)) };
+}
+function botPx(b, W, H){
+  var x=(typeof b.x==="number" && isFinite(b.x))? b.x : 50;
+  var y=(typeof b.y==="number" && isFinite(b.y))? b.y : 50;
+  return clampBotPx(x/100*W, y/100*H, W, H);
+}
+function pxToBotPos(px, py, W, H){
+  return { x:Math.round(px/W*1000)/10, y:Math.round(py/H*1000)/10 };
+}
+function inReservedZone(px, py, W, H){
+  /* 左上・右上の丸ボタンと、右下の「設計図を出力する」ボタンの上には置かない */
+  if(px<96 && py<104) return true;
+  if(px>W-96 && py<104) return true;
+  if(px>W-196 && py>H-76) return true;
+  return false;
+}
+function overlapsPlaced(px, py, placed, W){
+  var fp=nodeFootprint(W);
+  for(var i=0;i<placed.length;i++){
+    if(Math.abs(placed[i].x-px) < fp.w-6 && Math.abs(placed[i].y-py) < fp.h-6) return true;
+  }
+  return false;
+}
+function isFreePx(px, py, placed, W, H){
+  var c=clampBotPx(px, py, W, H);
+  if(Math.abs(c.x-px)>0.6 || Math.abs(c.y-py)>0.6) return false;
+  if(inReservedZone(px, py, W, H)) return false;
+  return !overlapsPlaced(px, py, placed, W);
+}
+function graphCandidates(W, H){
+  /* 候補点：細かい格子＋四隅・端の点。中央に置かれたBotがあっても、
+     斜め方向の空きまで見つけられるようにする */
+  var fp=nodeFootprint(W);
+  var list=[];
+  var x0=fp.w/2+6, x1=W-fp.w/2-6, y0=46, y1=H-92;
+  var stepX=Math.max(18, Math.round(fp.w/3)), stepY=Math.max(18, Math.round(fp.h/3));
+  for(var y=y0; y<=y1+1; y+=stepY){ for(var x=x0; x<=x1+1; x+=stepX){ list.push({x:Math.min(x,x1), y:Math.min(y,y1)}); } }
+  list.push({x:x0, y:y0}); list.push({x:x1, y:y0}); list.push({x:x0, y:y1}); list.push({x:x1, y:y1});
+  list.push({x:(x0+x1)/2, y:y0}); list.push({x:(x0+x1)/2, y:y1}); list.push({x:x0, y:(y0+y1)/2}); list.push({x:x1, y:(y0+y1)/2});
+  list.push({x:(x0+x1)/2, y:(y0+y1)/2});
+  return list;
+}
+function findFreePx(preferred, placed, W, H){
+  if(isFreePx(preferred.x, preferred.y, placed, W, H)) return {x:preferred.x, y:preferred.y};
+  var cands=graphCandidates(W, H);
+  var free=cands.filter(function(c){ return isFreePx(c.x, c.y, placed, W, H); });
+  if(!free.length) return null;
+  free.sort(function(a,b){
+    var da=Math.hypot(a.x-preferred.x, a.y-preferred.y), db=Math.hypot(b.x-preferred.x, b.y-preferred.y);
+    return da-db;
+  });
+  return free[0];
+}
+function graphNeededHeight(count, W){
+  var fp=nodeFootprint(W);
+  var usableW=Math.max(fp.w, W-16);
+  var cols=Math.max(1, Math.floor((usableW+10)/(fp.w)));
+  var rows=Math.max(1, Math.ceil(count/cols));
+  return Math.max(W<=600?480:560, rows*fp.h + 118);
+}
+function ensureGraphHeight(count){
+  /* 必要な時だけ伸ばす（縮めると既存Botのピクセル位置がずれるため） */
+  var wrap=graphWrapEl(); if(!wrap) return;
+  var sz=graphSize();
+  var need=graphNeededHeight(count, sz.W);
+  var cur=parseInt(wrap.style.height,10) || sz.H;
+  if(need>cur) wrap.style.height=need+"px";
+}
+function placedOfBots(bots, W, H){ return bots.map(function(b){ return botPx(b, W, H); }); }
+/* 配属済みBot全体の重なりを解消する。先に置かれたBotを優先し、重なるBotだけを
+   元の位置に一番近い空き場所へ最小限ずらす。変わったら true を返す。 */
+var _resolvingLayout=false;
+function growGraphHeight(newH){
+  /* 図を縦に伸ばす。既存Botはピクセル位置を保ったまま％を換算し直すので、
+     伸ばしたことで配置が崩れることはない */
+  var sz=graphSize(), W=sz.W, H=sz.H;
+  if(newH<=H) return;
+  state.bots.forEach(function(b){
+    if(!b.assigned) return;
+    var p=botPx(b, W, H); var np=pxToBotPos(p.x, p.y, W, newH); b.x=np.x; b.y=np.y;
+  });
+  var wrap=graphWrapEl(); if(wrap) wrap.style.height=newH+"px";
+}
+function resolveGraphLayout(){
+  if(_resolvingLayout) return false;
+  var bots=state.bots.filter(function(b){return b.assigned;});
+  if(!bots.length) return false;
+  _resolvingLayout=true;
+  try{
+    ensureGraphHeight(bots.length);
+    var changed=false;
+    for(var attempt=0; attempt<4; attempt++){
+      var sz=graphSize(), W=sz.W, H=sz.H;
+      var placed=[], newPos={}, unplaced=false;
+      bots.forEach(function(b){
+        var cur=botPx(b, W, H);
+        var spot=findFreePx(cur, placed, W, H);
+        if(!spot){ unplaced=true; spot=cur; }
+        placed.push(spot); newPos[b.id]=spot;
+      });
+      if(unplaced && attempt<3){
+        growGraphHeight(H+nodeFootprint(W).h+36);
+        changed=true;
+        continue;
+      }
+      bots.forEach(function(b){
+        var np=pxToBotPos(newPos[b.id].x, newPos[b.id].y, W, H);
+        if(typeof b.x!=="number" || Math.abs(b.x-np.x)>0.05 || typeof b.y!=="number" || Math.abs(b.y-np.y)>0.05){ b.x=np.x; b.y=np.y; changed=true; }
+      });
+      break;
+    }
+    return changed;
+  } finally { _resolvingLayout=false; }
+}
+/* 新しく配属するBotを、他のBotと重ならない空き場所へ置く */
+function placeBotFree(b){
+  var others=state.bots.filter(function(x){return x.assigned && x.id!==b.id;});
+  ensureGraphHeight(others.length+1);
+  var sz=graphSize(), W=sz.W, H=sz.H;
+  var placed=placedOfBots(others, W, H);
+  var hasPos=(typeof b.x==="number" && typeof b.y==="number" && !(b.x===50 && b.y===50));
+  var pref=hasPos? botPx(b, W, H) : {x:W/2, y:H/2};
+  var spot=findFreePx(pref, placed, W, H);
+  if(!spot){
+    /* 空きが無い場合は一旦中央に置き、全体の重なり解消（必要なら図を伸ばす）に任せる */
+    b.x=50; b.y=50; resolveGraphLayout(); return;
+  }
+  var np=pxToBotPos(spot.x, spot.y, W, H); b.x=np.x; b.y=np.y;
+}
+/* 配置を初期化：配属済みBotを格子状に均等へ並べ直す */
+function resetGraphLayout(){
+  var bots=state.bots.filter(function(b){return b.assigned;});
+  if(!bots.length) return;
+  ensureGraphHeight(bots.length);
+  var sz=graphSize(), W=sz.W, H=sz.H;
+  var fp=nodeFootprint(W);
+  var cols=Math.max(1, Math.floor((W-8)/(fp.w)));
+  var rows=Math.ceil(bots.length/cols);
+  var cellW=W/cols, cellH=Math.max(fp.h+8, (H-30)/Math.max(1,rows));
+  bots.forEach(function(b, i){
+    var col=i%cols, row=Math.floor(i/cols);
+    var px=cellW*col+cellW/2, py=44+cellH*row+cellH/2-22;
+    var c=clampBotPx(px, py, W, H);
+    var np=pxToBotPos(c.x, c.y, W, H); b.x=np.x; b.y=np.y;
+  });
+  /* 格子でも隅の予約ゾーン等で重なった場合は最後に解消する */
+  resolveGraphLayout();
+}
 function renderGraph(){
   var wrap=document.getElementById("graphWrap"), layer=document.getElementById("nodeLayer");
+  if(resolveGraphLayout()) save();
   var q=(document.getElementById("searchBot").value||"").trim();
   var kf=document.getElementById("filterKind").value;
   layer.innerHTML="";
@@ -1302,8 +1485,9 @@ function startDrag(ev, b, el){
     var dx=e.clientX-drag.sx, dy=e.clientY-drag.sy;
     if(Math.abs(dx)+Math.abs(dy)>4){ drag.moved=true; clearTimeout(lpTimer); }
     var r=wrap.getBoundingClientRect();
-    b.x=Math.min(94, Math.max(6, (e.clientX-r.left)/r.width*100));
-    b.y=Math.min(92, Math.max(8, (e.clientY-r.top)/r.height*100));
+    var c=clampBotPx(e.clientX-r.left, e.clientY-r.top, r.width, r.height);
+    var np=pxToBotPos(c.x, c.y, r.width, r.height);
+    b.x=np.x; b.y=np.y;
     el.style.left=b.x+"%"; el.style.top=b.y+"%";
     drawLinks();
   }
@@ -1330,20 +1514,42 @@ function renderOrg(){
     bots.forEach(function(b,i){ if(b) lv.appendChild(card(b, descs&&descs[i])); });
     return lv;
   }
-  function conn(){ var c=document.createElement("div"); c.className="org-conn"; return c; }
-  var master=botById("master"), director=botById("director"), llm=botById("localllm"), tool=botById("tool");
-  if(master) tree.appendChild(level([master],[t_("orgDescMaster")]));
-  tree.appendChild(conn());
-  if(director) tree.appendChild(level([director],[t_("orgDescDirector")]));
-  var workers=["kumitate","kezuri","egaki","oboe"].map(botById).filter(Boolean);
-  // include any other assigned grok bots not in fixed list
-  state.bots.forEach(function(b){ if(b.assigned && b.kind==="grok" && ["director","kumitate","kezuri","egaki","oboe"].indexOf(b.id)===-1) workers.push(b); });
-  if(workers.length){
-    var bar=document.createElement("div"); bar.className="org-hbar"; bar.style.width=Math.min(90, workers.length*24)+"%"; tree.appendChild(bar);
-    tree.appendChild(level(workers, workers.map(function(b){return b.detail||"";})));
+  function conn(short){ var c=document.createElement("div"); c.className="org-conn"+(short?" short":""); return c; }
+  /* 配属済みのBotだけを、階層ごとに集める（固定ID以外・他種別のBotも落とさない） */
+  var assigned=state.bots.filter(function(b){return b.assigned;});
+  function isDirectorLike(b){ return b.id==="director" || /指示|統括|まとめ|監督|director|lead/i.test((b.role||"")+" "+(b.name||"")); }
+  var masters=assigned.filter(function(b){return b.id==="master" || b.kind==="person";});
+  var rest1=assigned.filter(function(b){return masters.indexOf(b)===-1;});
+  var directors=rest1.filter(isDirectorLike);
+  var rest2=rest1.filter(function(b){return directors.indexOf(b)===-1;});
+  var workers=rest2.filter(function(b){return b.kind==="grok";});
+  var others=rest2.filter(function(b){return b.kind!=="grok";});
+  /* 1行に入れる数：スマホ幅では2、狭いタブレットでは3、それ以外は4。
+     入り切らない分は行を分けるので、カード同士が重なったり潰れたりしない。 */
+  var wrapEl=document.querySelector(".org-wrap");
+  var wrapW=(wrapEl && wrapEl.clientWidth) || window.innerWidth || 800;
+  var perRow= wrapW<560 ? 2 : (wrapW<900 ? 3 : 4);
+  function appendLevel(bots, descs, withBar){
+    if(!bots.length) return;
+    for(var i=0;i<bots.length;i+=perRow){
+      var chunk=bots.slice(i, i+perRow);
+      var chunkDescs=(descs||[]).slice(i, i+perRow);
+      if(withBar && i===0){
+        var bar=document.createElement("div"); bar.className="org-hbar"; bar.style.width=Math.min(92, chunk.length*26)+"%"; tree.appendChild(bar);
+      } else if(i>0){
+        tree.appendChild(conn(true));
+      }
+      tree.appendChild(level(chunk, chunkDescs));
+    }
   }
-  var bottom=[llm, tool].filter(Boolean);
-  if(bottom.length){ tree.appendChild(conn()); tree.appendChild(level(bottom, bottom.map(function(b){return b.detail||"";}))); }
+  var shown=false;
+  if(masters.length){ appendLevel(masters, masters.map(function(){return t_("orgDescMaster");}), false); shown=true; }
+  if(directors.length){ if(shown) tree.appendChild(conn()); appendLevel(directors, directors.map(function(){return t_("orgDescDirector");}), false); shown=true; }
+  if(workers.length){ if(shown) tree.appendChild(conn()); appendLevel(workers, workers.map(function(b){return b.detail||"";}), true); shown=true; }
+  if(others.length){ if(shown) tree.appendChild(conn()); appendLevel(others, others.map(function(b){return b.detail||"";}), false); shown=true; }
+  if(!assigned.length){
+    var empty=document.createElement("div"); empty.className="list-empty"; empty.style.textAlign="center"; empty.textContent=t_("noBotsList"); tree.appendChild(empty);
+  }
 }
 
 /* ================= ER diagram ================= */
@@ -1365,26 +1571,67 @@ var ER_RELS=[
   {a:"bot", b:"usage", label:"1：N 記録", labelEn:"1:N Records", lx:60, ly:58}
 ];
 var erIconTarget=null;
-function erLeft(e, W){ return Math.max(4, Math.min(e.x/100*W, W-180)); }
-function erCenter(e, W, H){ return {x: erLeft(e,W)+86, y:(e.y+11)/100*H}; }
 function renderER(){
   var wrap=document.getElementById("erWrap"), layer=document.getElementById("erLayer"), svg=document.getElementById("erSvg");
-  var W=wrap.clientWidth||800, H=wrap.clientHeight||560;
-  svg.setAttribute("viewBox","0 0 "+W+" "+H);
-  var byKey={}; ER_ENTITIES.forEach(function(e){byKey[e.key]=e;});
-  var lines="";
-  ER_RELS.forEach(function(r){ var a=erCenter(byKey[r.a],W,H), b=erCenter(byKey[r.b],W,H); lines+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#5b87b5" stroke-width="2"/>'; });
-  svg.innerHTML=lines;
-  layer.innerHTML="";
+  var W=wrap.clientWidth||800;
+  var CARD_W=172, GAP=20, PAD=14;
+  /* 狭い幅（スマホ・詳細パネル併置で主パネルが狭い場合）は重ねず縦に積む */
+  var stacked = W < 620;
+  wrap.classList.toggle("er-stacked", stacked);
+  layer.innerHTML=""; svg.innerHTML="";
+  var cardEls={};
   ER_ENTITIES.forEach(function(e){
-    var d=document.createElement("div"); d.className="er-card"; if(W>=760){ d.style.left=erLeft(e,W)+"px"; } else { d.style.left=e.x+"%"; } d.style.top=e.y+"%"; d.style.borderColor=e.color;
+    var d=document.createElement("div"); d.className="er-card"; d.style.borderColor=e.color;
     var icon = imgHTML(state.erIcons[e.key]) || esc(e.icon);
     d.innerHTML='<div class="eh" style="background:'+e.color+'"><span class="eicon" data-ericon="'+e.key+'" title="アイコンを変更">'+icon+'</span>'+esc(curLang()==="en"&&e.nameEn?e.nameEn:e.name)+'</div><ul>'+(curLang()==="en"&&e.fieldsEn?e.fieldsEn:e.fields).map(function(f){return "<li>"+esc(f)+"</li>";}).join("")+"</ul>";
-    layer.appendChild(d);
+    layer.appendChild(d); cardEls[e.key]=d;
   });
-  ER_RELS.forEach(function(r){
-    var s=document.createElement("div"); s.className="er-rel"; s.style.left=r.lx+"%"; s.style.top=r.ly+"%"; s.textContent=curLang()==="en"&&r.labelEn?r.labelEn:r.label; layer.appendChild(s);
-  });
+  if(stacked){
+    wrap.style.height="";
+    ER_RELS.forEach(function(r){
+      var s=document.createElement("div"); s.className="er-rel"; s.textContent=(curLang()==="en"&&r.labelEn?r.labelEn:r.label)+"： "+(curLang()==="en"?(ER_ENTITIES.filter(function(e){return e.key===r.a;})[0].nameEn):(ER_ENTITIES.filter(function(e){return e.key===r.a;})[0].name))+" → "+(curLang()==="en"?(ER_ENTITIES.filter(function(e){return e.key===r.b;})[0].nameEn):(ER_ENTITIES.filter(function(e){return e.key===r.b;})[0].name)); layer.appendChild(s);
+    });
+  } else {
+    /* 格子配置：列数は幅から決め、行の高さは実測の最大値に合わせるので
+       項目数が違うカード同士でも絶対に重ならない */
+    var cols=Math.max(2, Math.min(ER_ENTITIES.length, Math.floor((W-PAD*2+GAP)/(CARD_W+GAP))));
+    var rows=Math.ceil(ER_ENTITIES.length/cols);
+    /* まず置いて高さを実測する */
+    ER_ENTITIES.forEach(function(e, i){
+      var d=cardEls[e.key];
+      var col=i%cols, row=Math.floor(i/cols);
+      d.style.left=(PAD+col*(CARD_W+GAP))+"px";
+      d.style.top=(PAD+row*(200+GAP))+"px";
+    });
+    var rowH=[];
+    ER_ENTITIES.forEach(function(e, i){
+      var row=Math.floor(i/cols);
+      var h=cardEls[e.key].offsetHeight||180;
+      rowH[row]=Math.max(rowH[row]||0, h);
+    });
+    var rowTop=[], acc=PAD;
+    for(var r2=0;r2<rows;r2++){ rowTop[r2]=acc; acc+=(rowH[r2]||180)+GAP; }
+    var totalH=acc-GAP+PAD;
+    wrap.style.height=totalH+"px";
+    ER_ENTITIES.forEach(function(e, i){
+      var row=Math.floor(i/cols);
+      cardEls[e.key].style.top=rowTop[row]+"px";
+    });
+    svg.setAttribute("viewBox","0 0 "+W+" "+totalH);
+    function centerOf(key){
+      var d=cardEls[key];
+      return { x:(parseFloat(d.style.left)||0)+(d.offsetWidth||CARD_W)/2, y:(parseFloat(d.style.top)||0)+(d.offsetHeight||180)/2 };
+    }
+    var lines="";
+    ER_RELS.forEach(function(r){ var a=centerOf(r.a), b=centerOf(r.b); lines+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#5b87b5" stroke-width="2"/>'; });
+    svg.innerHTML=lines;
+    ER_RELS.forEach(function(r){
+      var a=centerOf(r.a), b=centerOf(r.b);
+      var s=document.createElement("div"); s.className="er-rel";
+      s.style.left=((a.x+b.x)/2)+"px"; s.style.top=((a.y+b.y)/2)+"px";
+      s.textContent=curLang()==="en"&&r.labelEn?r.labelEn:r.label; layer.appendChild(s);
+    });
+  }
   layer.querySelectorAll("[data-ericon]").forEach(function(el){
     el.addEventListener("click", function(){ erIconTarget=el.getAttribute("data-ericon"); document.getElementById("erIconFile").click(); });
   });
@@ -1480,7 +1727,7 @@ document.getElementById("btnBackFromSkills").addEventListener("click", function(
 document.getElementById("searchBot").addEventListener("input", renderGraph);
 document.getElementById("filterKind").addEventListener("change", renderGraph);
 document.getElementById("btnResetLayout").addEventListener("click", function(){
-  var def=defaultState(); def.bots.forEach(function(db){ var b=botById(db.id); if(b){ b.x=db.x; b.y=db.y; } }); save(); renderGraph(); toast(t_("toastLayoutReset"));
+  resetGraphLayout(); save(); renderGraph(); toast(t_("toastLayoutReset"));
 });
 
 /* ================= Link button: explanation window only ================= */
@@ -1506,10 +1753,8 @@ function closeBotAction(){ document.getElementById("botActionOverlay").classList
 document.getElementById("btnBotActionCancel").addEventListener("click", closeBotAction);
 document.getElementById("btnBotAssign").addEventListener("click", function(){
   var b=actionBotId? botById(actionBotId) : null; if(!b) return;
-  var count=state.bots.filter(function(x){return x.assigned;}).length;
   b.assigned=true;
-  // 既定位置（50,50）に重ならないよう少しずらして配置する
-  if(b.x===50 && b.y===50){ b.x=30+(count%5)*11; b.y=58+(count%3)*10; }
+  placeBotFree(b);
   state.selectedBot=b.id; state.selectedLink=null;
   save(); closeBotAction(); renderAll(); setView("graph");
   toast(b.name+t_("toastAssignedSuffix"));
@@ -1591,14 +1836,14 @@ function collectProfile(){
 }
 document.getElementById("btnProfileDraft").addEventListener("click", function(){
   var v=collectProfile();
-  if(editingBotId){ var b=botById(editingBotId); Object.assign(b, v); if(profileImg) b.img=profileImg; }
-  else { state.bots.push(Object.assign({id:"bot"+Date.now(), detail:v.role, emoji:"🤖", color:"#38bdf8", x:50, y:50, accessFrom:"—", skills:[]}, v, profileImg?{img:profileImg}:{})); }
+  if(editingBotId){ var b=botById(editingBotId); var wasAssigned=b.assigned; Object.assign(b, v); if(profileImg) b.img=profileImg; if(b.assigned) placeBotFree(b); }
+  else { var nb1=Object.assign({id:"bot"+Date.now(), detail:v.role, emoji:"🤖", color:"#38bdf8", x:50, y:50, accessFrom:"—", skills:[]}, v, profileImg?{img:profileImg}:{}); state.bots.push(nb1); if(nb1.assigned) placeBotFree(nb1); }
   save(); closeProfile(); renderAll(); toast(t_("toastDraftBrowser"));
 });
 document.getElementById("btnProfileCreate").addEventListener("click", function(){
   var v=collectProfile();
-  if(editingBotId){ var b=botById(editingBotId); Object.assign(b, v); if(profileImg) b.img=profileImg; state.selectedBot=b.id; }
-  else { var nb=Object.assign({id:"bot"+Date.now(), detail:v.role, emoji:"🤖", color:"#38bdf8", x:50, y:50, accessFrom:"—", skills:[]}, v, profileImg?{img:profileImg}:{}); state.bots.push(nb); state.selectedBot=nb.id; }
+  if(editingBotId){ var b=botById(editingBotId); Object.assign(b, v); if(profileImg) b.img=profileImg; if(b.assigned) placeBotFree(b); state.selectedBot=b.id; }
+  else { var nb=Object.assign({id:"bot"+Date.now(), detail:v.role, emoji:"🤖", color:"#38bdf8", x:50, y:50, accessFrom:"—", skills:[]}, v, profileImg?{img:profileImg}:{}); state.bots.push(nb); if(nb.assigned) placeBotFree(nb); state.selectedBot=nb.id; }
   save(); closeProfile(); renderAll(); toast(v.assigned? t_("toastProfileAssigned") : t_("toastProfileUnassigned"));
 });
 var _btl=document.getElementById("btnTeamList"); if(_btl) _btl.addEventListener("click", function(){ toggleListPanel("team"); });
@@ -2447,7 +2692,15 @@ document.getElementById("btnResetAll").addEventListener("click", function(){ var
 /* overlay click-outside close */
 document.querySelectorAll(".overlay").forEach(function(ov){ ov.addEventListener("click", function(e){ if(e.target===ov) ov.classList.remove("show"); }); });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ document.querySelectorAll(".overlay.show").forEach(function(ov){ ov.classList.remove("show"); }); } });
-window.addEventListener("resize", function(){ if(state.view==="graph") drawLinks(); if(state.view==="er") renderER(); });
+var _resizeTimer=null;
+window.addEventListener("resize", function(){
+  if(_resizeTimer) clearTimeout(_resizeTimer);
+  _resizeTimer=setTimeout(function(){
+    if(state.view==="graph") renderGraph();
+    if(state.view==="org") renderOrg();
+    if(state.view==="er") renderER();
+  }, 160);
+});
 
 
 /* ================= i18n (Japanese / English) =================
