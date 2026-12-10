@@ -452,6 +452,9 @@ html[data-theme="ivory"] .amoeba .amoeba-sub{text-shadow:0 1px 4px rgba(255,252,
 html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !important}
 @media(max-width:480px){ .theme-swatch{width:84px;height:50px} .theme-name{font-size:14px} }
 
+.app-version-box{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.app-version-num{font-size:20px; font-weight:900; letter-spacing:.02em; white-space:nowrap}
+.app-version-link{display:flex; align-items:center; justify-content:center; width:100%; text-decoration:none; margin-top:8px; text-align:center; box-sizing:border-box}
 .lang-switch{display:flex; gap:6px; margin-top:8px}
 .lang-btn{border:1.5px solid #4a6d94; background:#16233c; color:var(--muted); border-radius:99px; padding:4px 14px; font-size:12px; font-weight:800; min-height:32px}
 .lang-btn.on{background:var(--cyan2); border-color:#7dd3fc; color:#fff}
@@ -929,7 +932,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 <div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="設定">
   <div class="modal">
     <h2 data-i18n="settingsTitle">ツールの設定</h2>
-    <div class="msub" data-i18n="settingsSub">このツールの設定です。言語・色・データの保存と読み込み・初期化を扱います。チームごとの設定は、チーム一覧で各チームの歯車から開きます。データは基本このブラウザに保存されます。別の端末やブラウザへ引き渡す時は「データを端末に保存」でファイルに保存し、移し先で「端末から読み込む」から読み戻してください。</div>
+    <div class="msub" data-i18n="settingsSub">このツールの設定です。言語・色・データの保存と読み込み・初期化・バージョン確認を扱います。チームごとの設定は、チーム一覧で各チームの歯車から開きます。データは基本このブラウザに保存されます。別の端末やブラウザへ引き渡す時は「データを端末に保存」でファイルに保存し、移し先で「端末から読み込む」から読み戻してください。</div>
     <div class="field"><label data-i18n="languageLabel">言語 / Language</label>
       <div class="lang-switch" style="margin-top:0" role="group" aria-label="Language / 言語"><button type="button" class="lang-btn" id="setLangJa">日本語</button><button type="button" class="lang-btn" id="setLangEn">English</button></div>
       <p class="hint" data-i18n="languageHint">画面に表示される言葉を切り替えます。入力したデータ（チーム名やBot名など）は翻訳されません。</p>
@@ -954,6 +957,12 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
         <button type="button" class="theme-opt" data-theme-opt="ivory" aria-pressed="false"><span class="theme-left"><span class="theme-swatch sw-ivory"><span class="sw-bar"></span><span class="sw-dot"></span><span class="sw-line"></span></span><span><span class="theme-name" data-i18n="themeIvory">アイボリー</span><span class="theme-status" data-theme-status>押して選ぶ</span></span></span></button>
       </div>
       <p class="hint" data-i18n="colorSettingsHint">選んだ色は保存され、次に開いたときもその色で表示されます。</p>
+    </div>
+    <!-- バージョン番号はスクリプト先頭の APP_VERSION が正本。ここは表示用で、開いた時に APP_VERSION で上書きされる -->
+    <div class="field"><label data-i18n="versionCheckTitle">バージョン確認</label>
+      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.0.1</span></div>
+      <p class="hint" data-i18n="versionCheckDesc">このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。</p>
+      <a class="btn app-version-link" id="appReleasesLink" href="https://github.com/avarice001/grok-bot-team-tsukuuru/releases" target="_blank" rel="noopener noreferrer" data-i18n="versionReleasesLink">GitHubのリリースページを開く ↗</a>
     </div>
     <div class="btnrow">
       <button class="btn danger" id="btnResetAll" data-i18n="resetAll">初期状態に戻す</button>
@@ -1015,6 +1024,13 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 
 <script>
 "use strict";
+/* ================= App version (ツールのバージョンはここだけを変更する) ================= */
+var APP_VERSION = "1.0.1";
+var APP_RELEASES_URL = "https://github.com/avarice001/grok-bot-team-tsukuuru/releases";
+function applyAppVersion(){
+  var v=document.getElementById("appVersionText"); if(v) v.textContent="v"+APP_VERSION;
+  var a=document.getElementById("appReleasesLink"); if(a) a.href=APP_RELEASES_URL;
+}
 /* ================= Data ================= */
 var LS_KEY = "grok-bot-team-tsukuuru-v1";
 var COLORS = {master:"#f1f5f9", director:"#38bdf8", kumitate:"#a78bfa", kezuri:"#34d399", egaki:"#fbbf24", oboe:"#f472b6", localllm:"#2dd4bf", tool:"#7dd3fc", staging:"#2dd4bf", generic:"#94a3b8"};
@@ -2920,7 +2936,7 @@ verEval:{ja:"バージョン評価", en:"Version evaluation"},
 fileName:{ja:"ファイル名", en:"File name"},
 exportExecutorLabel:{ja:"反映を実行するBot（指示役・まとめ役・ルール専用Botから指定）", en:"Bot that applies the design (choose an instructing, coordinating, or rules bot)"},
 settingsTitle:{ja:"ツールの設定", en:"Tool Settings"},
-settingsSub:{ja:"このツールの設定です。言語・色・データの保存と読み込み・初期化を扱います。チームごとの設定は、チーム一覧で各チームの歯車から開きます。データは基本このブラウザに保存されます。別の端末やブラウザへ引き渡す時は「データを端末に保存」でファイルに保存し、移し先で「端末から読み込む」から読み戻してください。", en:"These are the settings for this tool: language, colors, saving and loading data, and resetting. Each team's own settings open from the gear on that team in the team list. Data is stored in this browser by default. To move it to another device or browser, save it to a file with Save to Device, then load it with Load from Device on the destination."},
+settingsSub:{ja:"このツールの設定です。言語・色・データの保存と読み込み・初期化・バージョン確認を扱います。チームごとの設定は、チーム一覧で各チームの歯車から開きます。データは基本このブラウザに保存されます。別の端末やブラウザへ引き渡す時は「データを端末に保存」でファイルに保存し、移し先で「端末から読み込む」から読み戻してください。", en:"These are the settings for this tool: language, colors, saving and loading data, resetting, and checking the version. Each team's own settings open from the gear on that team in the team list. Data is stored in this browser by default. To move it to another device or browser, save it to a file with Save to Device, then load it with Load from Device on the destination."},
 teamSettingsTitle:{ja:"チーム設定", en:"Team Settings"},
 teamSettingsSub:{ja:"このチームだけの設定です。名前・要約・目的・ルールを編集できます。", en:"Settings for this team only. You can edit its name, summary, purpose, and rules."},
 teamSettingsSaved:{ja:"チーム設定を保存しました", en:"Team settings saved"},
@@ -2991,6 +3007,10 @@ dataSaveLabel:{ja:"データの保存", en:"Save data"},
 dataLoadLabel:{ja:"データの読み込み", en:"Load data"},
 saveDataDesc:{ja:"別の端末やブラウザ用に設定データを出力し保存します。", en:"Export and save your settings data to use on another device or browser."},
 loadDataDesc:{ja:"保存した設定データを読み込みます。", en:"Load settings data that you saved."},
+versionCheckTitle:{ja:"バージョン確認", en:"Version"},
+versionCurrentLabel:{ja:"現在のバージョン", en:"Current version"},
+versionCheckDesc:{ja:"このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。", en:"This is the version of this tool. You can check whether a newer version is available on the GitHub releases page. If you use the tool via its URL, reopening it gives you the latest version. If you downloaded the file, download the latest file and replace the old one."},
+versionReleasesLink:{ja:"GitHubのリリースページを開く ↗", en:"Open the GitHub releases page ↗"},
 colorSettings:{ja:"色の設定", en:"Color settings"},
 colorSettingsSub:{ja:"見た目の色を選ぶ", en:"Choose the appearance colors"},
 colorSettingsHint:{ja:"選んだ色は保存され、次に開いたときもその色で表示されます。", en:"Your choice is saved and will be used the next time you open this tool."},
@@ -3156,7 +3176,7 @@ function applyLang(){
 }
 
 /* ================= Render all ================= */
-function renderAll(){ renderTokenBar(); renderStaging(); renderSyncLabel(); if(state.view==="graph") renderGraph(); if(state.view==="org") renderOrg(); if(state.view==="er") renderER(); if(state.view==="skills") renderSkills(); renderDetail(); var _so=document.getElementById("scriptsOverlay"); if(_so && _so.classList.contains("show")) renderScripts(); applyLang(); applyTheme(); }
+function renderAll(){ renderTokenBar(); renderStaging(); renderSyncLabel(); if(state.view==="graph") renderGraph(); if(state.view==="org") renderOrg(); if(state.view==="er") renderER(); if(state.view==="skills") renderSkills(); renderDetail(); var _so=document.getElementById("scriptsOverlay"); if(_so && _so.classList.contains("show")) renderScripts(); applyLang(); applyTheme(); applyAppVersion(); }
 function setLang(l){ state.lang=l; save(); renderAll(); setView(state.view||"graph"); applyLang(); applyTheme(); }
 document.getElementById("langJa").addEventListener("click", function(){ setLang("ja"); });
 document.getElementById("langEn").addEventListener("click", function(){ setLang("en"); });
@@ -3208,7 +3228,7 @@ document.querySelectorAll(".list-panel").forEach(function(pn){
   x.addEventListener("click", function(ev){ ev.stopPropagation(); toggleListPanel(null); });
   pn.appendChild(x);
 });
-renderAll(); setView(state.view||"graph"); applyLang(); applyTheme();
+renderAll(); setView(state.view||"graph"); applyLang(); applyTheme(); applyAppVersion();
 amoUpdateSub(); manUpdateSub();
 </script>
 </body>
