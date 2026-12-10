@@ -202,6 +202,39 @@ a{color:var(--cyan)}
 /* skills */
 .skills-grid{display:grid; grid-template-columns:280px minmax(0,1fr); gap:12px}
 @media(max-width:760px){ .skills-grid{grid-template-columns:1fr} }
+/* ===== v2.0.0: スキル画面 — チーム一覧の横にチームのスキル / ツール内スキルはカードタイル ===== */
+.skills-layout{display:grid; grid-template-columns:200px minmax(0,280px) minmax(0,1fr); gap:12px; align-items:start}
+@media(max-width:1100px){ .skills-layout{grid-template-columns:180px minmax(0,1fr)} .skills-layout #skillDetail{grid-column:1 / -1} }
+@media(max-width:760px){ .skills-layout{grid-template-columns:1fr} .skills-layout #skillDetail{grid-column:auto} }
+.skills-team-panel{border:1.5px solid var(--line2); border-radius:14px; padding:12px; background:#0c1729; min-width:0}
+html[data-theme] .skills-team-panel{background:var(--bg2)}
+.skills-team-panel h3{margin:0 0 2px; font-size:15px}
+.skills-team-panel .lsub{color:var(--muted); font-size:11.5px; margin:0 0 10px; line-height:1.55}
+.skills-team-item{width:100%; display:flex; align-items:center; gap:8px; text-align:left; background:#12203a; border:1.5px solid #2b4a6b; border-radius:12px; color:var(--text); padding:9px 10px; margin-bottom:8px; cursor:pointer; font:inherit}
+html[data-theme] .skills-team-item{background:var(--panel); border-color:var(--line)}
+.skills-team-item.current{border-color:var(--cyan); background:#12314d}
+html[data-theme] .skills-team-item.current{background:var(--panel); border-color:var(--cyan)}
+.skills-team-item .lname{font-weight:800; font-size:13px; word-break:break-word; line-height:1.35; display:block}
+.skills-team-item .lmeta{color:var(--muted); font-size:11.5px; display:block; line-height:1.4}
+.skills-team-skills{min-width:0}
+.skills-team-skills-head{font-weight:800; font-size:13.5px; margin:2px 0 8px; word-break:break-word}
+.skills-select-prompt{border:1.5px dashed var(--line); border-radius:14px; padding:28px 16px; text-align:center; color:var(--muted); font-size:14.5px; font-weight:700; line-height:1.7; background:#0c1729}
+html[data-theme] .skills-select-prompt{background:var(--bg2)}
+.tool-skill-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(min(250px,100%), 1fr)); gap:12px}
+.tool-skill-card{border:1.5px solid var(--line2); border-radius:14px; padding:14px; background:#0c1729; cursor:pointer; text-align:left; width:100%; color:inherit; font:inherit; display:flex; flex-direction:column; gap:6px; min-width:0}
+html[data-theme] .tool-skill-card{background:var(--bg2)}
+.tool-skill-card.sel{border-color:var(--cyan); background:#12314d}
+html[data-theme] .tool-skill-card.sel{background:var(--panel); border-color:var(--cyan)}
+.tool-skill-card .ts-name{font-weight:900; font-size:15.5px; line-height:1.4; word-break:break-word}
+.tool-skill-card .ts-type{display:inline-block; align-self:flex-start; font-size:11.5px; font-weight:800; color:var(--cyan); border:1px solid var(--line); border-radius:99px; padding:2px 10px; line-height:1.5; word-break:break-word}
+.tool-skill-card .ts-summary{font-size:12.5px; line-height:1.6; color:var(--text); opacity:.9; word-break:break-word; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden}
+.tool-skill-card .ts-meta{font-size:11.5px; color:var(--muted); line-height:1.5; word-break:break-word}
+.tool-skills-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+.tool-skills-head h3{margin:0; font-size:16px; flex:1 1 auto; min-width:140px}
+#toolSkillDetail .skill-detail-close-bottom{display:block; width:100%; margin-top:14px}
+#toolSkillDetail:empty{display:none}
+#skillTeamList{max-height:max(240px, min(560px, calc(100dvh - 300px))); overflow-y:auto; overscroll-behavior:contain; padding-right:2px}
+@media(max-width:760px){ #skillTeamList{max-height:32dvh} }
 .skill-item{border:1.5px solid var(--line2); border-radius:12px; padding:12px 14px; margin-bottom:10px; cursor:pointer; background:#0c1729}
 .skill-item.sel{border-color:var(--cyan); background:#12314d}
 .skill-item.disabled{opacity:.5}
@@ -879,11 +912,31 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
       <div class="searchrow">
         <button class="btn small" id="btnBackFromSkills" data-i18n="backToGraph">← 図に戻る</button>
         <button class="btn small primary" id="btnAddSkillManual" data-i18n="addSkillManual">スキル一覧</button>
-        <button class="btn small" id="btnAddSkillExt" data-i18n="addSkillExt">↓ GitHubなどから追加</button>
+        <button class="btn small" id="btnAddSkillExt" data-i18n="addSkillExt">スキルをツールに追加</button>
+        <button class="btn small" id="btnViewToolSkills" data-i18n="viewToolSkills">ツール内のスキル一覧を見る</button>
       </div>
-      <div class="skills-grid">
-        <div id="skillList"></div>
-        <div id="skillDetail"></div>
+      <div id="skillsMainArea">
+        <div class="skills-layout">
+          <div class="skills-team-panel" aria-label="チーム一覧">
+            <h3 data-i18n="teamList">チーム一覧</h3>
+            <p class="lsub" data-i18n="skillTeamSub">チームを選ぶと、そのチームに組み込まれているスキルが横に表示されます。</p>
+            <div id="skillTeamList"></div>
+          </div>
+          <div class="skills-team-skills">
+            <div class="skills-team-skills-head" id="skillTeamSkillsHead"></div>
+            <div id="skillList"></div>
+          </div>
+          <div id="skillDetail"></div>
+        </div>
+      </div>
+      <div id="toolSkillsArea" hidden>
+        <div class="tool-skills-head">
+          <h3 data-i18n="toolSkillsTitle">ツール内のスキル一覧</h3>
+          <button class="btn small" id="btnBackToTeamSkills" data-i18n="backToTeamSkills">← チームのスキルに戻る</button>
+        </div>
+        <p class="sub" data-i18n="toolSkillsSub" style="margin-top:0">このツールに保存されているすべてのスキルです。カードを押すと詳細が見られます。</p>
+        <div class="tool-skill-grid" id="toolSkillGrid"></div>
+        <div id="toolSkillDetail" style="margin-top:12px"></div>
       </div>
     </div>
   </section>
@@ -1034,17 +1087,16 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
   </div>
 </div>
 
-<!-- ===== External skill URL import ===== -->
-<div class="overlay" id="extSkillOverlay" role="dialog" aria-modal="true" aria-label="外部スキルをURLから追加">
+<!-- ===== スキルをツールに追加 ===== -->
+<div class="overlay" id="extSkillOverlay" role="dialog" aria-modal="true" aria-label="スキルをツールに追加">
   <div class="modal">
-    <h2 data-i18n="extImportTitle">外部スキルをURLから追加</h2>
-    <div class="msub" data-i18n="extImportSub">GitHubなどにあるSKILL.mdのURLを貼ると、その中身を取得してスキルとして追加します。</div>
+    <h2 data-i18n="extImportTitle">スキルをツールに追加</h2>
+    <div class="msub" data-i18n="extImportSub">追加方法を選んでください。URL取得・mdファイル・文章の貼り付けから追加できます。外部扱いのものは、追加前に赤い警告で確認します。</div>
     <div id="extStageMethod">
       <div class="action-list" style="margin-top:2px">
         <button class="btn primary" id="btnExtMethodUrl"><span class="aicon">↓</span><span data-i18n="extMethodUrl">URLを入れる<small>GitHubなどのSKILL.mdのURLから取得します</small></span></button>
         <button class="btn" id="btnExtMethodFile"><span class="aicon">📄</span><span data-i18n="extMethodFile">mdファイルを選ぶ<small>端末にある .md ファイルを読み込みます</small></span></button>
         <button class="btn" id="btnExtMethodPaste"><span class="aicon">✎</span><span data-i18n="extMethodPaste">文章を貼り付ける<small>SKILL.mdの中身を貼り付けて取り込みます</small></span></button>
-        <button class="btn" id="btnExtMethodList"><span class="aicon">☰</span><span data-i18n="extMethodList">一覧から選ぶ<small>このツールに登録済みのスキルから選びます</small></span></button>
         <button class="btn" id="btnExtMethodCancel"><span class="aicon">✕</span><span data-i18n="cancel">キャンセル</span></button>
       </div>
     </div>
@@ -1084,13 +1136,6 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
       <div class="btnrow">
         <button class="btn" id="btnExtPasteBack" data-i18n="extBackMethod">← 追加方法に戻る</button>
         <button class="btn primary" id="btnExtPasteToWarn" data-i18n="extProceed">追加へ進む</button>
-      </div>
-    </div>
-    <div id="extStageList" hidden>
-      <p class="hint" style="margin-top:0" data-i18n="extListHint">このツール内に既に登録されているスキルだけを表示します（他のBotのもの・他のチームのものも含みます）。選ぶと、今見ているBotへ追加します。</p>
-      <div id="extSkillListItems"></div>
-      <div class="btnrow">
-        <button class="btn" id="btnExtListBack" data-i18n="extBackMethod">← 追加方法に戻る</button>
       </div>
     </div>
     <div id="extStageWarn" hidden>
@@ -1227,7 +1272,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     </div>
     <!-- バージョン番号はスクリプト先頭の APP_VERSION が正本。ここは表示用で、開いた時に APP_VERSION で上書きされる -->
     <div class="field"><label data-i18n="versionCheckTitle">バージョン確認</label>
-      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.9.0</span></div>
+      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v2.0.0</span></div>
       <p class="hint" data-i18n="versionCheckDesc">このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。</p>
       <a class="btn app-version-link" id="appReleasesLink" href="https://github.com/avarice001/grok-bot-team-tsukuuru/releases" target="_blank" rel="noopener noreferrer" data-i18n="versionReleasesLink">GitHubのリリースページを開く ↗</a>
     </div>
@@ -1350,7 +1395,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 <script>
 "use strict";
 /* ================= App version (ツールのバージョンはここだけを変更する) ================= */
-var APP_VERSION = "1.9.0";
+var APP_VERSION = "2.0.0";
 var APP_RELEASES_URL = "https://github.com/avarice001/grok-bot-team-tsukuuru/releases";
 function applyAppVersion(){
   var v=document.getElementById("appVersionText"); if(v) v.textContent="v"+APP_VERSION;
@@ -3306,13 +3351,89 @@ document.getElementById("btnLinkDelete").addEventListener("click", function(){
 });
 
 /* ================= Skills ================= */
-/* 「スキル一覧」表示中か（全チーム・全Bot・デフォルトスキルを横断して並べる）と、他チームのスキルの選択（見るだけ） */
+/* 「スキル一覧」表示中か（全チーム・全Bot・デフォルトスキルを横断して並べる）と、他チームのスキルの選択（見るだけ）
+   v2.0.0: スキル画面は左にチーム一覧、その横に選択中チームのスキルを出す。
+   skillTeamId がスキル画面で選択中のチーム（未選択なら null で「チームを選んでください」を出す）。
+   skillToolMode は「ツール内のスキル一覧を見る」のカードタイル表示。 */
 var skillAllMode=false;
 var skillForeignSel=null;
-function openSkills(botId){ skillAllMode=false; skillForeignSel=null; state.skillOwnerFilter=botId||state.selectedBot||null; setView("skills"); }
+var skillToolMode=false;
+var skillTeamId=null;
+var skillTeamInit=false;
+function openSkills(botId){ skillAllMode=false; skillToolMode=false; skillForeignSel=null; state.skillOwnerFilter=botId||state.selectedBot||null; skillTeamId=state.currentTeamId||null; skillTeamInit=true; setView("skills"); }
+function skillTeamData(teamId){
+  if(!teamId) return null;
+  if(teamId===state.currentTeamId) return {skills:state.skills||[], bots:state.bots||[], name:(state.team&&state.team.name)||t_("unnamedTeam"), isCurrent:true};
+  ensureTeams();
+  var tm=(state.teams||[]).find(function(x){return x.id===teamId;});
+  if(!tm) return null;
+  var d=tm.data||{};
+  return {skills:d.skills||[], bots:d.bots||[], name:teamDisplayName(tm)||t_("unnamedTeam"), isCurrent:false, entry:tm};
+}
 function skillListForView(){
-  if(state.skillOwnerFilter){ var b=botById(state.skillOwnerFilter); if(b) return state.skills.filter(function(s){return (b.skills||[]).indexOf(s.id)>-1;}); }
-  return state.skills;
+  var td=skillTeamData(skillTeamId);
+  if(!td) return null;
+  if(td.isCurrent && state.skillOwnerFilter){ var b=botById(state.skillOwnerFilter); if(b) return td.skills.filter(function(s){return (b.skills||[]).indexOf(s.id)>-1;}); }
+  return td.skills;
+}
+function skillSuitableBotType(s, bots){
+  var list=bots||[];
+  var users=list.filter(function(b){ return (b.skills||[]).indexOf(s.id)>-1; });
+  if(s && s.owner){ var ob=list.find(function(b){ return b.id===s.owner; }); if(ob && users.indexOf(ob)===-1) users.push(ob); }
+  if(users.length){
+    var seen={}, parts=[];
+    users.forEach(function(b){ var lab=kindLabel(b.kind)+(b.role? "（"+truncText(b.role,24)+"）":""); if(!seen[lab]){ seen[lab]=true; parts.push(lab); } });
+    return parts.join(" / ");
+  }
+  return t_("skillGenericBot");
+}
+function renderSkillTeamList(){
+  var box=document.getElementById("skillTeamList"); if(!box) return; box.innerHTML="";
+  ensureTeams();
+  if(!state.teams || !state.teams.length){ box.innerHTML='<div class="list-empty">'+t_("noTeams")+'</div>'; return; }
+  state.teams.forEach(function(tm){
+    var isSel = tm.id===skillTeamId;
+    var cnt = tm.id===state.currentTeamId ? (state.skills||[]).length : (((tm.data&&tm.data.skills)||[]).length);
+    var dispName=teamDisplayName(tm)||t_("unnamedTeam");
+    var btn=document.createElement("button"); btn.type="button"; btn.className="skills-team-item"+(isSel?" current":"");
+    btn.setAttribute("aria-pressed", isSel?"true":"false");
+    btn.innerHTML='<span style="flex:1;min-width:0"><span class="lname">'+esc(dispName)+'</span><span class="lmeta">'+esc(t_("cpSkills"))+' '+cnt+esc(t_("cpSkillsUnit"))+(tm.id===state.currentTeamId? esc(t_("viewingNow")):"")+'</span></span><span aria-hidden="true">›</span>';
+    btn.addEventListener("click", function(){
+      skillTeamId=tm.id; skillAllMode=false; skillToolMode=false; skillForeignSel=null;
+      if(tm.id!==state.currentTeamId){ state.skillOwnerFilter=null; state.selectedSkill=null; }
+      save(); renderSkills();
+    });
+    box.appendChild(btn);
+  });
+}
+function renderToolSkillTiles(){
+  var grid=document.getElementById("toolSkillGrid"); if(!grid) return; grid.innerHTML="";
+  var entries=collectRegisteredSkills();
+  var seen={}, uniq=[];
+  entries.forEach(function(en){ if(!en || !en.skill || seen[en.skill.id]) return; seen[en.skill.id]=true; uniq.push(en); });
+  DEFAULT_SKILLS.forEach(function(ds){ if(!seen[ds.id]){ seen[ds.id]=true; uniq.push({skill:ds, teamName:t_("toolSkillsTitle"), isCurrent:false, bots:[]}); } });
+  if(!uniq.length){ grid.innerHTML='<div class="valbox" style="grid-column:1 / -1">'+t_("skNone")+'</div>'; return; }
+  uniq.forEach(function(en){
+    var s=en.skill;
+    var isSel = en.isCurrent ? (!skillForeignSel && state.selectedSkill===s.id) : !!(skillForeignSel && skillForeignSel.skill===s);
+    var card=document.createElement("button"); card.type="button"; card.className="tool-skill-card"+(isSel?" sel":"");
+    card.setAttribute("aria-pressed", isSel?"true":"false");
+    var typeText=skillSuitableBotType(s, en.bots||[]);
+    var sum=skillSummary(s)||"—";
+    card.innerHTML='<span class="ts-name">'+esc(s.name)+'</span><span class="ts-type">'+esc(t_("skillSuitableLabel"))+'：'+esc(typeText)+'</span><span class="ts-summary">'+esc(sum)+'</span><span class="ts-meta">'+esc(en.teamName)+(isDefaultSkill(s)?' ・ '+esc(t_("skDefaultLabel")):"")+(s.source==="external"?' ・ ⚠ '+esc(t_("skExtLabel")):"")+(s.enabled?"":esc(t_("skDisabledSuffix")))+'</span>';
+    card.addEventListener("click", function(){
+      if(en.isCurrent){
+        if(!skillForeignSel && state.selectedSkill===s.id){ state.selectedSkill=null; }
+        else { skillForeignSel=null; state.selectedSkill=s.id; if(isDefaultSkill(s)) s._editing=false; }
+        save();
+      } else {
+        if(skillForeignSel && skillForeignSel.skill===s){ skillForeignSel=null; }
+        else { skillForeignSel={skill:s, teamName:en.teamName}; }
+      }
+      renderSkills();
+    });
+    grid.appendChild(card);
+  });
 }
 function truncText(t, n){ var v=String(t||"").replace(/\s+/g," ").trim(); return v.length>n ? v.slice(0, n-1)+"…" : v; }
 function skillAutoSummary(s){
@@ -3339,23 +3460,61 @@ function skillSummary(s){ var v=(s && s.summary)? String(s.summary).trim() : "";
 function skillSummaryIsAuto(s){ return !(s && s.summary && String(s.summary).trim()); }
 function isDefaultSkill(s){ return !!(s && DEFAULT_SKILLS.some(function(d){ return d.id===s.id; })); }
 function renderSkills(){
+  ensureTeams();
+  if(!skillTeamInit){ skillTeamId=state.currentTeamId||null; skillTeamInit=true; }
+  /* 選択中チームが消えていたら未選択に戻す（「チームを選んでください」を出す） */
+  if(skillTeamId && !(state.teams||[]).some(function(x){ return x.id===skillTeamId; })) skillTeamId=null;
+  var mainArea=document.getElementById("skillsMainArea");
+  var toolArea=document.getElementById("toolSkillsArea");
+  var btnTool=document.getElementById("btnViewToolSkills");
+  if(btnTool) btnTool.classList.toggle("primary", !!skillToolMode);
+  if(skillToolMode){
+    if(mainArea) mainArea.hidden=true;
+    if(toolArea) toolArea.hidden=false;
+    /* 非表示側の詳細DOMを消しておく（同じIDのボタンが二重に残ると操作が効かなくなるため） */
+    var detMain=document.getElementById("skillDetail"); if(detMain) detMain.innerHTML="";
+    document.getElementById("skillHead").textContent=t_("toolSkillsTitle");
+    renderToolSkillTiles();
+    renderSkillDetail();
+    return;
+  }
+  if(mainArea) mainArea.hidden=false;
+  if(toolArea) toolArea.hidden=true;
+  var detTool=document.getElementById("toolSkillDetail"); if(detTool) detTool.innerHTML="";
+  renderSkillTeamList();
+  var headEl=document.getElementById("skillTeamSkillsHead");
   var owner = (!skillAllMode && state.skillOwnerFilter)? botById(state.skillOwnerFilter) : null;
   document.getElementById("skillHead").textContent = skillAllMode? t_("skillListTitle") : (owner? (curLang()==="en" ? (owner.name+" — Skills") : (owner.name+"のスキル")) : t_("skillListTitle"));
   var listEl=document.getElementById("skillList"); listEl.innerHTML="";
-  if(skillAllMode){ renderSkillAllList(listEl); renderSkillDetail(); return; }
-  var list=skillListForView();
+  if(skillAllMode){ if(headEl) headEl.textContent=t_("skillListTitle"); renderSkillAllList(listEl); renderSkillDetail(); return; }
+  var td=skillTeamData(skillTeamId);
+  if(!td){
+    if(headEl) headEl.textContent="";
+    listEl.innerHTML='<div class="skills-select-prompt">'+esc(t_("skillSelectTeamPrompt"))+'</div>';
+    var det0=document.getElementById("skillDetail");
+    if(det0){ det0.classList.add("is-empty"); det0.classList.remove("is-open"); det0.innerHTML='<div class="panel" style="padding:16px">'+esc(t_("skillSelectTeamPrompt"))+'</div>'; }
+    return;
+  }
+  if(headEl) headEl.textContent = owner && td.isCurrent ? (curLang()==="en" ? (owner.name+" — Skills") : (owner.name+"のスキル")) : (curLang()==="en" ? (td.name+" — Skills") : (td.name+"のスキル"));
+  var list=skillListForView()||[];
   if(!list.length) listEl.innerHTML='<div class="valbox" style="background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:12px">'+t_("skNone")+'</div>';
   list.forEach(function(s){
-    var open = state.selectedSkill===s.id;
+    var open = td.isCurrent ? (state.selectedSkill===s.id && !skillForeignSel) : !!(skillForeignSel && skillForeignSel.skill===s);
     var d=document.createElement("div"); d.className="skill-item"+(open?" sel open":"")+(s.enabled?"":" disabled");
     d.setAttribute("role","button"); d.setAttribute("tabindex","0"); d.setAttribute("aria-expanded", open?"true":"false");
     var sum1=skillSummary(s);
     d.innerHTML='<div class="sn"><span>'+esc(s.name)+'</span><span class="chev">›</span></div>'+(sum1?'<div class="ssum">'+esc(sum1)+'</div>':"")+'<div class="ss">'+(isDefaultSkill(s)? esc(t_("skDefaultLabel"))+" ・ ":"")+(s.source==="external"?'<span class="ext-warn">⚠ '+t_("skExtLabel")+'</span>':t_("skManualLabel"))+(s.enabled?"":t_("skDisabledSuffix"))+'</div>';
     function toggleSkill(){
-      skillForeignSel=null;
-      if(state.selectedSkill===s.id){ state.selectedSkill=null; }
-      else { state.selectedSkill=s.id; if(isDefaultSkill(s)) s._editing=false; }
-      save(); renderSkills();
+      if(td.isCurrent){
+        skillForeignSel=null;
+        if(state.selectedSkill===s.id){ state.selectedSkill=null; }
+        else { state.selectedSkill=s.id; if(isDefaultSkill(s)) s._editing=false; }
+        save();
+      } else {
+        if(skillForeignSel && skillForeignSel.skill===s){ skillForeignSel=null; }
+        else { skillForeignSel={skill:s, teamName:td.name}; }
+      }
+      renderSkills();
     }
     d.addEventListener("click", toggleSkill);
     d.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleSkill(); } });
@@ -3408,10 +3567,17 @@ function bindSkillDetailClose(el, cur){
   });
 }
 function renderSkillDetail(){
-  var el=document.getElementById("skillDetail");
+  var el= skillToolMode ? document.getElementById("toolSkillDetail") : document.getElementById("skillDetail");
+  if(!el) return;
   if(skillForeignSel){ renderForeignSkillDetail(el, skillForeignSel.skill, skillForeignSel.teamName); return; }
+  /* チーム画面で他チームを見ている時は、今のチームの選択中スキルを横に出さない */
+  if(!skillToolMode && !skillAllMode){
+    var tdNow=skillTeamData(skillTeamId);
+    if(tdNow && !tdNow.isCurrent){ el.classList.add("is-empty"); el.classList.remove("is-open"); el.innerHTML='<div class="panel" style="padding:16px">'+t_("skSelectPrompt")+'</div>'; return; }
+    if(!tdNow){ el.classList.add("is-empty"); el.classList.remove("is-open"); el.innerHTML='<div class="panel" style="padding:16px">'+esc(t_("skillSelectTeamPrompt"))+'</div>'; return; }
+  }
   var s=state.skills.find(function(x){return x.id===state.selectedSkill;});
-  if(!s){ el.classList.add("is-empty"); el.classList.remove("is-open"); el.innerHTML='<div class="panel" style="padding:16px">'+t_("skSelectPrompt")+'</div>'; return; }
+  if(!s){ el.classList.add("is-empty"); el.classList.remove("is-open"); el.innerHTML= skillToolMode ? "" : '<div class="panel" style="padding:16px">'+t_("skSelectPrompt")+'</div>'; return; }
   el.classList.remove("is-empty"); el.classList.add("is-open");
   var isDef=isDefaultSkill(s);
   if(isDef) s._editing=false;
@@ -3502,18 +3668,27 @@ function addSkill(source){
   toast(source==="external"? t_("toastSkillExtAdded") : t_("toastSkillAdded"));
 }
 document.getElementById("btnAddSkillManual").addEventListener("click", function(){
-  skillAllMode=true; skillForeignSel=null; state.skillOwnerFilter=null; save();
+  skillAllMode=true; skillToolMode=false; skillForeignSel=null; state.skillOwnerFilter=null; save();
   setView("skills");
   var le=document.getElementById("skillList"); if(le) le.scrollTop=0;
 });
 document.getElementById("btnAddSkillExt").addEventListener("click", function(){ openExtImport(); });
+document.getElementById("btnViewToolSkills").addEventListener("click", function(){
+  skillToolMode=true; skillAllMode=false;
+  setView("skills");
+  renderSkills();
+  var ga=document.getElementById("toolSkillsArea"); if(ga) ga.scrollIntoView({block:"start"});
+});
+document.getElementById("btnBackToTeamSkills").addEventListener("click", function(){
+  skillToolMode=false; renderSkills();
+});
 
-/* ================= External skill import (URL / file / paste / list) ================= */
+/* ================= External skill import (URL / file / paste) ================= */
 var extPendingUrl="", extPendingRawUrl="";
 var extPendingKind="url", extPendingCode="", extPendingOrigin="", extPendingLabel="", extListPick=null;
 var extFileCode="", extFileName="";
 function extShowStage(name){
-  var map={method:"extStageMethod", url:"extStageUrl", file:"extStageFile", paste:"extStagePaste", list:"extStageList", warn:"extStageWarn"};
+  var map={method:"extStageMethod", url:"extStageUrl", file:"extStageFile", paste:"extStagePaste", warn:"extStageWarn"};
   Object.keys(map).forEach(function(k){ var el=document.getElementById(map[k]); if(el) el.hidden = (k!==name); });
 }
 function extGoMethod(){ extShowStage("method"); }
@@ -3592,11 +3767,9 @@ document.getElementById("btnExtMethodCancel").addEventListener("click", closeExt
 document.getElementById("btnExtMethodUrl").addEventListener("click", function(){ extShowStage("url"); setTimeout(function(){ var i=document.getElementById("extUrlInput"); if(i) i.focus(); },60); });
 document.getElementById("btnExtMethodFile").addEventListener("click", function(){ extShowStage("file"); });
 document.getElementById("btnExtMethodPaste").addEventListener("click", function(){ extShowStage("paste"); setTimeout(function(){ var i=document.getElementById("extPasteText"); if(i) i.focus(); },60); });
-document.getElementById("btnExtMethodList").addEventListener("click", function(){ renderExtSkillList(); extShowStage("list"); });
 document.getElementById("btnExtCancel").addEventListener("click", extGoMethod);
 document.getElementById("btnExtFileBack").addEventListener("click", extGoMethod);
 document.getElementById("btnExtPasteBack").addEventListener("click", extGoMethod);
-document.getElementById("btnExtListBack").addEventListener("click", extGoMethod);
 document.getElementById("btnExtBack").addEventListener("click", function(){
   document.getElementById("extFetchStatus").textContent="";
   extShowStage(extPendingKind==="url"?"url":extPendingKind);
@@ -3674,7 +3847,7 @@ function collectRegisteredSkills(){
   return entries;
 }
 function renderExtSkillList(){
-  var box=document.getElementById("extSkillListItems"); box.innerHTML="";
+  var box=document.getElementById("extSkillListItems"); if(!box) return; box.innerHTML="";
   var entries=collectRegisteredSkills();
   var ownerId=state.skillOwnerFilter||state.selectedBot;
   var ownerBot=ownerId? botById(ownerId) : null;
@@ -3727,10 +3900,6 @@ document.getElementById("btnExtFetch").addEventListener("click", function(){
       scene:meta2.description||"", steps:"", access:"", scripts:"", verify:"", forbidden:"", token:"", origin: extPendingOrigin, code:String(extPendingCode)};
     state.skills.push(ns);
     extFinishAdd(ns, extPendingKind==="paste" ? "toastSkillPasteAdded" : "toastSkillFileAdded");
-    return;
-  }
-  if(extPendingKind==="list"){
-    if(extListPick){ var en2=extListPick; extListPick=null; assignListSkill(en2); }
     return;
   }
   if(!extPendingRawUrl) return;
@@ -4911,9 +5080,17 @@ erMasterP4:{ja:"成功したやり方をスキルとして残し、繰り返し�
 erHint:{ja:"カードはドラッグで自由に動かせます。カードを押すと、右の詳細にその説明が出ます。", en:"Drag cards to move them freely. Click a card to see its description in the detail panel on the right."},
 backToGraph:{ja:"← 図に戻る", en:"← Back to diagram"},
 addSkillManual:{ja:"スキル一覧", en:"Skill List"},
-addSkillExt:{ja:"↓ GitHubなどから追加", en:"↓ Add from GitHub etc."},
-extImportTitle:{ja:"外部スキルを追加", en:"Add an External Skill"},
-extImportSub:{ja:"追加方法を選んでください。URL取得・mdファイル・文章の貼り付け・登録済み一覧から選べます。外部扱いのものは、追加前に赤い警告で確認します。", en:"Choose how to add it: fetch from a URL, an .md file, pasted text, or the registered list. Anything treated as external asks you to confirm a red warning before it is added."},
+addSkillExt:{ja:"スキルをツールに追加", en:"Add skill to tool"},
+viewToolSkills:{ja:"ツール内のスキル一覧を見る", en:"View skills in this tool"},
+toolSkillsTitle:{ja:"ツール内のスキル一覧", en:"Skills in this tool"},
+toolSkillsSub:{ja:"このツールに保存されているすべてのスキルです。カードを押すと詳細が見られます。", en:"All skills saved in this tool. Tap a card to see its details."},
+backToTeamSkills:{ja:"← チームのスキルに戻る", en:"← Back to team skills"},
+skillTeamSub:{ja:"チームを選ぶと、そのチームに組み込まれているスキルが横に表示されます。", en:"Pick a team to see the skills built into it, shown beside the list."},
+skillSelectTeamPrompt:{ja:"チームを選んでください", en:"Please select a team"},
+skillSuitableLabel:{ja:"相応しいBot", en:"Best for"},
+skillGenericBot:{ja:"汎用 — すべてのBot", en:"General — all bots"},
+extImportTitle:{ja:"スキルをツールに追加", en:"Add a Skill to This Tool"},
+extImportSub:{ja:"追加方法を選んでください。URL取得・mdファイル・文章の貼り付けから追加できます。外部扱いのものは、追加前に赤い警告で確認します。", en:"Choose how to add it: fetch from a URL, an .md file, or pasted text. Anything treated as external asks you to confirm a red warning before it is added."},
 extUrlLabel:{ja:"SKILL.mdのURL", en:"SKILL.md URL"},
 extUrlPh:{ja:"https://github.com/owner/repo/blob/main/path/SKILL.md", en:"https://github.com/owner/repo/blob/main/path/SKILL.md"},
 extImportHint:{ja:"対応する形：GitHubのSKILL.mdページのURL、raw.githubusercontent.comのURL、GitHubのフォルダ（tree）のURL、リポジトリのトップURL。その他のhttp／httpsのURLは、そのまま取得を試みます。フォルダやリポジトリのURLは、中にあるSKILL.mdを取得します。", en:"Supported forms: a GitHub SKILL.md page URL, a raw.githubusercontent.com URL, a GitHub folder (tree) URL, or a repository top URL. For other http/https URLs, the tool tries to fetch the URL as-is. Folder and repository URLs fetch the SKILL.md inside them."},
@@ -4932,7 +5109,7 @@ extManualGuide:{ja:"URLをブラウザで開いて中身をコピーできる場
 extManualBtn:{ja:"手貼りで追加する", en:"Add by pasting manually"},
 extOpenOrigin:{ja:"出どころを開く", en:"Open source"},
 toastSkillExtFetched:{ja:"外部スキルを取得して追加しました（中身を確認してください）", en:"External skill fetched and added (please review its contents)"},
-extImportTitle2:{ja:"外部スキルを追加", en:"Add an External Skill"},
+extImportTitle2:{ja:"スキルをツールに追加", en:"Add a Skill to This Tool"},
 extMethodUrl:{ja:"URLを入れる<small>GitHubなどのSKILL.mdのURLから取得します</small>", en:"Enter a URL<small>Fetch from a SKILL.md URL on GitHub or elsewhere</small>"},
 extMethodFile:{ja:"mdファイルを選ぶ<small>端末にある .md ファイルを読み込みます</small>", en:"Choose an .md file<small>Load an .md file from your device</small>"},
 extMethodPaste:{ja:"文章を貼り付ける<small>SKILL.mdの中身を貼り付けて取り込みます</small>", en:"Paste text<small>Paste the contents of a SKILL.md to import it</small>"},
@@ -5093,7 +5270,7 @@ manSecP4:{ja:"図の左上の丸ボタンがチーム一覧、右上がボット
 manSecH5:{ja:"組織図・ER図", en:"Org chart & ER diagram"},
 manSecP5:{ja:"組織図は上下関係を表す図です。階層は種類と役割から自動で振り分けられますが、『人事移動』ボタンでカードをドラッグして階層を変えることもでき、手動で決めた階層が優先されます。ER図はデータ同士の関係を表す図で、相関図の内容から自動で組み立てられます。", en:"The org chart shows hierarchy. Levels are assigned automatically from each bot's type and role, but you can also drag cards to a different level with the Personnel Move button; a level you set manually takes priority. The ER diagram shows relationships between data and is built automatically from the diagram."},
 manSecH6:{ja:"スキル", en:"Skills"},
-manSecP6:{ja:"Botの作業手順書です。選ぶと中身が見られて、文章を直接編集できます。外部のスキルは、URL・ファイル・貼り付け・一覧から追加できます。追加する前に、注意の確認が出ます。", en:"Work procedure documents for bots. Select one to view it and edit its text directly. External skills can be added from a URL, a file, pasted text, or the list. Before one is added, a confirmation about the risks appears."},
+manSecP6:{ja:"Botの作業手順書です。スキル画面では左のチーム一覧でチームを選ぶと、そのチームに組み込まれているスキルが横に表示されます。「ツール内のスキル一覧を見る」を押すと、このツールに保存されているスキルがカード形式で表示されます。外部のスキルは「スキルをツールに追加」から、URL・ファイル・貼り付けで追加できます。追加する前に、注意の確認が出ます。", en:"Work procedure documents for bots. On the Skills screen, pick a team in the team list on the left and the skills built into that team appear beside it. Press View skills in this tool to see all skills saved in this tool as cards. External skills can be added with Add skill to tool, from a URL, a file, or pasted text. Before one is added, a confirmation about the risks appears."},
 manSecH7:{ja:"実行中スクリプト", en:"Running scripts"},
 manSecP7:{ja:"各Botが抱えているスクリプトの一覧です。選ぶと中身と要約が見られます。ここでは内容の確認ができます。", en:"A list of scripts held by each bot. Select one to see its content and summary. You can review the contents here."},
 manSecH8:{ja:"確認（黒い子）", en:"Check (the black character)"},
@@ -5284,7 +5461,7 @@ scrOwner:{ja:"担当：", en:"Owner: "},
 scrSource:{ja:"記録元：", en:"Source: "},
 scrSummary:{ja:"要約", en:"Summary"},
 scrContent:{ja:"スクリプトの中身", en:"Script contents"},
-skNone:{ja:"スキルがありません。「GitHubなどから追加」で追加できます。", en:"No skills yet. Add one with Add from GitHub etc."},
+skNone:{ja:"スキルがありません。「スキルをツールに追加」で追加できます。", en:"No skills yet. Add one with Add skill to tool."},
 skExtLabel:{ja:"外部追加スキル", en:"External skill"},
 skManualLabel:{ja:"手動追加スキル", en:"Manually added skill"},
 skDisabledSuffix:{ja:" ・ 無効化中", en:" / Disabled"},
@@ -5299,7 +5476,7 @@ skExtAdded:{ja:"GitHubなど外部から追加されたスキル", en:"Skill add
 skWarnLinkTxt:{ja:"警告を見る", en:"View warning"},
 skSummary:{ja:"要約", en:"Summary"},
 skSummaryAutoHint:{ja:"この要約は、スキルの説明文から自動で作りました。書き換えて保存すると、あなたが直した要約が一覧に出ます。空にして保存すると、自動の要約に戻ります。", en:"This summary was made automatically from the skill's description. Edit and save it to show your own summary in the lists. Clear it and save to return to the automatic summary."},
-skSummaryManualHint:{ja:"この要約はあなたが直したものです。一覧（スキル一覧と「一覧から選ぶ」画面）にこのまま出ます。空にして保存すると、自動で作る要約に戻ります。", en:"This summary is your edited version. It appears as-is in the lists (the skill list and the pick-from-list screen). Clear it and save to return to the automatically made summary."},
+skSummaryManualHint:{ja:"この要約はあなたが直したものです。一覧にこのまま出ます。空にして保存すると、自動で作る要約に戻ります。", en:"This summary is your edited version. It appears as-is in the lists. Clear it and save to return to the automatically made summary."},
 skScene:{ja:"使う場面", en:"When to use"},
 skSteps:{ja:"手順", en:"Steps"},
 skAccess:{ja:"必要なアクセス先", en:"Required access"},
