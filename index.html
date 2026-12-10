@@ -176,7 +176,7 @@ a{color:var(--cyan)}
 .org-dropzone{width:min(420px,92%); margin:4px auto; padding:16px 10px; border:2px dashed var(--line); border-radius:14px; color:var(--muted); font-size:12.5px; font-weight:700; text-align:center}
 .org-dropzone.drop-target{border-color:var(--cyan); color:var(--cyan); background:rgba(56,189,248,.13)}
 .org-drop-label{position:fixed; z-index:90; transform:translate(-50%,0); background:var(--cyan2); color:#fff; font-weight:800; font-size:12.5px; padding:5px 14px; border-radius:99px; pointer-events:none; display:none; box-shadow:0 8px 24px rgba(0,0,0,.5); white-space:nowrap}
-@media (prefers-reduced-motion: reduce){ .org-tree.moving .org-card{animation:none} }
+@media (prefers-reduced-motion: reduce){ html:not(.force-motion) .org-tree.moving .org-card{animation:none} }
 @media(max-width:600px){
   .org-card{flex-basis:calc(50% - 10px); max-width:calc(50% - 7px); min-width:0}
   .org-level{gap:10px}
@@ -315,7 +315,7 @@ html.is-mac .modal-x{right:auto; left:12px}
 @keyframes amoSulk{0%,100%{transform:translateY(2px) scale(1.02,.92)}50%{transform:translateY(3.5px) scale(1.03,.9)}}
 .amoeba.sulk .amoeba-label,.amoeba.sulk .amoeba-sub{color:#8ea6c2}
 @media (prefers-reduced-motion: reduce){
-  .amoeba .amoeba-body{animation:none !important}
+  html:not(.force-motion) .amoeba .amoeba-body{animation:none !important}
   .check-popup{animation:none !important}
 }
 /* ===== 確認の吹き出しポップアップ（確認の子から出て、4秒で消える） ===== */
@@ -346,6 +346,27 @@ html[data-theme] .check-popup .cp-rows dt{color:var(--cyan2)}
 .amoeba.manual.color-2.tex-fuwa .blob{fill:#fbcfe8; stroke:#db2777}
 .amoeba.manual.color-3.tex-fuwa .blob{fill:#fde68a; stroke:#d97706}
 .amoeba.manual .star{fill:#ffffff; opacity:.8}
+/* ===== 分析の子（確認・説明書と同じ属性、色違い） ===== */
+.amoeba.analyze .blob{transition:fill .6s, stroke .6s}
+.amoeba.analyze.color-0 .blob{fill:#052e16; stroke:#4ade80}
+.amoeba.analyze.color-1 .blob{fill:#431407; stroke:#fb923c}
+.amoeba.analyze.color-2 .blob{fill:#082f3a; stroke:#22d3ee}
+.amoeba.analyze.color-3 .blob{fill:#450a0a; stroke:#f87171}
+.amoeba.analyze.color-0.tex-fuwa .blob{fill:#bbf7d0; stroke:#16a34a}
+.amoeba.analyze.color-1.tex-fuwa .blob{fill:#fed7aa; stroke:#ea580c}
+.amoeba.analyze.color-2.tex-fuwa .blob{fill:#a5f3fc; stroke:#0891b2}
+.amoeba.analyze.color-3.tex-fuwa .blob{fill:#fecaca; stroke:#dc2626}
+.amoeba.analyze .star{fill:#ffffff; opacity:.8}
+/* ===== 分析ポップアップの差分プレビュー ===== */
+.diff-sec{margin-top:12px}
+.diff-sec h4{margin:0 0 4px; font-size:14px; color:#7db4e8}
+html[data-theme] .diff-sec h4{color:var(--cyan2)}
+.diff-item{font-size:13.5px; line-height:1.65; padding:2px 0; word-break:break-word}
+.diff-tag{display:inline-block; font-size:11px; font-weight:800; border-radius:6px; padding:0 7px; margin-right:7px; vertical-align:1px}
+.diff-tag.add{background:rgba(52,211,153,.16); color:var(--green); border:1px solid var(--green)}
+.diff-tag.chg{background:rgba(251,191,36,.14); color:var(--yellow); border:1px solid var(--yellow)}
+.diff-tag.del{background:rgba(248,113,113,.14); color:var(--red); border:1px solid var(--red)}
+.diff-fields{color:var(--muted); font-size:12.5px; margin-left:2px}
 /* ===== 説明書ウィンドウ ===== */
 .manual-warn{border:1.5px solid var(--red); background:#2b1418; border-radius:12px; padding:12px 14px; margin-bottom:6px}
 .manual-warn h3{color:#f87171; margin:0 0 6px; font-size:16px}
@@ -617,6 +638,32 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
           </div>
           <div class="amoeba-label" data-i18n="manualChar">説明書</div>
           <div class="amoeba-sub" id="manualSub">プルプル</div>
+        </div>
+        <div class="amoeba analyze tex-puru color-0" id="analyzeChar" role="button" tabindex="0" aria-label="分析（押すと分析のポップアップが開きます。ドラッグで動かせます）" title="分析 — 押すと分析のポップアップが開き、ドラッグで移動" style="left:76%;top:58%">
+          <div class="amoeba-body">
+            <span class="ring"></span>
+            <span class="puffs"><i></i><i></i><i></i><i></i></span>
+            <svg viewBox="0 0 100 90" aria-hidden="true">
+              <path class="blob" d="M50 6 C66 5 80 14 84 30 C88 45 85 62 74 72 C62 83 38 84 26 73 C14 62 11 46 16 31 C21 15 34 7 50 6 Z"/>
+              <circle class="star" cx="30" cy="24" r="1.6"/><circle class="star" cx="68" cy="18" r="1.3"/><circle class="star" cx="76" cy="40" r="1.5"/><circle class="star" cx="24" cy="52" r="1.2"/><circle class="star" cx="58" cy="70" r="1.3"/><circle class="star" cx="40" cy="14" r="1.1"/>
+              <g class="eyes-normal">
+                <rect class="face-bar" x="32" y="32" width="7.5" height="20" rx="3.75"/>
+                <rect class="face-bar" x="60.5" y="32" width="7.5" height="20" rx="3.75"/>
+                <path class="face-mouth" d="M38 58 Q50 68.5 62 58" fill="none" stroke-width="4.2" stroke-linecap="round"/>
+              </g>
+              <g class="eyes-squeeze" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+                <path class="face-squeeze" d="M25 36 L38 45 L25 54"/><path class="face-squeeze" d="M75 36 L62 45 L75 54"/>
+                <path class="face-mouth" d="M38 58 Q50 68.5 62 58" fill="none" stroke-width="4.2" stroke-linecap="round"/>
+              </g>
+              <g class="eyes-sulk">
+                <path class="face-sulkline" d="M27 40 Q36 46 45 40" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+                <path class="face-sulkline" d="M55 40 Q64 46 73 40" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+                <path class="face-mouth" d="M42 62 Q50 59 58 62" fill="none" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+              </g>
+            </svg>
+          </div>
+          <div class="amoeba-label" data-i18n="analyzeChar">分析</div>
+          <div class="amoeba-sub" id="analyzeSub">プルプル</div>
         </div>
         <div class="check-popup" id="checkPopup" hidden role="status" aria-live="polite">
           <span class="cp-tail" id="checkPopupTail"></span>
@@ -997,9 +1044,13 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
       </div>
       <p class="hint" data-i18n="colorSettingsHint">選んだ色は保存され、次に開いたときもその色で表示されます。</p>
     </div>
+    <div class="field"><label data-i18n="charMotionLabel">子の動き</label>
+      <div class="lang-switch" style="margin-top:0" role="group" aria-label="子の動き / Character motion"><button type="button" class="lang-btn" id="cmAuto" data-i18n="charMotionAuto">自動</button><button type="button" class="lang-btn" id="cmOn" data-i18n="charMotionOn">動かす</button><button type="button" class="lang-btn" id="cmOff" data-i18n="charMotionOff">止める</button></div>
+      <p class="hint" data-i18n="charMotionHint">相関図の中を動き回る子（確認・説明書・分析）の動きです。「自動」は端末の視差軽減（アニメーションを減らす）設定に従います。「動かす」を選ぶと、視差軽減が有効でも子が動きます。「止める」を選ぶと常に止まります。</p>
+    </div>
     <!-- バージョン番号はスクリプト先頭の APP_VERSION が正本。ここは表示用で、開いた時に APP_VERSION で上書きされる -->
     <div class="field"><label data-i18n="versionCheckTitle">バージョン確認</label>
-      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.1.0</span></div>
+      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.2.0</span></div>
       <p class="hint" data-i18n="versionCheckDesc">このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。</p>
       <a class="btn app-version-link" id="appReleasesLink" href="https://github.com/avarice001/grok-bot-team-tsukuuru/releases" target="_blank" rel="noopener noreferrer" data-i18n="versionReleasesLink">GitHubのリリースページを開く ↗</a>
     </div>
@@ -1054,7 +1105,40 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     <div class="manual-sec"><h4 data-i18n="manSecH10">設計図を出力する</h4><p data-i18n="manSecP10">図の中の右下のボタンです。今の設計をファイルとして書き出します。前回との変更点とバージョンが自動で付きます。出力された設計図はBotに渡してください。渡されたBotが内容を確認して、設計図通りのチームを組み立てます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH11">データの保存と読み込み</h4><p data-i18n="manSecP11">データは基本、このブラウザに保存されます。別の端末やブラウザへ移す時は「データを端末に保存」でファイルに書き出し、移し先で「データを読み込む」から読み戻してください。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH12">ツールの設定とチーム設定</h4><p data-i18n="manSecP12">上の「設定」はツールの設定だけです（言語・色・データの保存と読み込み・初期化）。チーム名・要約・目的・ルールは、チーム一覧で各チームの歯車から開く「チーム設定」で編集できます。ツールの設定にある「初期状態に戻す」を押すと、空の初期状態に戻ります。</p></div>
+    <div class="manual-sec"><h4 data-i18n="manSecH13">分析（色のついた子）</h4><p data-i18n="manSecP13">Grok Botに今のチームを調べてもらうための子です。押すと分析のポップアップが開きます。ポップアップから指示書ファイルを出力してGrok Botへ渡し、返ってきた返事ファイルを入れると、差分を確認してから図に反映できます。2回目からは変わった分だけを送るので、トークンの負担が小さくなります。このツールからGrok Botへ直接アクセスはできないので、受け渡しはファイルで行います。</p></div>
+    <div class="manual-sec"><h4 data-i18n="manSecH14">子の動きの設定</h4><p data-i18n="manSecP14">設定の「子の動き」で、図の中の子（確認・説明書・分析）の動きを切り替えられます。「自動」は端末の視差軽減設定に従い、「動かす」は視差軽減が有効でも動かし、「止める」は常に止めます。子が止まったまま動かない時は、「動かす」を選んでください。</p></div>
     <div class="btnrow"><button class="btn primary" id="btnManualClose" data-i18n="close">閉じる</button></div>
+  </div>
+</div>
+
+<!-- ===== 分析ポップアップ（指示書の出力と、Grok Botの返事ファイルの読み込み） ===== -->
+<div class="overlay" id="analyzeOverlay" role="dialog" aria-modal="true" aria-label="分析">
+  <div class="modal">
+    <h2 data-i18n="anaTitle">分析</h2>
+    <div class="msub" data-i18n="anaDesc">Grok Botに今のチームを調べてもらい、結果をここに入れると図に反映されます。2回目からは変わった分だけ送るので、トークンの負担が小さくなります。</div>
+    <div class="field"><label data-i18n="anaStep1">1. 指示書ファイルを出力する</label>
+      <p class="hint" style="margin:0 0 8px" data-i18n="anaStep1Hint">指示書には、今のチームを調べる指示と、返事ファイルの形式、前回の目印が入っています。初回は全量、2回目からは差分だけを出させる指示になります。出力したファイルをGrok Botへ渡してください。このツールからGrok Botへ直接アクセスはできないので、受け渡しはファイルで行います。</p>
+      <button class="btn primary" id="btnAnaExport" style="width:100%" data-i18n="anaExportBtn">指示書ファイルを出力する</button>
+      <div class="valbox" id="anaStateInfo" style="margin-top:8px; white-space:pre-wrap">—</div>
+    </div>
+    <div class="field"><label data-i18n="anaStep2">2. Grok Botの返事を入れる</label>
+      <p class="hint" style="margin:0 0 8px" data-i18n="anaStep2Hint">Grok Botから返事ファイル（JSON）をもらったら、ここで選ぶか、下の欄に貼り付けてください。いきなり反映はせず、差分を確認してから反映します。</p>
+      <button class="btn" id="btnAnaPickFile" style="width:100%" data-i18n="anaPickFile">返事ファイルを選ぶ</button>
+      <input type="file" accept="application/json,.json" class="hidden-file" id="anaFileInput">
+      <div class="valbox" id="anaFileName" style="margin-top:8px">—</div>
+      <textarea id="anaPaste" rows="5" style="margin-top:10px" data-i18n-ph="anaPastePh" placeholder="返事のJSONをここに貼り付け" aria-label="返事のJSONを貼り付け"></textarea>
+      <button class="btn" id="btnAnaLoadPaste" style="width:100%; margin-top:8px" data-i18n="anaLoadPaste">貼り付けを読み込む</button>
+    </div>
+    <div id="anaError" hidden style="border:1.5px solid var(--red);background:#2b1418;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:13.5px;line-height:1.7"></div>
+    <div id="anaPreview" hidden>
+      <div style="font-weight:800; margin-top:14px" data-i18n="anaPreviewTitle">差分プレビュー（まだ反映していません）</div>
+      <div id="anaPreviewBody"></div>
+      <div class="btnrow">
+        <button class="btn" id="btnAnaCancelPreview" data-i18n="anaCancelPreview">やめる</button>
+        <button class="btn primary" id="btnAnaApply" data-i18n="anaApply">この内容で反映する</button>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn" id="btnAnaClose" data-i18n="close">閉じる</button></div>
   </div>
 </div>
 
@@ -1064,7 +1148,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 <script>
 "use strict";
 /* ================= App version (ツールのバージョンはここだけを変更する) ================= */
-var APP_VERSION = "1.1.0";
+var APP_VERSION = "1.2.0";
 var APP_RELEASES_URL = "https://github.com/avarice001/grok-bot-team-tsukuuru/releases";
 function applyAppVersion(){
   var v=document.getElementById("appVersionText"); if(v) v.textContent="v"+APP_VERSION;
@@ -1075,6 +1159,60 @@ var LS_KEY = "grok-bot-team-tsukuuru-v1";
 var COLORS = {master:"#f1f5f9", director:"#38bdf8", kumitate:"#a78bfa", kezuri:"#34d399", egaki:"#fbbf24", oboe:"#f472b6", localllm:"#2dd4bf", tool:"#7dd3fc", staging:"#2dd4bf", generic:"#94a3b8"};
 var VOL = {1:{color:"#22c55e", width:3, opacity:.75, label:"少ない"}, 2:{color:"#f59e0b", width:4.5, opacity:.9, label:"中くらい"}, 3:{color:"#ef4444", width:6, opacity:1, label:"多い"}};
 
+/* ================= Default skills （ツール側の初期スキル） =================
+   @poteto の監査プロンプト（出典：https://x.com/poteto/status/2128595523787431957 ）と、
+   その中身から読み取れる手順を分けたスキル。外部由来なので source は external とし、
+   既存の外部スキル警告の仕組みに従う。全てに要約（summary）と出典（origin）を付ける。 */
+var POTETO_AUDIT_URL = "https://x.com/poteto/status/2128595523787431957";
+var DEFAULT_SKILLS = [
+  { id:"default-skill-agent-doc-audit", name:"エージェント文書の監査", source:"external", enabled:true, owner:null,
+    summary:"AGENTS.mdやスキルなどのエージェント向け文書を監査する手順。機械で実行・検証できるルールはコード・型・lint・テストへ置き換えて文章を消し、文章として残すものは盲検のablation実験で価値が証明できたものだけにする。",
+    scene:"エージェント向けの指示文書が増えて重くなった時、ルールの棚卸しをする時",
+    steps:"1. 棚卸しと分類で全ルールを洗い出す\n2. 機械化できるものを置き換えて文章を削除する\n3. 残った文章をablation評価で1つずつ検証する\n4. スコアカードで結果を報告する",
+    access:"", scripts:"",
+    verify:"各ルールについて、置き換え先（コード・型・lint・テスト）か、ablationの実験結果のどちらかが示せること",
+    forbidden:"実験で価値が証明できていない文章を、感覚だけで残さない",
+    token:"", origin:POTETO_AUDIT_URL,
+    code:"---\nname: agent-doc-audit\ndescription: エージェント向け文書（AGENTS.md・スキル・ルール・仕様書）を監査し、機械化できるルールはコード・型・lint・テストへ置き換え、文章として残すものは盲検のablation実験で価値が証明できたものだけにする\n---\n\n# エージェント文書の監査\n\n出典：" + POTETO_AUDIT_URL + "\n\n## 目的\nエージェント向けの文章は、放っておくと増え続け、トークンを圧迫し、効いていないルールが混ざる。この監査では、文章のルールを「機械で実行・検証できる形」に置き換えられるものは置き換え、文章として残すものは実験で価値が証明できたものだけにする。\n\n## 手順\n1. 棚卸しと分類：対象文書のルールをすべて抜き出し、「機械で検証できる」「人の判断が必要」「慣習・好み」に分類する（スキル：エージェント文書の棚卸しと分類）。\n2. 機械化して削除：機械で検証できるルールは、実行できるコード・型・lint・テストへ移し、移せた文章を文書から削除する（スキル：ルールの機械化と削除）。\n3. ablation評価：残った文章のルールを1つずつ外し、成果が下がるかを盲検で比べる。評価基準は実験の前に登録しておく（スキル：ルールのablation評価）。\n4. スコアカード報告：ルールごとに「機械化した／実験で残した／削除した」と根拠をまとめ、スコアカードとして報告する（スキル：監査スコアカード報告）。\n\n## 禁止事項\n- 実験で価値が証明できていない文章を、感覚や好みだけで残さない。\n- 評価基準を、実験の結果を見てから後付けで変えない。\n" },
+  { id:"default-skill-doc-inventory", name:"エージェント文書の棚卸しと分類", source:"external", enabled:true, owner:null,
+    summary:"監査の第一歩。対象文書のルールをすべて抜き出して一覧化し、「機械で検証できる」「人の判断が必要」「慣習・好み」に分類する手順。",
+    scene:"エージェント文書の監査を始める時",
+    steps:"1. 対象文書をすべて集める\n2. ルールを1件ずつ抜き出して一覧にする\n3. 各ルールを3分類する\n4. 分類の一覧を監査の入力として渡す",
+    access:"", scripts:"",
+    verify:"抜き出し漏れが無いか、文書を再読して突き合わせる",
+    forbidden:"分類せずに、いきなり削除や書き換えを始めない",
+    token:"", origin:POTETO_AUDIT_URL,
+    code:"---\nname: doc-inventory-classify\ndescription: 監査対象のエージェント向け文書からルールをすべて抜き出し、機械で検証できる／人の判断が必要／慣習・好みの3つに分類して一覧化する\n---\n\n# エージェント文書の棚卸しと分類\n\n出典：" + POTETO_AUDIT_URL + "（「エージェント文書の監査」の中の手順）\n\n## 手順\n1. 対象文書（AGENTS.md・スキル・ルール・仕様書）をすべて集める。\n2. ルールを1件ずつ抜き出し、一覧にする（重複・矛盾もそのまま記録する）。\n3. 各ルールを分類する：A＝機械で検証できる（コード・型・lint・テストにできる）／B＝人の判断が必要／C＝慣習・好み。\n4. 分類の一覧を、監査の次の工程（機械化と削除）への入力として渡す。\n\n## 検証方法\n抜き出し漏れが無いか、文書を再読して一覧と突き合わせる。\n" },
+  { id:"default-skill-mechanize", name:"ルールの機械化と削除", source:"external", enabled:true, owner:null,
+    summary:"機械で検証できるルールを、実行できるコード・型・lint・テストへ置き換え、置き換えを確認できたら元の文章を文書から削除する手順。",
+    scene:"棚卸しと分類で「機械で検証できる」に分かれたルールを処理する時",
+    steps:"1. ルールごとに置き換え先（コード・型・lint・テスト）を決める\n2. 置き換え先を実装し、違反を検出できるか確認する\n3. 確認できたら元の文章を削除する\n4. 置き換え先と削除した文章の対応を記録する",
+    access:"", scripts:"",
+    verify:"置き換え先が、ルール違反を実際に検出できることを確認する",
+    forbidden:"置き換え先が動くことを確認する前に、文章を削除しない",
+    token:"", origin:POTETO_AUDIT_URL,
+    code:"---\nname: mechanize-and-delete\ndescription: 機械で検証できるルールをコード・型・lint・テストへ置き換え、動作を確認できたら元の文章を文書から削除する\n---\n\n# ルールの機械化と削除\n\n出典：" + POTETO_AUDIT_URL + "（「エージェント文書の監査」の中の手順）\n\n## 手順\n1. 分類A（機械で検証できる）のルールを1件ずつ、実行できるコード・型・lint・テストのどれに移すか決める。\n2. 置き換え先を実装し、ルール違反を実際に検出できるか確認する。\n3. 検出できることを確認できたら、元の文章を文書から削除する。\n4. 置き換え先と削除した文章の対応を記録する（スコアカード報告で使う）。\n\n## 禁止事項\n- 置き換え先が動くことを確認する前に、文章を削除しない。\n" },
+  { id:"default-skill-ablation", name:"ルールのablation評価", source:"external", enabled:true, owner:null,
+    summary:"文章として残す候補のルールを1つずつ外し、成果が下がるかを盲検で比べる評価手順。判定基準は実験の前に登録し、価値が証明できたルールだけを残す。",
+    scene:"機械化できないルールを、文章として残すかどうか決める時",
+    steps:"1. 成果の指標と判定基準を実験の前に登録する\n2. ルールを1つ外した状態と全部入れた状態で同じタスクを実行する\n3. 盲検で成果を比べる\n4. 基準に照らして残す／削除を決め、結果を記録する",
+    access:"", scripts:"",
+    verify:"判定が、事前に登録した基準と盲検の比較結果に基づいていること",
+    forbidden:"結果を見てから判定基準を変えない。盲検でない比べ方で「効いている」と判断しない",
+    token:"", origin:POTETO_AUDIT_URL,
+    code:"---\nname: ablation-eval\ndescription: ルールを1つずつ外して成果の変化を盲検で比べ、事前に登録した基準で残すかどうかを決める評価手順\n---\n\n# ルールのablation評価\n\n出典：" + POTETO_AUDIT_URL + "（「エージェント文書の監査」の中の手順）\n\n## 手順\n1. 評価する成果の指標と、残す／消すの判定基準を、実験の前に登録する。\n2. ルールを1つだけ外した状態と、全部入れた状態で、同じタスクを実行する。\n3. どちらの出力か分からない状態（盲検）で成果を比べる。\n4. 基準に照らして、そのルールを残すか削除するか決め、結果を記録する。\n\n## 禁止事項\n- 結果を見てから判定基準を変えない。\n- 盲検でない比べ方で「効いている」と判断しない。\n" },
+  { id:"default-skill-scorecard", name:"監査スコアカード報告", source:"external", enabled:true, owner:null,
+    summary:"監査結果をルールごとに「機械化した／実験で残した／削除した」と根拠付きで並べるスコアカード形式で報告し、次回の監査と比較できるようにする手順。",
+    scene:"エージェント文書の監査が終わった時、結果を報告する時",
+    steps:"1. ルールごとに監査前／監査後の状態を並べる\n2. 機械化したものは置き換え先、残したものはablationの結果を根拠として添える\n3. 文書全体の量の前後比較を付ける\n4. 次回の監査で比べられる形で保存する",
+    access:"", scripts:"",
+    verify:"全ルールに状態と根拠が付いていること",
+    forbidden:"根拠の無いルールを「残した」に数えない",
+    token:"", origin:POTETO_AUDIT_URL,
+    code:"---\nname: audit-scorecard\ndescription: 監査結果をルールごとの状態と根拠で並べたスコアカードとして報告する\n---\n\n# 監査スコアカード報告\n\n出典：" + POTETO_AUDIT_URL + "（「エージェント文書の監査」の中の手順）\n\n## 手順\n1. ルールごとに、監査前／監査後の状態（残した・機械化した・削除した）を並べる。\n2. 機械化したものは置き換え先を、残したものはablationの実験結果を、根拠として添える。\n3. 文書全体の量（ルール数・文字数）の前後比較を付ける。\n4. 次回の監査で比べられる形で保存する。\n" }
+];
+function defaultSkillsCopy(){ return JSON.parse(JSON.stringify(DEFAULT_SKILLS)); }
+
 function defaultState(){
   return {
     view:"graph",
@@ -1083,10 +1221,14 @@ function defaultState(){
     lastExport:null,
     amoeba:{x:58, y:78, tex:"puru"},
     manualChar:{x:24, y:74, tex:"puru", color:0},
+    analyzeChar:{x:76, y:58, tex:"puru", color:0},
+    analysis:null,
+    charMotion:"auto",
+    defaultsSeeded:true,
     team:{ name:"", summary:"", purpose:"", rules:"", members:"Bot 0" },
     bots:[],
     links:[],
-    skills:[],
+    skills:defaultSkillsCopy(),
     erIcons:{},
     selectedBot:null, selectedLink:null, selectedSkill:null, skillOwnerFilter:null
   };
@@ -1097,14 +1239,20 @@ try{ var raw = localStorage.getItem(LS_KEY); state = raw ? JSON.parse(raw) : def
 catch(e){ state = defaultState(); }
 if(!state.lang) state.lang="ja";
 ensureTeams();
+/* 既存データへのデフォルトスキル投入は一度だけ（ユーザーが削除した場合は戻さない） */
+if(!state.defaultsSeeded){
+  var _haveSk={}; (state.skills||[]).forEach(function(s){ _haveSk[s.id]=true; });
+  DEFAULT_SKILLS.forEach(function(ds){ if(!_haveSk[ds.id]) state.skills.push(JSON.parse(JSON.stringify(ds))); });
+  state.defaultsSeeded=true;
+}
 
 function captureTeamData(){
-  return JSON.parse(JSON.stringify({team:state.team, bots:state.bots, links:state.links, skills:state.skills, erIcons:state.erIcons||{}, version:state.version||"1.0.0", syncAt:state.syncAt||null, amoeba:state.amoeba||null, manualChar:state.manualChar||null, lastExport:state.lastExport||null, selectedBot:state.selectedBot||null, selectedLink:state.selectedLink||null, selectedSkill:state.selectedSkill||null}));
+  return JSON.parse(JSON.stringify({team:state.team, bots:state.bots, links:state.links, skills:state.skills, erIcons:state.erIcons||{}, version:state.version||"1.0.0", syncAt:state.syncAt||null, amoeba:state.amoeba||null, manualChar:state.manualChar||null, analyzeChar:state.analyzeChar||null, analysis:state.analysis||null, lastExport:state.lastExport||null, selectedBot:state.selectedBot||null, selectedLink:state.selectedLink||null, selectedSkill:state.selectedSkill||null}));
 }
 function applyTeamData(d){
   if(!d) return;
   state.team=d.team||state.team; state.bots=d.bots||[]; state.links=d.links||[]; state.skills=d.skills||[]; state.erIcons=d.erIcons||{};
-  state.version=d.version||"1.0.0"; state.syncAt=d.syncAt||null; state.amoeba=d.amoeba||state.amoeba; state.manualChar=d.manualChar||state.manualChar; state.lastExport=d.lastExport||null;
+  state.version=d.version||"1.0.0"; state.syncAt=d.syncAt||null; state.amoeba=d.amoeba||state.amoeba; state.manualChar=d.manualChar||state.manualChar; state.analyzeChar=d.analyzeChar||state.analyzeChar; state.analysis=d.analysis||null; state.lastExport=d.lastExport||null;
   state.selectedBot=d.selectedBot||null; state.selectedLink=d.selectedLink||null; state.selectedSkill=d.selectedSkill||state.selectedSkill;
 }
 function ensureTeams(){
@@ -1138,12 +1286,13 @@ function switchTeam(id){
   // amoeba position/texture follows loaded team
   if(state.amoeba){ amo.x=state.amoeba.x||amo.x; amo.y=state.amoeba.y||amo.y; amo.tex=state.amoeba.tex||amo.tex; amoApplyPos(); amoSetTexClass(); amoUpdateSub(); }
   if(state.manualChar && typeof man!=="undefined"){ man.x=state.manualChar.x||man.x; man.y=state.manualChar.y||man.y; man.tex=state.manualChar.tex||man.tex; man.color=state.manualChar.color||0; manApplyPos(); manSetClass(); manUpdateSub(); }
+  if(state.analyzeChar && typeof ana!=="undefined"){ ana.x=state.analyzeChar.x||ana.x; ana.y=state.analyzeChar.y||ana.y; ana.tex=state.analyzeChar.tex||ana.tex; ana.color=state.analyzeChar.color||0; anaApplyPos(); anaSetClass(); anaUpdateSub(); }
   toast(t_("teamSwitched")+((state.team&&state.team.name)||e.name||t_("unnamedTeam")));
 }
 function createTeam(){
   syncCurrentTeam();
   var id=uid("team-");
-  var data={team:{name:"", summary:"", purpose:"", rules:"", members:"Bot 0"}, bots:[], links:[], skills:[], erIcons:{}, version:"1.0.0", syncAt:null, amoeba:{x:58,y:78,tex:"puru"}, manualChar:{x:24,y:74,tex:"puru",color:0}, lastExport:null, selectedBot:null, selectedLink:null, selectedSkill:null};
+  var data={team:{name:"", summary:"", purpose:"", rules:"", members:"Bot 0"}, bots:[], links:[], skills:defaultSkillsCopy(), erIcons:{}, version:"1.0.0", syncAt:null, amoeba:{x:58,y:78,tex:"puru"}, manualChar:{x:24,y:74,tex:"puru",color:0}, analyzeChar:{x:76,y:58,tex:"puru",color:0}, analysis:null, lastExport:null, selectedBot:null, selectedLink:null, selectedSkill:null};
   state.teams.push({id:id, name:"", data:data});
   state.currentTeamId=id; applyTeamData(JSON.parse(JSON.stringify(data)));
   save(); toggleListPanel(null); renderAll(); setView("graph");
@@ -2819,7 +2968,16 @@ var TEX_LABEL={puru:"プルプル", fuwa:"ふわふわ", moko:"モコモコ"};
 function texLabel(t){ return curLang()==="en"? ({puru:"Wobbly",fuwa:"Fluffy",moko:"Fuzzy"})[t] : TEX_LABEL[t]; }
 var amo={ x:(state.amoeba&&state.amoeba.x)||58, y:(state.amoeba&&state.amoeba.y)||78, tex:(state.amoeba&&state.amoeba.tex)||"puru",
   tx:0, ty:0, hasTarget:false, sulkUntil:0, changing:false, dragging:false, playUntil:0, lastPlayBot:"", lastPlayAt:0, pupilDx:0, pupilDy:0 };
-var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var _rmq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+var reducedMotion = _rmq ? _rmq.matches : false;
+if(_rmq && _rmq.addEventListener) _rmq.addEventListener("change", function(e){ reducedMotion=e.matches; });
+/* 子の動き設定：auto＝端末の視差軽減設定に従う／on＝視差軽減が有効でも動かす／off＝常に止める */
+function motionReduced(){
+  var m=(typeof state!=="undefined" && state && state.charMotion) || "auto";
+  if(m==="on") return false;
+  if(m==="off") return true;
+  return reducedMotion;
+}
 function amoApplyPos(){ amoebaEl.style.left=amo.x+"%"; amoebaEl.style.top=amo.y+"%"; }
 function amoSetTexClass(){ amoebaEl.className="amoeba tex-"+amo.tex+(amoebaEl.classList.contains("changing")?" changing":"")+(amoebaEl.classList.contains("sulk")?" sulk":"")+(amoebaEl.classList.contains("playing")?" playing":""); }
 function amoUpdateSub(){
@@ -2848,7 +3006,7 @@ function amoWander(){
   if(typeof checkPopupEl!=="undefined" && checkPopupEl && !checkPopupEl.hidden) positionCheckPopup();
   if(sulking && amoebaSub.textContent!==t_("sulkText")) amoUpdateSub();
   if(!sulking && amoebaSub.textContent===t_("sulkText")) amoUpdateSub();
-  if(!amo.dragging && !amo.changing && !sulking && now>=amo.playUntil && !reducedMotion){
+  if(!amo.dragging && !amo.changing && !sulking && now>=amo.playUntil && !motionReduced()){
     if(!amo.hasTarget || Math.hypot(amo.tx-amo.x, amo.ty-amo.y)<2.5){
       amo.tx=14+Math.random()*72; amo.ty=16+Math.random()*68; amo.hasTarget=true;
     }
@@ -2860,7 +3018,7 @@ function amoWander(){
     amo.pupilDx=Math.max(-2,Math.min(2,dx/d*2)); amo.pupilDy=Math.max(-1.5,Math.min(2,dy/d*1.5+((now%2600)<300?-1.6:0)));
     amoebaEl.querySelectorAll(".pupil").forEach(function(p,i){ p.setAttribute("cx", String((i===0?38:66)+amo.pupilDx)); p.setAttribute("cy", String(45+amo.pupilDy)); });
     // meet a bot -> texture changes on contact (not on a timer)
-    if(now-amo.lastPlayAt>4200 && !reducedMotion){
+    if(now-amo.lastPlayAt>4200 && !motionReduced()){
       for(var i=0;i<state.bots.length;i++){ var b=state.bots[i]; if(!b.assigned) continue;
         if(Math.hypot(b.x-amo.x,(b.y-amo.y)*1.15)<11){ amo.lastPlayAt=now; amo.lastPlayBot=b.id;
           amoebaSub.textContent=b.name+t_("amoTouched");
@@ -2887,16 +3045,22 @@ amoApplyPos(); amoSetTexClass(); requestAnimationFrame(amoWander);
       amoApplyPos();
     }
     function up(){
-      document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up);
+      document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", cancel);
       amo.dragging=false;
-      if(downInfo && !downInfo.moved){ doCheck(); }
+      if(downInfo && !downInfo.moved){ if(checkPopupEl && !checkPopupEl.hidden){ hideCheckPopup(); } else { doCheck(); } }
       else if(downInfo){
         if(amo.x<10||amo.x>90||amo.y<12||amo.y>88){ amo.sulkUntil=Date.now()+8000; amo.hasTarget=false; amoUpdateSub(); }
         amoSave();
       }
       downInfo=null;
     }
-    document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
+    function cancel(){
+      document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", cancel);
+      amo.dragging=false;
+      if(downInfo && downInfo.moved) amoSave();
+      downInfo=null;
+    }
+    document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", cancel);
   });
   amoebaEl.addEventListener("keydown", function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); doCheck(); } });
   amoebaEl.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
@@ -2938,7 +3102,7 @@ function manWander(){
   manualEl.classList.toggle("sulk", sulking);
   if(sulking && manualSub.textContent!==t_("sulkText")) manUpdateSub();
   if(!sulking && manualSub.textContent===t_("sulkText")) manUpdateSub();
-  if(!man.dragging && !man.changing && !sulking && !reducedMotion){
+  if(!man.dragging && !man.changing && !sulking && !motionReduced()){
     if(!man.hasTarget || Math.hypot(man.tx-man.x, man.ty-man.y)<2.5){
       man.tx=14+Math.random()*72; man.ty=16+Math.random()*68; man.hasTarget=true;
     }
@@ -2973,7 +3137,7 @@ manApplyPos(); manSetClass(); requestAnimationFrame(manWander);
       manApplyPos();
     }
     function up(){
-      document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up);
+      document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", cancel);
       man.dragging=false;
       if(downInfo && !downInfo.moved){ document.getElementById("manualOverlay").classList.add("show"); }
       else if(downInfo){
@@ -2982,12 +3146,443 @@ manApplyPos(); manSetClass(); requestAnimationFrame(manWander);
       }
       downInfo=null;
     }
-    document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
+    function cancel(){
+      document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", cancel);
+      man.dragging=false;
+      if(downInfo && downInfo.moved) manSave();
+      downInfo=null;
+    }
+    document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", cancel);
   });
   manualEl.addEventListener("keydown", function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); document.getElementById("manualOverlay").classList.add("show"); } });
   manualEl.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
 })();
 document.getElementById("btnManualClose").addEventListener("click", function(){ document.getElementById("manualOverlay").classList.remove("show"); });
+
+/* ================= Analysis character （分析） =================
+   確認・説明書と同じ属性：図の中を動き回る／ドラッグで動かせる／Botに触れると質感と色が変わる／
+   端に置くとしょぼんする／位置は保存される。クリックで分析ポップアップが開く。 */
+var analyzeEl=document.getElementById("analyzeChar");
+var analyzeSub=document.getElementById("analyzeSub");
+var ANA_COLORS=4;
+var ana={ x:(state.analyzeChar&&state.analyzeChar.x)||76, y:(state.analyzeChar&&state.analyzeChar.y)||58,
+  tex:(state.analyzeChar&&state.analyzeChar.tex)||"puru", color:(state.analyzeChar&&state.analyzeChar.color)||0,
+  tx:0, ty:0, hasTarget:false, sulkUntil:0, changing:false, dragging:false, lastTouchAt:0 };
+function anaApplyPos(){ if(analyzeEl){ analyzeEl.style.left=ana.x+"%"; analyzeEl.style.top=ana.y+"%"; } }
+function anaSetClass(){ if(!analyzeEl) return; analyzeEl.className="amoeba analyze tex-"+ana.tex+" color-"+ana.color+(analyzeEl.classList.contains("changing")?" changing":"")+(analyzeEl.classList.contains("sulk")?" sulk":"")+(analyzeEl.classList.contains("playing")?" playing":""); }
+function anaUpdateSub(){
+  if(!analyzeSub) return;
+  if(Date.now()<ana.sulkUntil){ analyzeSub.textContent=t_("sulkText"); return; }
+  analyzeSub.textContent=texLabel(ana.tex)+" / "+t_("colorLbl")+" "+(ana.color+1)+"/"+ANA_COLORS;
+}
+function anaSave(){ state.analyzeChar={x:Math.round(ana.x*10)/10, y:Math.round(ana.y*10)/10, tex:ana.tex, color:ana.color}; save(); }
+function anaChange(){
+  if(ana.changing || ana.dragging || !analyzeEl) return;
+  var idx=TEX_ORDER.indexOf(ana.tex); var next=TEX_ORDER[(idx+1)%TEX_ORDER.length];
+  ana.changing=true;
+  analyzeEl.classList.add("changing"); analyzeEl.classList.add("to-"+next);
+  setTimeout(function(){
+    ana.tex=next; ana.color=(ana.color+1)%ANA_COLORS; anaSetClass(); analyzeEl.classList.add("changing"); analyzeEl.classList.add("to-"+next); anaUpdateSub();
+  }, 880);
+  setTimeout(function(){
+    analyzeEl.classList.remove("changing"); analyzeEl.classList.remove("to-puru"); analyzeEl.classList.remove("to-fuwa"); analyzeEl.classList.remove("to-moko");
+    ana.changing=false; anaSave(); anaUpdateSub();
+  }, 1620);
+}
+function anaWander(){
+  var now=Date.now();
+  if(analyzeEl && analyzeSub){
+    var sulking = now < ana.sulkUntil;
+    analyzeEl.classList.toggle("sulk", sulking);
+    if(sulking && analyzeSub.textContent!==t_("sulkText")) anaUpdateSub();
+    if(!sulking && analyzeSub.textContent===t_("sulkText")) anaUpdateSub();
+    if(!ana.dragging && !ana.changing && !sulking && !motionReduced()){
+      if(!ana.hasTarget || Math.hypot(ana.tx-ana.x, ana.ty-ana.y)<2.5){
+        ana.tx=14+Math.random()*72; ana.ty=16+Math.random()*68; ana.hasTarget=true;
+      }
+      var dx=ana.tx-ana.x, dy=ana.ty-ana.y, d=Math.hypot(dx,dy)||1;
+      var speed = ana.tex==="fuwa"? 0.05 : (ana.tex==="moko"? 0.08 : 0.065);
+      ana.x+=dx/d*speed; ana.y+=dy/d*speed*(ana.tex==="fuwa"?0.7:1);
+      anaApplyPos();
+      if(now-ana.lastTouchAt>4200){
+        for(var i=0;i<state.bots.length;i++){ var b=state.bots[i]; if(!b.assigned) continue;
+          if(Math.hypot(b.x-ana.x,(b.y-ana.y)*1.15)<11){ ana.lastTouchAt=now;
+            analyzeSub.textContent=b.name+t_("anaTouched");
+            ana.hasTarget=false; anaChange(); break; } }
+      }
+    }
+  }
+  requestAnimationFrame(anaWander);
+}
+if(analyzeEl){ anaApplyPos(); anaSetClass(); requestAnimationFrame(anaWander); }
+(function(){
+  if(!analyzeEl) return;
+  var downInfo=null;
+  analyzeEl.addEventListener("pointerdown", function(ev){
+    ev.preventDefault(); ev.stopPropagation();
+    downInfo={x:ev.clientX, y:ev.clientY, moved:false};
+    ana.dragging=true;
+    var wrap=document.getElementById("graphWrap");
+    function move(e){
+      if(!downInfo) return;
+      if(Math.abs(e.clientX-downInfo.x)+Math.abs(e.clientY-downInfo.y)>5) downInfo.moved=true;
+      var r=wrap.getBoundingClientRect();
+      ana.x=Math.min(97,Math.max(3,(e.clientX-r.left)/r.width*100));
+      ana.y=Math.min(95,Math.max(6,(e.clientY-r.top)/r.height*100));
+      anaApplyPos();
+    }
+    function up(){
+      document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", cancel);
+      ana.dragging=false;
+      if(downInfo && !downInfo.moved){ openAnalyze(); }
+      else if(downInfo){
+        if(ana.x<10||ana.x>90||ana.y<12||ana.y>88){ ana.sulkUntil=Date.now()+8000; ana.hasTarget=false; anaUpdateSub(); }
+        anaSave();
+      }
+      downInfo=null;
+    }
+    function cancel(){
+      document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", cancel);
+      ana.dragging=false;
+      if(downInfo && downInfo.moved) anaSave();
+      downInfo=null;
+    }
+    document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", cancel);
+  });
+  analyzeEl.addEventListener("keydown", function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openAnalyze(); } });
+  analyzeEl.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
+})();
+
+/* ================= Analysis: 指示書ファイルと返事ファイル =================
+   このツールからGrok Botへ直接アクセスはできない。受け渡しはファイルで行う。
+   差分はBot側に出させる：Botは前回の状態を目印（marker）と一緒に保持し、
+   ハッシュ比較で変わった項目だけを返事に入れる。
+   ツール側の保存も軽くする：スナップショットは項目ごとのハッシュだけを持ち、
+   スキル本文そのものは保存しない。 */
+function fnvHash(str){ str=String(str==null?"":str); var h=0x811c9dc5; for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,0x01000193); } return ("0000000"+(h>>>0).toString(16)).slice(-8); }
+function anaBotHash(b){ return fnvHash(JSON.stringify([b.name||"",b.kind||"",b.role||"",b.detail||"",b.rules||"",b.forbidden||"",b.routine||"",b.task||"",b.access||"",b.accessFrom||"",b.scripts||"",(+b.token||0),b.assigned?1:0,(typeof b.orgTier==="number"?b.orgTier:""),(b.skills||[]).slice().sort().join(",")])); }
+function anaLinkHash(l){ return fnvHash(JSON.stringify([l.from||"",l.to||"",l.instruction||"",l.relation||"",l.handover||"",(+l.volume||1),l.bidir?1:0])); }
+function anaSkillHash(s){ return fnvHash(JSON.stringify([s.name||"",s.summary||"",s.scene||"",s.steps||"",s.access||"",s.scripts||"",s.verify||"",s.forbidden||"",s.token||"",s.origin||"",s.enabled===false?0:1,fnvHash(s.code||"")])); }
+function analysisSnapshot(){
+  var t=state.team||{};
+  var teamH=fnvHash(JSON.stringify([t.name||"",t.summary||"",t.purpose||"",t.rules||""]));
+  function byId(a,b){ return a.id<b.id?-1:(a.id>b.id?1:0); }
+  var bots=state.bots.map(function(b){return {id:b.id,h:anaBotHash(b)};}).sort(byId);
+  var links=state.links.map(function(l){return {id:l.id,h:anaLinkHash(l)};}).sort(byId);
+  var skills=state.skills.map(function(s){return {id:s.id,h:anaSkillHash(s)};}).sort(byId);
+  var marker="an-"+fnvHash(JSON.stringify({t:teamH,b:bots,l:links,s:skills}));
+  return {marker:marker, teamHash:teamH, bots:bots, links:links, skills:skills};
+}
+function buildAnalysisInstruction(){
+  var snap=analysisSnapshot();
+  var hasBase=!!(state.analysis&&state.analysis.marker);
+  return {
+    tool:"Grok bot チームツクール",
+    kind:"team-analysis-request",
+    requestedAt:new Date().toISOString(),
+    mode: hasBase? "diff" : "full",
+    knownMarker: snap.marker,
+    teamName:(state.team&&state.team.name)||"",
+    bots: state.bots.map(function(b){return {id:b.id, name:b.name};}),
+    links: state.links.map(function(l){return {id:l.id, from:l.from, to:l.to};}),
+    skills: state.skills.map(function(s){return {id:s.id, name:s.name};}),
+    instructions:[
+      "あなたは Grok bot チームツクールの「分析」担当です。今のチームの状態を調べて、結果を返事ファイル（JSON）として返してください。このツールからあなたへ直接アクセスすることはできないので、受け渡しはファイルで行います。",
+      "調べる範囲：チーム名・概要・目的・ルール／Botごとの名前・種類（person／grok／llm／tool）・役割・ルール・禁止事項・ルーティン・担当タスク・アクセス先と範囲・スクリプト・トークン使用量の目安（1日あたり週間総量の％）・階層（orgTier：0=本人 1=統括 2=Grok Bot 3=その他）・配属（assigned）／やり取りの線（from・to・指示内容・関係・受け渡し内容・方向（bidir）・量（volume：1〜3））／スキル（名前・概要・使う場面・手順・検証方法・禁止事項・出どころ。本文（code）は追加時と変更時だけ）。",
+      "機密情報（パスワード・APIキー・個人情報など）は絶対に含めないでください。",
+      "差分の出し方（あなたの処理が軽くなる方法）：前回あなたが出した状態を、目印（marker）と一緒にあなた側に保存しておいてください。今回は、保存した状態と今の状態を項目ごとに比べ、変わった分だけを返事の added／updated／removed に入れてください。比べる時は項目ごとのハッシュで十分で、本文を全部読み直す必要はありません。",
+      "この指示書の knownMarker が、あなたが前回返事を出した時に受け取った目印と違う場合、または前回の状態を保存していない場合は、差分ではなく全量を返してください（mode を \"full\" にし、team・bots・links・skills の全部を入れてください）。",
+      "id の付け方：指示書に載っている Bot・線・スキルは、その id をそのまま使ってください。新しいものには、他と重ならない新しい id を付けてください。削除されたものは removed に id だけを入れてください。",
+      "返事は replyFormat の形のJSONだけをファイルにしてください。説明文やコードフェンスは付けないでください。"
+    ],
+    replyFormat:{
+      tool:"Grok bot チームツクール",
+      kind:"team-analysis-reply",
+      mode:"diff または full",
+      baseMarker:"差分の土台にした目印（この指示書の knownMarker）。全量の時は null",
+      generatedAt:"ISO形式の日時",
+      team:{name:"（変わった項目だけ。fullの時は全部）", summary:"", purpose:"", rules:""},
+      bots:{added:["Botの全項目を持つオブジェクト"], updated:[{id:"既存Botのid", role:"変わった項目だけ入れる"}], removed:["削除されたBotのid"]},
+      links:{added:["線の全項目を持つオブジェクト"], updated:[{id:"既存の線のid"}], removed:["削除された線のid"]},
+      skills:{added:["スキルの全項目を持つオブジェクト（codeを含む）"], updated:[{id:"既存スキルのid", code:"本文が変わった時だけ含める"}], removed:["削除されたスキルのid"]},
+      note:"mode が full の時は、bots／links／skills は added／updated／removed に分けず、配列で全部を入れてください。"
+    }
+  };
+}
+function fmtDateTime(iso){ var d=new Date(iso); if(isNaN(d.getTime())) return String(iso||""); var pad=function(n){return String(n).padStart(2,"0");}; return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes()); }
+function renderAnaStateInfo(){
+  var el=document.getElementById("anaStateInfo"); if(!el) return;
+  var snap=analysisSnapshot();
+  var lines=[];
+  lines.push(t_("anaCurMarker")+" "+snap.marker);
+  lines.push(t_("anaLast")+" "+((state.analysis&&state.analysis.at)? fmtDateTime(state.analysis.at) : t_("anaNever")));
+  lines.push(state.analysis? t_("anaNextDiff") : t_("anaNextFull"));
+  el.textContent=lines.join("\n");
+}
+function openAnalyze(){
+  var err=document.getElementById("anaError"); if(err) err.hidden=true;
+  renderAnaStateInfo();
+  document.getElementById("analyzeOverlay").classList.add("show");
+}
+function exportAnalysisInstruction(){
+  var f=buildAnalysisInstruction();
+  var blob=new Blob([JSON.stringify(f,null,2)],{type:"application/json"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  var team=((state.team&&state.team.name)||"チーム").replace(/[\\\/:*?"<>|]/g,"");
+  a.download=team+"_分析指示書.json"; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  toast(t_("anaExported"));
+}
+/* ---- 返事の検証と整形（許可した項目だけを拾い、画像URLはサニタイズする） ---- */
+var ANA_BOT_FIELDS=["name","kind","role","detail","rules","forbidden","routine","task","access","accessFrom","scripts","token","assigned","orgTier","emoji","color","img","skills"];
+var ANA_LINK_FIELDS=["from","to","instruction","relation","handover","volume","bidir"];
+var ANA_SKILL_FIELDS=["name","summary","scene","steps","access","scripts","verify","forbidden","token","origin","code","enabled","source"];
+var ANA_TEAM_FIELDS=["name","summary","purpose","rules"];
+function anaCleanBot(raw){
+  var o={};
+  ANA_BOT_FIELDS.forEach(function(k){ if(raw && raw[k]!==undefined) o[k]=raw[k]; });
+  ["name","kind","role","detail","rules","forbidden","routine","task","access","accessFrom","scripts","emoji"].forEach(function(k){ if(o[k]!==undefined) o[k]=String(o[k]==null?"":o[k]); });
+  if(o.kind!==undefined && ["person","grok","llm","tool"].indexOf(o.kind)===-1) o.kind="grok";
+  if(o.token!==undefined) o.token=parseFloat(o.token)||0;
+  if(o.assigned!==undefined) o.assigned=!!o.assigned;
+  if(o.orgTier!==undefined){ o.orgTier=parseInt(o.orgTier,10); if(!(o.orgTier>=0&&o.orgTier<=3)) delete o.orgTier; }
+  if(o.color!==undefined && !/^#[0-9a-fA-F]{6}$/.test(String(o.color))) delete o.color;
+  if(o.img!==undefined){ var s=sanitizeImageUrl(o.img); if(s) o.img=s; else delete o.img; }
+  if(o.skills!==undefined){ o.skills=Array.isArray(o.skills)? o.skills.filter(function(x){return typeof x==="string";}) : []; }
+  return o;
+}
+function anaCleanLink(raw){
+  var o={};
+  ANA_LINK_FIELDS.forEach(function(k){ if(raw && raw[k]!==undefined) o[k]=raw[k]; });
+  ["from","to","instruction","relation","handover"].forEach(function(k){ if(o[k]!==undefined) o[k]=String(o[k]==null?"":o[k]); });
+  if(o.volume!==undefined){ o.volume=parseInt(o.volume,10); if(!(o.volume>=1&&o.volume<=3)) o.volume=1; }
+  if(o.bidir!==undefined) o.bidir=!!o.bidir;
+  return o;
+}
+function anaCleanSkill(raw){
+  var o={};
+  ANA_SKILL_FIELDS.forEach(function(k){ if(raw && raw[k]!==undefined) o[k]=raw[k]; });
+  ["name","summary","scene","steps","access","scripts","verify","forbidden","token","origin","code"].forEach(function(k){ if(o[k]!==undefined) o[k]=String(o[k]==null?"":o[k]); });
+  if(o.enabled!==undefined) o.enabled=!!o.enabled;
+  if(o.source!==undefined) o.source=(o.source==="external")?"external":"manual";
+  return o;
+}
+function normalizeAnalysisReply(rep){
+  if(!rep || typeof rep!=="object" || Array.isArray(rep)) throw new Error("anaErrNotObject");
+  if(rep.kind && rep.kind!=="team-analysis-reply") throw new Error("anaErrKind");
+  var warnings=[];
+  var cs={mode:rep.mode==="full"?"full":"diff", baseMarker:(typeof rep.baseMarker==="string"?rep.baseMarker:null), team:{},
+    botsAdded:[], botsUpdated:[], botsRemoved:[], linksAdded:[], linksUpdated:[], linksRemoved:[], skillsAdded:[], skillsUpdated:[], skillsRemoved:[], warnings:warnings};
+  if(rep.team && typeof rep.team==="object" && !Array.isArray(rep.team)){ ANA_TEAM_FIELDS.forEach(function(k){ if(rep.team[k]!==undefined) cs.team[k]=String(rep.team[k]==null?"":rep.team[k]); }); }
+  function curIdMap(arr){ var m={}; arr.forEach(function(x){ m[x.id]=true; }); return m; }
+  function split(sec, curMap, cleanFn, addKey, updKey, remKey, secLabel){
+    if(!sec) return;
+    if(Array.isArray(sec)){
+      /* full形式：配列で全部が来る。現在の状態と突き合わせて追加／変更／削除に分ける */
+      var seen={};
+      sec.forEach(function(item){
+        if(!item || typeof item!=="object") return;
+        var id=(typeof item.id==="string"&&item.id)? item.id : "";
+        var c=cleanFn(item); c._rid=id;
+        if(id && curMap[id]){ cs[updKey].push({id:id, fields:c}); }
+        else cs[addKey].push(c);
+        if(id) seen[id]=true;
+      });
+      Object.keys(curMap).forEach(function(id){ if(!seen[id]) cs[remKey].push(id); });
+      return;
+    }
+    if(typeof sec!=="object") return;
+    (Array.isArray(sec.added)?sec.added:[]).forEach(function(item){ if(item&&typeof item==="object"){ var c=cleanFn(item); c._rid=(typeof item.id==="string")?item.id:""; cs[addKey].push(c); } });
+    (Array.isArray(sec.updated)?sec.updated:[]).forEach(function(item){
+      if(item&&typeof item==="object"&&typeof item.id==="string"&&curMap[item.id]) cs[updKey].push({id:item.id, fields:cleanFn(item)});
+      else if(item&&typeof item==="object"&&item.id) warnings.push(secLabel+" / "+String(item.id));
+    });
+    (Array.isArray(sec.removed)?sec.removed:[]).forEach(function(id){ if(typeof id==="string"&&curMap[id]) cs[remKey].push(id); });
+  }
+  split(rep.bots, curIdMap(state.bots), anaCleanBot, "botsAdded","botsUpdated","botsRemoved", t_("anaBotsSec"));
+  split(rep.links, curIdMap(state.links), anaCleanLink, "linksAdded","linksUpdated","linksRemoved", t_("anaLinksSec"));
+  split(rep.skills, curIdMap(state.skills), anaCleanSkill, "skillsAdded","skillsUpdated","skillsRemoved", t_("anaSkillsSec"));
+  return cs;
+}
+/* ---- 差分プレビュー ---- */
+var anaPending=null;
+function anaFieldLabel(kind, k){
+  var maps={
+    bot:{name:"lblName",kind:"lblKind",role:"lblRole",detail:"anaFieldDetail",rules:"lblRules",forbidden:"lblForbidden",routine:"lblRoutine",task:"dTask",access:"dAccessTo",accessFrom:"dAccessFrom",scripts:"dScriptsLbl",token:"lblToken",assigned:"lblAssign",orgTier:"anaFieldTier",emoji:"anaFieldEmoji",color:"anaFieldColor",img:"anaFieldImg",skills:"skills"},
+    link:{from:"anaFieldFrom",to:"anaFieldTo",instruction:"lblInstruction",relation:"lblRelation",handover:"lblHandover",volume:"lblVolume",bidir:"lblBidir"},
+    skill:{name:"lblName",summary:"skSummary",scene:"skScene",steps:"skSteps",access:"skAccess",scripts:"dScriptsLbl",verify:"skVerify",forbidden:"lblForbidden",token:"skToken",origin:"skOrigin",code:"anaFieldCode",enabled:"anaFieldEnabled",source:"anaFieldSource"}
+  };
+  var key=(maps[kind]||{})[k];
+  return key? t_(key) : k;
+}
+function anaChangedFieldNames(kind, cur, fields){
+  var names=[];
+  Object.keys(fields||{}).forEach(function(k){
+    if(k==="_rid") return;
+    var cv=cur? cur[k] : undefined, nv=fields[k], same;
+    if(Array.isArray(cv)||Array.isArray(nv)) same=JSON.stringify((cv||[]).slice().sort())===JSON.stringify((nv||[]).slice().sort());
+    else if(typeof cv==="boolean"||typeof nv==="boolean") same=!!cv===!!nv;
+    else if(k==="token"||k==="volume"||k==="orgTier") same=(+cv||0)===(+nv||0);
+    else same=String(cv==null?"":cv)===String(nv==null?"":nv);
+    if(!same) names.push(anaFieldLabel(kind,k));
+  });
+  return names;
+}
+function anaNameOf(id, cs){
+  var b=state.bots.find(function(x){return x.id===id;}); if(b) return b.name;
+  if(cs){ for(var i=0;i<cs.botsAdded.length;i++){ if(cs.botsAdded[i]._rid===id) return cs.botsAdded[i].name||id; } }
+  return id;
+}
+function renderAnaPreview(cs){
+  anaPending=cs;
+  var body=document.getElementById("anaPreviewBody"), wrap=document.getElementById("anaPreview");
+  function tag(cls, txt){ return '<span class="diff-tag '+cls+'">'+esc(txt)+'</span>'; }
+  var warnHtml="";
+  if(cs.mode==="diff" && cs.baseMarker && cs.baseMarker!==analysisSnapshot().marker) warnHtml+='<div class="diff-item" style="color:var(--yellow)">'+esc(t_("anaWarnBase"))+'</div>';
+  if(cs.warnings.length) warnHtml+='<div class="diff-item" style="color:var(--yellow)">'+esc(t_("anaWarnUnknown")+cs.warnings.join("、"))+'</div>';
+  var html="", any=false;
+  var teamRows=[];
+  ANA_TEAM_FIELDS.forEach(function(k){
+    if(cs.team[k]!==undefined && String((state.team&&state.team[k])||"")!==cs.team[k]){
+      var labKey = k==="name"?"teamName":(k==="summary"?"teamSummary":(k==="purpose"?"teamPurpose":"teamRules"));
+      teamRows.push('<div class="diff-item">'+tag("chg",t_("diffChg"))+esc(t_(labKey))+'<div class="diff-fields">'+esc(truncText((state.team&&state.team[k])||"—",60))+' → '+esc(truncText(cs.team[k]||"—",60))+'</div></div>');
+    }
+  });
+  if(teamRows.length){ any=true; html+='<div class="diff-sec"><h4>'+esc(t_("anaTeamSec"))+'</h4>'+teamRows.join("")+'</div>'; }
+  var botRows=[];
+  cs.botsAdded.forEach(function(c){ botRows.push('<div class="diff-item">'+tag("add",t_("diffAdd"))+esc(c.name||c._rid||"")+'</div>'); });
+  cs.botsUpdated.forEach(function(u){ var cur=state.bots.find(function(x){return x.id===u.id;}); var fns=anaChangedFieldNames("bot", cur, u.fields); if(!fns.length) return; botRows.push('<div class="diff-item">'+tag("chg",t_("diffChg"))+esc(cur?cur.name:u.id)+'<div class="diff-fields">'+esc(fns.join("、"))+'</div></div>'); });
+  cs.botsRemoved.forEach(function(id){ var cur=state.bots.find(function(x){return x.id===id;}); botRows.push('<div class="diff-item">'+tag("del",t_("diffDel"))+esc(cur?cur.name:id)+'</div>'); });
+  if(botRows.length){ any=true; html+='<div class="diff-sec"><h4>'+esc(t_("anaBotsSec"))+'</h4>'+botRows.join("")+'</div>'; }
+  function linkLabel(l){ return anaNameOf(l.from,cs)+" → "+anaNameOf(l.to,cs); }
+  var linkRows=[];
+  cs.linksAdded.forEach(function(c){ linkRows.push('<div class="diff-item">'+tag("add",t_("diffAdd"))+esc(linkLabel(c))+'</div>'); });
+  cs.linksUpdated.forEach(function(u){ var cur=state.links.find(function(x){return x.id===u.id;}); var fns=anaChangedFieldNames("link", cur, u.fields); if(!fns.length) return; linkRows.push('<div class="diff-item">'+tag("chg",t_("diffChg"))+esc(cur?linkLabel(cur):u.id)+'<div class="diff-fields">'+esc(fns.join("、"))+'</div></div>'); });
+  cs.linksRemoved.forEach(function(id){ var cur=state.links.find(function(x){return x.id===id;}); linkRows.push('<div class="diff-item">'+tag("del",t_("diffDel"))+esc(cur?linkLabel(cur):id)+'</div>'); });
+  if(linkRows.length){ any=true; html+='<div class="diff-sec"><h4>'+esc(t_("anaLinksSec"))+'</h4>'+linkRows.join("")+'</div>'; }
+  var skRows=[];
+  cs.skillsAdded.forEach(function(c){ skRows.push('<div class="diff-item">'+tag("add",t_("diffAdd"))+esc(c.name||c._rid||"")+'</div>'); });
+  cs.skillsUpdated.forEach(function(u){ var cur=state.skills.find(function(x){return x.id===u.id;}); var fns=anaChangedFieldNames("skill", cur, u.fields); if(!fns.length) return; skRows.push('<div class="diff-item">'+tag("chg",t_("diffChg"))+esc(cur?cur.name:u.id)+'<div class="diff-fields">'+esc(fns.join("、"))+'</div></div>'); });
+  cs.skillsRemoved.forEach(function(id){ var cur=state.skills.find(function(x){return x.id===id;}); skRows.push('<div class="diff-item">'+tag("del",t_("diffDel"))+esc(cur?cur.name:id)+'</div>'); });
+  if(skRows.length){ any=true; html+='<div class="diff-sec"><h4>'+esc(t_("anaSkillsSec"))+'</h4>'+skRows.join("")+'</div>'; }
+  if(!any) html='<p class="hint" style="margin-top:10px">'+esc(t_("anaNoDiff"))+'</p>';
+  body.innerHTML=warnHtml+html;
+  wrap.hidden=false;
+  document.getElementById("btnAnaApply").disabled=!any;
+}
+function anaLoadReplyText(text){
+  var errBox=document.getElementById("anaError"); if(errBox) errBox.hidden=true;
+  var rep;
+  try{ rep=JSON.parse(String(text||"")); }
+  catch(e){ if(errBox){ errBox.textContent=t_("anaErrParse"); errBox.hidden=false; } return; }
+  var cs;
+  try{ cs=normalizeAnalysisReply(rep); }
+  catch(e){ if(errBox){ errBox.textContent=t_((e&&e.message)||"anaErrParse"); errBox.hidden=false; } return; }
+  renderAnaPreview(cs);
+}
+/* ---- 反映（現在のチームだけを変更する。他チームには触れない） ---- */
+function applyAnalysisChanges(cs){
+  var skillIdMap={}, botIdMap={};
+  function freshId(prefix, want, used){ if(want && !used[want]) return want; return uid(prefix); }
+  var remSk={}; cs.skillsRemoved.forEach(function(id){ remSk[id]=true; });
+  if(cs.skillsRemoved.length){
+    state.skills=state.skills.filter(function(s){return !remSk[s.id];});
+    state.bots.forEach(function(b){ if(b.skills) b.skills=b.skills.filter(function(id){return !remSk[id];}); });
+    if(state.selectedSkill&&remSk[state.selectedSkill]) state.selectedSkill=null;
+  }
+  var usedSk={}; state.skills.forEach(function(s){usedSk[s.id]=true;});
+  cs.skillsAdded.forEach(function(c){
+    var nid=freshId("skill-", c._rid, usedSk); usedSk[nid]=true; if(c._rid) skillIdMap[c._rid]=nid;
+    state.skills.push({id:nid, name:c.name||"new-skill", source:c.source==="external"?"external":"manual", enabled:c.enabled!==false, owner:null,
+      summary:c.summary||"", scene:c.scene||"", steps:c.steps||"", access:c.access||"", scripts:c.scripts||"", verify:c.verify||"", forbidden:c.forbidden||"", token:c.token||"", origin:c.origin||"", code:c.code||""});
+  });
+  cs.skillsUpdated.forEach(function(u){
+    var s=state.skills.find(function(x){return x.id===u.id;}); if(!s) return;
+    Object.keys(u.fields).forEach(function(k){ if(k==="_rid") return; s[k]=(k==="source")? (u.fields.source==="external"?"external":"manual") : u.fields[k]; });
+  });
+  var remB={}; cs.botsRemoved.forEach(function(id){ remB[id]=true; });
+  if(cs.botsRemoved.length){
+    state.bots=state.bots.filter(function(b){return !remB[b.id];});
+    state.links=state.links.filter(function(l){return !remB[l.from]&&!remB[l.to];});
+    state.skills.forEach(function(s){ if(s.owner&&remB[s.owner]) s.owner=null; });
+    if(state.selectedBot&&remB[state.selectedBot]) state.selectedBot=null;
+    if(state.selectedLink&&!state.links.some(function(l){return l.id===state.selectedLink;})) state.selectedLink=null;
+  }
+  var usedB={}; state.bots.forEach(function(b){usedB[b.id]=true;});
+  var addedBots=[];
+  cs.botsAdded.forEach(function(c){
+    var nid=freshId("bot-", c._rid, usedB); usedB[nid]=true; if(c._rid) botIdMap[c._rid]=nid;
+    var nb={id:nid, name:c.name||t_("newBot"), kind:c.kind||"grok", role:c.role||"", detail:c.detail||c.role||"", rules:c.rules||"", forbidden:c.forbidden||"", routine:c.routine||"", task:c.task||"", access:c.access||"", accessFrom:c.accessFrom||"—", scripts:c.scripts||"", token:(typeof c.token==="number"?c.token:0), assigned:!!c.assigned, x:50, y:50, color:c.color||"#38bdf8", emoji:c.emoji||"🤖", skills:[]};
+    if(typeof c.orgTier==="number") nb.orgTier=c.orgTier;
+    if(c.img) nb.img=c.img;
+    if(Array.isArray(c.skills)) nb.skills=c.skills.map(function(id){ return skillIdMap[id]||id; }).filter(function(id){ return state.skills.some(function(s){return s.id===id;}); });
+    state.bots.push(nb); addedBots.push(nb);
+  });
+  addedBots.forEach(function(b){ if(b.assigned) placeBotFree(b); });
+  cs.botsUpdated.forEach(function(u){
+    var b=state.bots.find(function(x){return x.id===u.id;}); if(!b) return;
+    Object.keys(u.fields).forEach(function(k){
+      if(k==="_rid") return;
+      if(k==="skills"){ b.skills=(u.fields.skills||[]).map(function(id){ return skillIdMap[id]||id; }).filter(function(id){ return state.skills.some(function(s){return s.id===id;}); }); }
+      else b[k]=u.fields[k];
+    });
+    if(b.assigned) placeBotFree(b);
+  });
+  var remL={}; cs.linksRemoved.forEach(function(id){ remL[id]=true; });
+  if(cs.linksRemoved.length){ state.links=state.links.filter(function(l){return !remL[l.id];}); if(state.selectedLink&&remL[state.selectedLink]) state.selectedLink=null; }
+  var usedL={}; state.links.forEach(function(l){usedL[l.id]=true;});
+  cs.linksAdded.forEach(function(c){
+    var from=botIdMap[c.from]||c.from, to=botIdMap[c.to]||c.to;
+    if(!state.bots.some(function(b){return b.id===from;}) || !state.bots.some(function(b){return b.id===to;})) return;
+    var nid=freshId("l-", c._rid, usedL); usedL[nid]=true;
+    state.links.push({id:nid, from:from, to:to, instruction:c.instruction||"", relation:c.relation||"", handover:c.handover||"", volume:(c.volume>=1&&c.volume<=3)?c.volume:1, bidir:!!c.bidir});
+  });
+  cs.linksUpdated.forEach(function(u){
+    var l=state.links.find(function(x){return x.id===u.id;}); if(!l) return;
+    Object.keys(u.fields).forEach(function(k){
+      if(k==="_rid") return;
+      if(k==="from"){ var nf=botIdMap[u.fields.from]||u.fields.from; if(state.bots.some(function(b){return b.id===nf;})) l.from=nf; }
+      else if(k==="to"){ var nt=botIdMap[u.fields.to]||u.fields.to; if(state.bots.some(function(b){return b.id===nt;})) l.to=nt; }
+      else l[k]=u.fields[k];
+    });
+  });
+  Object.keys(cs.team).forEach(function(k){ if(state.team) state.team[k]=cs.team[k]; });
+  /* 反映後のスナップショットを保存する（ハッシュのみ。スキル本文は保存しない） */
+  var snap=analysisSnapshot(); snap.at=new Date().toISOString(); state.analysis=snap;
+  var now=new Date(); var pad=function(n){return String(n).padStart(2,"0");};
+  state.syncAt=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate())+" "+pad(now.getHours())+":"+pad(now.getMinutes());
+  save(); renderAll();
+}
+document.getElementById("btnAnaExport").addEventListener("click", exportAnalysisInstruction);
+document.getElementById("btnAnaClose").addEventListener("click", function(){ document.getElementById("analyzeOverlay").classList.remove("show"); });
+document.getElementById("btnAnaPickFile").addEventListener("click", function(){ document.getElementById("anaFileInput").click(); });
+document.getElementById("anaFileInput").addEventListener("change", function(){
+  var f=this.files[0]; if(!f) return;
+  document.getElementById("anaFileName").textContent=f.name;
+  var rd=new FileReader(); rd.onload=function(){ anaLoadReplyText(rd.result); }; rd.readAsText(f); this.value="";
+});
+document.getElementById("btnAnaLoadPaste").addEventListener("click", function(){ anaLoadReplyText(document.getElementById("anaPaste").value); });
+document.getElementById("btnAnaCancelPreview").addEventListener("click", function(){ anaPending=null; document.getElementById("anaPreview").hidden=true; });
+document.getElementById("btnAnaApply").addEventListener("click", function(){
+  if(!anaPending) return;
+  applyAnalysisChanges(anaPending);
+  anaPending=null;
+  document.getElementById("anaPreview").hidden=true;
+  renderAnaStateInfo();
+  toast(t_("anaApplied"));
+});
+
+/* ================= 子の動き設定（設定画面の切り替え） ================= */
+function applyCharMotion(){
+  var m=(typeof state!=="undefined" && state && state.charMotion) || "auto";
+  document.documentElement.classList.toggle("force-motion", m==="on");
+  [["cmAuto","auto"],["cmOn","on"],["cmOff","off"]].forEach(function(pair){
+    var b=document.getElementById(pair[0]); if(b) b.classList.toggle("on", m===pair[1]);
+  });
+}
+[["cmAuto","auto"],["cmOn","on"],["cmOff","off"]].forEach(function(pair){
+  var b=document.getElementById(pair[0]);
+  if(b) b.addEventListener("click", function(){ state.charMotion=pair[1]; save(); applyCharMotion(); });
+});
 
 /* ================= Settings (ツールの設定のみ。チーム設定はチーム一覧の歯車から) ================= */
 document.getElementById("btnSettings").addEventListener("click", function(){
@@ -3005,7 +3600,7 @@ document.getElementById("importFile").addEventListener("change", function(){
   var f=this.files[0]; if(!f) return;
   var rd=new FileReader(); rd.onload=function(){ try{ var parsed=JSON.parse(rd.result); var s=(parsed && parsed.data && parsed.data.bots)? parsed.data : parsed; if(s && s.bots){ sanitizeStateImages(s); state=s; if(!state.view) state.view="graph"; if(state.view!=="graph"&&state.view!=="org"&&state.view!=="er"&&state.view!=="skills") state.view="graph"; ensureTeams(); sanitizeStateImages(state); save(); renderAll(); setView(state.view||"graph"); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("toastDataLoaded")); } else { toast(t_("toastLoadBadFormat")); } }catch(e){ toast(t_("toastLoadFail")); } }; rd.readAsText(f); this.value="";
 });
-document.getElementById("btnResetAll").addEventListener("click", function(){ var keepLang=state.lang||"ja"; var keepTheme=state.theme||"default"; state=defaultState(); state.lang=keepLang; state.theme=keepTheme; ensureTeams(); save(); renderAll(); setView("graph"); applyLang(); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("resetDone")); });
+document.getElementById("btnResetAll").addEventListener("click", function(){ var keepLang=state.lang||"ja"; var keepTheme=state.theme||"default"; var keepMotion=state.charMotion||"auto"; state=defaultState(); state.lang=keepLang; state.theme=keepTheme; state.charMotion=keepMotion; ensureTeams(); save(); renderAll(); setView("graph"); applyLang(); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("resetDone")); });
 
 /* overlay click-outside close */
 document.querySelectorAll(".overlay").forEach(function(ov){ ov.addEventListener("click", function(e){ if(e.target===ov) ov.classList.remove("show"); }); });
@@ -3041,7 +3636,7 @@ skills:{ja:"スキル", en:"Skills"},
 scripts:{ja:"実行中スクリプト", en:"Running Scripts"},
 settings:{ja:"設定", en:"Settings"},
 graphTitle:{ja:"チーム相関図", en:"Team Diagram"},
-graphSub:{ja:"線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明書」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます。触れるとすぐ消えます）、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。", en:"Line color, intensity and thickness = interaction volume. Chevrons flow toward the receiver. Drag bots to move them. Lines show who instructs, reports to, or hands work to whom. Click a bot to select it, then press the Links button to add a line. Click an existing line to edit it. The black character wandering the diagram is Check; the colored one is the Manual. Tap the black one and a speech bubble shows the version and a summary of the current team (it disappears after 4 seconds, or as soon as you touch it); tap the colored one to open the manual. Both can be dragged, and their texture changes when they touch a bot (the manual one also changes color)."},
+graphSub:{ja:"線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明書」と「分析」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます。触れるとすぐ消えます。吹き出しが出ている時にもう一度押すと閉じます）、説明書の子を押すと説明書が開き、分析の子を押すと分析のポップアップが開きます。3体ともドラッグで動かせて、Botに触れると質感が変わります（説明書と分析の子は色も変わります）。", en:"Line color, intensity and thickness = interaction volume. Chevrons flow toward the receiver. Drag bots to move them. Lines show who instructs, reports to, or hands work to whom. Click a bot to select it, then press the Links button to add a line. Click an existing line to edit it. The black character wandering the diagram is Check; the colored ones are the Manual and Analysis. Tap the black one and a speech bubble shows the version and a summary of the current team (it disappears after 4 seconds, or as soon as you touch it; tap the character again while it is open to close it). Tap the manual character to open the manual, and the analysis character to open the analysis popup. All three can be dragged, and their texture changes when they touch a bot (the manual and analysis ones also change color)."},
 searchPh:{ja:"Bot名で検索", en:"Search by bot name"},
 fAll:{ja:"すべて", en:"All"},
 fPerson:{ja:"本人", en:"Person"},
@@ -3239,7 +3834,7 @@ manSecP6:{ja:"Botの作業手順書です。選ぶと中身が見られて、文
 manSecH7:{ja:"実行中スクリプト", en:"Running scripts"},
 manSecP7:{ja:"各Botが抱えているスクリプトの一覧です。選ぶと中身と要約が見られます。ここでは内容の確認ができます。", en:"A list of scripts held by each bot. Select one to see its content and summary. You can review the contents here."},
 manSecH8:{ja:"確認（黒い子）", en:"Check (the black character)"},
-manSecP8:{ja:"図の中を動き回る黒い子です。押すと吹き出しが出て、ツールのバージョンと今のチームの要約（Botの数・線の数・スキル数・役割が未設定のBot・線が無いBot・最後に出力した設計図・トークン目安）と、ツールの更新の有無を知らせます。吹き出しは4秒で消えます。Botに触れると、プルプル／ふわふわ／モコモコの質感が変わります。", en:"The black character wandering the diagram. Tap it and a speech bubble shows the tool version and a summary of the current team (bot count, link count, skill count, bots without a role, bots without links, the last exported design, and the token estimate), plus whether a tool update is available. The bubble disappears after 4 seconds. When it touches a bot, its texture changes (wobbly / fluffy / fuzzy)."},
+manSecP8:{ja:"図の中を動き回る黒い子です。押すと吹き出しが出て、ツールのバージョンと今のチームの要約（Botの数・線の数・スキル数・役割が未設定のBot・線が無いBot・最後に出力した設計図・トークン目安）と、ツールの更新の有無を知らせます。吹き出しは4秒で消えます。吹き出しが出ている時に黒い子をもう一度押すと、吹き出しが閉じます。Botに触れると、プルプル／ふわふわ／モコモコの質感が変わります。", en:"The black character wandering the diagram. Tap it and a speech bubble shows the tool version and a summary of the current team (bot count, link count, skill count, bots without a role, bots without links, the last exported design, and the token estimate), plus whether a tool update is available. The bubble disappears after 4 seconds; tap the black character again while it is open to close it. When it touches a bot, its texture changes (wobbly / fluffy / fuzzy)."},
 manSecH9:{ja:"説明書（色のついた子）", en:"Manual (the colored character)"},
 manSecP9:{ja:"この説明書を開く子です。黒い子と同じように動き回り、ドラッグでも動かせます。Botに触れると質感と一緒に色も変わります。", en:"This character opens the manual. It wanders like the black one and can be dragged. When it touches a bot, its color changes along with its texture."},
 manSecH10:{ja:"設計図を出力する", en:"Exporting the design"},
@@ -3247,7 +3842,7 @@ manSecP10:{ja:"図の中の右下のボタンです。今の設計をファイ�
 manSecH11:{ja:"データの保存と読み込み", en:"Saving & loading data"},
 manSecP11:{ja:"データは基本、このブラウザに保存されます。別の端末やブラウザへ移す時は「データを端末に保存」でファイルに書き出し、移し先では設定の「端末から読み込む」から読み戻してください。", en:"Data is stored in this browser by default. To move it to another device or browser, export a file with Save to Device, then load it via Load from Device in Settings on the destination."},
 manSecH12:{ja:"ツールの設定とチーム設定", en:"Tool settings & team settings"},
-manSecP12:{ja:"上の「設定」はツールの設定だけです（言語・色・データの保存と読み込み・初期化）。チーム名・要約・目的・ルールは、チーム一覧で各チームの歯車から開く「チーム設定」で編集できます。ツールの設定にある「初期状態に戻す」を押すと、空の初期状態に戻ります。", en:"Settings at the top are the tool's settings only (language, colors, saving and loading data, and resetting). To edit a team's name, summary, purpose, and rules, open Team Settings from the gear on that team in the team list. Reset to initial state in the tool settings returns everything to the empty initial state."},
+manSecP12:{ja:"上の「設定」はツールの設定だけです（言語・色・子の動き・データの保存と読み込み・初期化）。チーム名・要約・目的・ルールは、チーム一覧で各チームの歯車から開く「チーム設定」で編集できます。ツールの設定にある「初期状態に戻す」を押すと、空の初期状態に戻ります。", en:"Settings at the top are the tool's settings only (language, colors, character motion, saving and loading data, and resetting). To edit a team's name, summary, purpose, and rules, open Team Settings from the gear on that team in the team list. Reset to initial state in the tool settings returns everything to the empty initial state."},
 notSynced:{ja:"未確認", en:"Not checked"},
 notSyncedLabel:{ja:"未確認 — 確認した時点の状態だけを表示します", en:"Not checked — only the state at check time is shown"},
 syncAtLabel:{ja:"確認時点：", en:"Checked at: "},
@@ -3454,7 +4049,61 @@ syncShort:{ja:"確認", en:"Checked"},
 colorLbl:{ja:"カラー", en:"Color"},
 amoTouched:{ja:"に触れた！質感が変わります", en:" touched! The texture is changing"},
 manTouched:{ja:"に触れた！色と質感が変わります", en:" touched! Color and texture are changing"},
-resetDone:{ja:"初期状態に戻しました", en:"Reset to the initial (empty) state"}
+resetDone:{ja:"初期状態に戻しました", en:"Reset to the initial (empty) state"},
+analyzeChar:{ja:"分析", en:"Analysis"},
+anaTouched:{ja:"に触れた！色と質感が変わります", en:" touched! Color and texture are changing"},
+anaTitle:{ja:"分析", en:"Analysis"},
+anaDesc:{ja:"Grok Botに今のチームを調べてもらい、結果をここに入れると図に反映されます。2回目からは変わった分だけ送るので、トークンの負担が小さくなります。", en:"Have Grok Bot look into your current team, put the result here, and it will be reflected in the diagram. From the second time on, only the changes are sent, so the token cost stays small."},
+anaStep1:{ja:"1. 指示書ファイルを出力する", en:"1. Export the instruction file"},
+anaStep1Hint:{ja:"指示書には、今のチームを調べる指示と、返事ファイルの形式、前回の目印が入っています。初回は全量、2回目からは差分だけを出させる指示になります。出力したファイルをGrok Botへ渡してください。このツールからGrok Botへ直接アクセスはできないので、受け渡しはファイルで行います。", en:"The instruction file contains what to look into, the reply file format, and the marker of the previous state. The first request asks for a full snapshot; from the second time on, it asks for changes only. Give the exported file to Grok Bot. This tool cannot access Grok Bot directly, so the handoff is done by file."},
+anaExportBtn:{ja:"指示書ファイルを出力する", en:"Export instruction file"},
+anaCurMarker:{ja:"今のチームの目印：", en:"Current team marker: "},
+anaLast:{ja:"前回の分析：", en:"Last analysis: "},
+anaNever:{ja:"まだ分析していません", en:"Not analyzed yet"},
+anaNextFull:{ja:"次に頼む内容：全量（初回）", en:"Next request: full snapshot (first time)"},
+anaNextDiff:{ja:"次に頼む内容：差分だけ", en:"Next request: changes only"},
+anaStep2:{ja:"2. Grok Botの返事を入れる", en:"2. Load Grok Bot's reply"},
+anaStep2Hint:{ja:"Grok Botから返事ファイル（JSON）をもらったら、ここで選ぶか、下の欄に貼り付けてください。いきなり反映はせず、差分を確認してから反映します。", en:"When you receive the reply file (JSON) from Grok Bot, choose it here or paste it below. Nothing is applied right away — you review the changes first, then apply them."},
+anaPickFile:{ja:"返事ファイルを選ぶ", en:"Choose the reply file"},
+anaPastePh:{ja:"返事のJSONをここに貼り付け", en:"Paste the reply JSON here"},
+anaLoadPaste:{ja:"貼り付けを読み込む", en:"Load pasted text"},
+anaPreviewTitle:{ja:"差分プレビュー（まだ反映していません）", en:"Change preview (not applied yet)"},
+anaApply:{ja:"この内容で反映する", en:"Apply these changes"},
+anaCancelPreview:{ja:"やめる", en:"Discard"},
+anaNoDiff:{ja:"変更はありませんでした。", en:"There were no changes."},
+anaTeamSec:{ja:"チーム", en:"Team"},
+anaBotsSec:{ja:"Bot", en:"Bots"},
+anaLinksSec:{ja:"やり取りの線", en:"Links"},
+anaSkillsSec:{ja:"スキル", en:"Skills"},
+diffAdd:{ja:"追加", en:"Add"},
+diffChg:{ja:"変更", en:"Change"},
+diffDel:{ja:"削除", en:"Remove"},
+anaWarnBase:{ja:"注意：返事の土台の目印が、今のチームの目印と一致しません。差分の土台がずれている可能性があるので、内容をよく確認してください。", en:"Note: the reply's base marker does not match the current team marker. The changes may be based on a different state, so review them carefully."},
+anaWarnUnknown:{ja:"見つからなかった対象（反映されません）：", en:"Targets not found (they will be skipped): "},
+anaErrParse:{ja:"JSONとして読み取れませんでした。Grok Botの返事ファイルの中身を確認してください。", en:"Could not read it as JSON. Please check the contents of Grok Bot's reply file."},
+anaErrKind:{ja:"このファイルは分析の返事（team-analysis-reply）ではありませんでした。", en:"This file is not an analysis reply (team-analysis-reply)."},
+anaErrNotObject:{ja:"返事の形式が違います。JSONのオブジェクトを入れてください。", en:"The reply format is wrong. Please provide a JSON object."},
+anaExported:{ja:"指示書ファイルを出力しました。Grok Botへ渡してください", en:"Instruction file exported. Give it to Grok Bot."},
+anaApplied:{ja:"分析結果を反映しました", en:"Analysis applied"},
+anaFieldDetail:{ja:"詳細", en:"Details"},
+anaFieldTier:{ja:"階層", en:"Level"},
+anaFieldEmoji:{ja:"絵文字", en:"Emoji"},
+anaFieldColor:{ja:"色", en:"Color"},
+anaFieldImg:{ja:"アイコン画像", en:"Icon image"},
+anaFieldFrom:{ja:"線の元", en:"From"},
+anaFieldTo:{ja:"繋ぐ相手", en:"To"},
+anaFieldCode:{ja:"本文", en:"Body text"},
+anaFieldEnabled:{ja:"有効／無効", en:"Enabled"},
+anaFieldSource:{ja:"出どころ種別", en:"Source type"},
+charMotionLabel:{ja:"子の動き", en:"Character motion"},
+charMotionAuto:{ja:"自動", en:"Auto"},
+charMotionOn:{ja:"動かす", en:"Move"},
+charMotionOff:{ja:"止める", en:"Stop"},
+charMotionHint:{ja:"相関図の中を動き回る子（確認・説明書・分析）の動きです。「自動」は端末の視差軽減（アニメーションを減らす）設定に従います。「動かす」を選ぶと、視差軽減が有効でも子が動きます。「止める」を選ぶと常に止まります。", en:"Motion of the characters (Check, Manual, Analysis) that wander the diagram. Auto follows your device's reduce-motion setting. Move keeps them moving even when reduce-motion is on. Stop always stops them."},
+manSecH13:{ja:"分析（色のついた子）", en:"Analysis (a colored character)"},
+manSecP13:{ja:"Grok Botに今のチームを調べてもらうための子です。押すと分析のポップアップが開きます。ポップアップから指示書ファイルを出力してGrok Botへ渡し、返ってきた返事ファイルを入れると、差分を確認してから図に反映できます。2回目からは変わった分だけを送るので、トークンの負担が小さくなります。このツールからGrok Botへ直接アクセスはできないので、受け渡しはファイルで行います。", en:"This character has Grok Bot look into your current team. Tap it to open the analysis popup. Export the instruction file from the popup and give it to Grok Bot; load the reply file that comes back, review the changes, and apply them to the diagram. From the second time on, only the changes are sent, so the token cost stays small. This tool cannot access Grok Bot directly, so the handoff is done by file."},
+manSecH14:{ja:"子の動きの設定", en:"Character motion setting"},
+manSecP14:{ja:"設定の「子の動き」で、図の中の子（確認・説明書・分析）の動きを切り替えられます。「自動」は端末の視差軽減設定に従い、「動かす」は視差軽減が有効でも動かし、「止める」は常に止めます。子が止まったまま動かない時は、「動かす」を選んでください。", en:"Use Character motion in Settings to switch how the characters in the diagram (Check, Manual, Analysis) move. Auto follows your device's reduce-motion setting, Move keeps them moving even when reduce-motion is on, and Stop always stops them. If a character stays frozen, choose Move."}
 };
 function curLang(){ return (typeof state!=="undefined" && state && state.lang==="en") ? "en" : "ja"; }
 function t_(k){ var e=(typeof I18N!=="undefined" && I18N) ? I18N[k] : null; if(!e) return k; var v=e[curLang()]; return (v===undefined||v===null) ? e.ja : v; }
@@ -3475,7 +4124,7 @@ function applyLang(){
 }
 
 /* ================= Render all ================= */
-function renderAll(){ renderTokenBar(); renderStaging(); renderSyncLabel(); if(state.view==="graph") renderGraph(); if(state.view==="org") renderOrg(); if(state.view==="er") renderER(); if(state.view==="skills") renderSkills(); renderDetail(); var _so=document.getElementById("scriptsOverlay"); if(_so && _so.classList.contains("show")) renderScripts(); applyLang(); applyTheme(); applyAppVersion(); }
+function renderAll(){ renderTokenBar(); renderStaging(); renderSyncLabel(); if(state.view==="graph") renderGraph(); if(state.view==="org") renderOrg(); if(state.view==="er") renderER(); if(state.view==="skills") renderSkills(); renderDetail(); var _so=document.getElementById("scriptsOverlay"); if(_so && _so.classList.contains("show")) renderScripts(); applyLang(); applyTheme(); applyAppVersion(); applyCharMotion(); }
 function setLang(l){ state.lang=l; save(); renderAll(); setView(state.view||"graph"); applyLang(); applyTheme(); }
 document.getElementById("langJa").addEventListener("click", function(){ setLang("ja"); });
 document.getElementById("langEn").addEventListener("click", function(){ setLang("en"); });
@@ -3511,7 +4160,7 @@ try{
   IS_MAC=!_isIOS && (/mac/i.test(_pf) || /Macintosh/.test(_ua));
 }catch(e){}
 if(IS_MAC) document.documentElement.classList.add("is-mac");
-var MODAL_CLOSE_BTN={botActionOverlay:"btnBotActionCancel", profileOverlay:"btnProfileCancel", linkOverlay:"btnLinkCancel", linkHelpOverlay:"btnLinkHelpClose", estimateOverlay:"btnEstimateClose", warnOverlay:"btnWarnClose", accessOverlay:"btnAccessDeny", scriptsOverlay:"btnScriptsClose", exportOverlay:"btnExportCancel", settingsOverlay:"btnSettingsClose", teamSettingsOverlay:"btnTeamSettingsClose", manualOverlay:"btnManualClose", extSkillOverlay:"btnExtMethodCancel"};
+var MODAL_CLOSE_BTN={botActionOverlay:"btnBotActionCancel", profileOverlay:"btnProfileCancel", linkOverlay:"btnLinkCancel", linkHelpOverlay:"btnLinkHelpClose", estimateOverlay:"btnEstimateClose", warnOverlay:"btnWarnClose", accessOverlay:"btnAccessDeny", scriptsOverlay:"btnScriptsClose", exportOverlay:"btnExportCancel", settingsOverlay:"btnSettingsClose", teamSettingsOverlay:"btnTeamSettingsClose", manualOverlay:"btnManualClose", extSkillOverlay:"btnExtMethodCancel", analyzeOverlay:"btnAnaClose"};
 document.querySelectorAll(".overlay").forEach(function(ov){
   var modal=ov.querySelector(".modal"); if(!modal || modal.querySelector(".modal-x")) return;
   var x=document.createElement("button"); x.type="button"; x.className="modal-x"; x.textContent="✕"; x.setAttribute("aria-label", t_("close"));
@@ -3528,7 +4177,7 @@ document.querySelectorAll(".list-panel").forEach(function(pn){
   pn.appendChild(x);
 });
 renderAll(); setView(state.view||"graph"); applyLang(); applyTheme(); applyAppVersion();
-amoUpdateSub(); manUpdateSub();
+amoUpdateSub(); manUpdateSub(); anaUpdateSub(); applyCharMotion();
 </script>
 </body>
 </html>
