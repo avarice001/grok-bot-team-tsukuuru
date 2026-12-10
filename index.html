@@ -410,22 +410,10 @@ html[data-theme] .diff-sec h4{color:var(--cyan2)}
 .list-item .lname{font-weight:800; font-size:13.5px; word-break:break-word; line-height:1.35}
 .list-item .lmeta{color:var(--muted); font-size:11.5px; word-break:break-word; line-height:1.4}
 .list-item .lassign{flex:none; border-radius:8px; border:1.5px solid var(--cyan); background:var(--cyan2); color:#fff; font-weight:800; font-size:12px; padding:6px 10px; min-height:34px}
-/* ===== team row: name = switch, gear = that team's settings ===== */
+/* ===== team row: name = switch to that team ===== */
 .list-item.team-row{padding:7px 8px; gap:6px; align-items:stretch}
 .team-switch{flex:1; min-width:0; display:flex; align-items:center; gap:10px; background:none; border:none; color:inherit; text-align:left; padding:4px 4px; margin:0; min-height:48px; cursor:pointer; border-radius:10px}
 .team-switch:active{background:rgba(56,189,248,.12)}
-.team-gear-btn{flex:none; width:52px; min-width:52px; min-height:52px; align-self:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border-radius:12px; cursor:pointer; color:#d7e9fb;
-  background:linear-gradient(145deg,#3a5878 0%,#22385c 38%,#141f36 72%,#2b4568 100%);
-  border:1.5px solid #7ea3c8;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -3px 6px rgba(0,0,0,.55), inset 1px 0 0 rgba(255,255,255,.12), 0 3px 8px rgba(0,0,0,.45)}
-.team-gear-btn svg{width:26px; height:26px; display:block; filter:drop-shadow(0 1px 1px rgba(0,0,0,.6)); transition:transform .35s ease}
-.team-gear-btn .gear-label{font-size:9.5px; font-weight:800; letter-spacing:.04em; line-height:1; color:#bcd6f2}
-.team-gear-btn:hover svg,.team-gear-btn:focus-visible svg{transform:rotate(40deg)}
-.team-gear-btn:active{transform:scale(.96)}
-.team-gear-btn:focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
-html[data-theme] .team-gear-btn{background:linear-gradient(145deg,var(--panel) 0%,var(--bg2) 60%,var(--panel) 100%); border-color:var(--line); color:var(--text); box-shadow:inset 0 1px 0 rgba(255,255,255,.18), inset 0 -3px 6px rgba(0,0,0,.28), 0 3px 8px rgba(0,0,0,.25)}
-html[data-theme] .team-gear-btn .gear-label{color:var(--muted)}
-@media (prefers-reduced-motion: reduce){ .team-gear-btn svg{transition:none} }
 .list-item .lprof{flex:none; color:var(--cyan); font-size:12px; font-weight:700}
 .list-empty{color:var(--muted); font-size:12.5px; padding:8px 2px; line-height:1.6}
 @media(max-width:600px){ .list-panel{width:calc(100% - 20px)} .corner-btn{width:56px} }
@@ -577,14 +565,16 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
         <button class="corner-btn right" id="btnBotList" aria-expanded="false" aria-label="ボット一覧を開く・閉じる"><span class="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="8" width="14" height="10" rx="4"/><circle cx="9.5" cy="13" r="1" fill="currentColor"/><circle cx="14.5" cy="13" r="1" fill="currentColor"/><path d="M12 8V4"/></svg></span><span data-i18n="botList">ボット一覧</span></button>
         <div class="list-panel left" id="teamListPanel" hidden>
           <h3 data-i18n="teamList">チーム一覧</h3>
-          <p class="lsub" data-i18n="teamListSub">チーム名を押すと、そのチームに切り替わります。歯車を押すと、そのチームの設定が開きます。</p>
+          <p class="lsub" data-i18n="teamListSub">チーム名を押すと、そのチームに切り替わります。下の「チームの設定」は、表示中のチームの設定を開きます。別のチームの設定を変えるときは、先にそのチームに切り替えてください。</p>
           <div id="teamListItems"></div>
+          <button class="btn small" id="btnTeamSettingsPanel" style="width:100%; margin-bottom:8px">チームの設定</button>
           <button class="btn small primary" id="btnAddTeam2" style="width:100%" data-i18n="addTeam2">＋ チームを追加</button>
         </div>
         <div class="list-panel right" id="botListPanel" hidden>
           <h3 data-i18n="botList">ボット一覧</h3>
           <p class="lsub" data-i18n="botListSub">配属中・未配属のすべてのBotです。Botを押すとプロフィールが開きます。未配属には配属ボタンがあります。</p>
           <div id="botListItems"></div>
+          <button class="btn small primary" id="btnAddBot2" style="width:100%" data-i18n="addBot2">＋ BOTを追加</button>
         </div>
         <button class="btn primary export-fab" id="btnExportDesign" data-i18n="exportDesign">設計図を出力する</button>
         <div class="amoeba tex-puru" id="amoeba" role="button" tabindex="0" aria-label="確認（ドラッグで動かせます）" title="確認 — 押すと確認の吹き出しが出て、ドラッグで移動" style="left:58%;top:78%">
@@ -1018,7 +1008,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 <div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="設定">
   <div class="modal">
     <h2 data-i18n="settingsTitle">ツールの設定</h2>
-    <div class="msub" data-i18n="settingsSub">このツールの設定です。言語・色・データの保存と読み込み・初期化・バージョン確認を扱います。チームごとの設定は、チーム一覧で各チームの歯車から開きます。データは基本このブラウザに保存されます。別の端末やブラウザへ引き渡す時は「データを端末に保存」でファイルに保存し、移し先で「端末から読み込む」から読み戻してください。</div>
+    <div class="msub" data-i18n="settingsSub">このツールの設定です。言語・色・データの保存と読み込み・初期化・バージョン確認を扱います。チームごとの設定は、チーム一覧の「チームの設定」ボタンから開きます（表示中のチームが対象です）。データは基本このブラウザに保存されます。別の端末やブラウザへ引き渡す時は「データを端末に保存」でファイルに保存し、移し先で「端末から読み込む」から読み戻してください。</div>
     <div class="field"><label data-i18n="languageLabel">言語 / Language</label>
       <div class="lang-switch" style="margin-top:0" role="group" aria-label="Language / 言語"><button type="button" class="lang-btn" id="setLangJa">日本語</button><button type="button" class="lang-btn" id="setLangEn">English</button></div>
       <p class="hint" data-i18n="languageHint">画面に表示される言葉を切り替えます。入力したデータ（チーム名やBot名など）は翻訳されません。</p>
@@ -1050,7 +1040,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     </div>
     <!-- バージョン番号はスクリプト先頭の APP_VERSION が正本。ここは表示用で、開いた時に APP_VERSION で上書きされる -->
     <div class="field"><label data-i18n="versionCheckTitle">バージョン確認</label>
-      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.2.0</span></div>
+      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.2.1</span></div>
       <p class="hint" data-i18n="versionCheckDesc">このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。</p>
       <a class="btn app-version-link" id="appReleasesLink" href="https://github.com/avarice001/grok-bot-team-tsukuuru/releases" target="_blank" rel="noopener noreferrer" data-i18n="versionReleasesLink">GitHubのリリースページを開く ↗</a>
     </div>
@@ -1062,7 +1052,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
   </div>
 </div>
 
-<!-- ===== Team settings modal (チームごとの設定：チーム一覧の歯車から開く) ===== -->
+<!-- ===== Team settings modal (チームごとの設定：チーム一覧の「チームの設定」ボタンから開く。対象は表示中のチーム) ===== -->
 <div class="overlay" id="teamSettingsOverlay" role="dialog" aria-modal="true" aria-label="チーム設定">
   <div class="modal">
     <h2 data-i18n="teamSettingsTitle">チーム設定</h2>
@@ -1096,7 +1086,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     <div class="manual-sec"><h4 data-i18n="manSecH1">Botとチームの追加</h4><p data-i18n="manSecP1">上の「BOTを追加」「チームを追加」から増やせます。作ったBotはまず未配属になり、ボット一覧から配属できます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH2">相関図</h4><p data-i18n="manSecP2">Bot同士の関係を表す図です。Botはドラッグで動かせます。Botを押すと、右側にそのBotの詳しい情報が出ます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH3">やり取りの線</h4><p data-i18n="manSecP3">誰が誰に指示・報告・受け渡しをするかを表す線です。Botをクリックして選び、『やり取りの線』ボタンから線の設定が開きます。線の色と太さは、やり取りの量を表します。</p></div>
-    <div class="manual-sec"><h4 data-i18n="manSecH4">チーム一覧・ボット一覧</h4><p data-i18n="manSecP4">図の左上の丸ボタンがチーム一覧、右上がボット一覧です。もう一度押すと閉じます。チーム名を押すと、そのチームの設計図に切り替わります。各チームの右にある歯車を押すと、そのチームの設定（名前・要約・目的・ルール）が開きます。ボット一覧では未配属のBotも見られて、プロフィールを開いたり配属したりできます。</p></div>
+    <div class="manual-sec"><h4 data-i18n="manSecH4">チーム一覧・ボット一覧</h4><p data-i18n="manSecP4">図の左上の丸ボタンがチーム一覧、右上がボット一覧です。もう一度押すと閉じます。チーム名を押すと、そのチームの設計図に切り替わります。一覧の下にある「チームの設定」ボタンを押すと、表示中のチームの設定（名前・要約・目的・ルール）が開きます。別のチームの設定を変えるときは、先にそのチームに切り替えてから開いてください。ボット一覧では未配属のBotも見られて、プロフィールを開いたり配属したりできます。一覧の下のボタンからBotを追加することもできます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH5">組織図・ER図</h4><p data-i18n="manSecP5">組織図は上下関係を表す図です。階層は種類と役割から自動で振り分けられますが、『人事移動』ボタンでカードをドラッグして階層を変えることもでき、手動で決めた階層が優先されます。ER図はデータ同士の関係を表す図で、相関図の内容から自動で組み立てられます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH6">スキル</h4><p data-i18n="manSecP6">Botの作業手順書です。選ぶと中身が見られて、文章を直接編集できます。外から追加したスキルには、追加の前に注意の確認が出ます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH7">実行中スクリプト</h4><p data-i18n="manSecP7">各Botが抱えているスクリプトの一覧です。選ぶと中身と要約が見られます。ここでは内容の確認ができます。</p></div>
@@ -1104,7 +1094,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     <div class="manual-sec"><h4 data-i18n="manSecH9">説明書（色のついた子）</h4><p data-i18n="manSecP9">この説明書を開く子です。黒い子と同じように動き回り、ドラッグでも動かせます。Botに触れると質感と一緒に色も変わります。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH10">設計図を出力する</h4><p data-i18n="manSecP10">図の中の右下のボタンです。今の設計をファイルとして書き出します。前回との変更点とバージョンが自動で付きます。出力された設計図はBotに渡してください。渡されたBotが内容を確認して、設計図通りのチームを組み立てます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH11">データの保存と読み込み</h4><p data-i18n="manSecP11">データは基本、このブラウザに保存されます。別の端末やブラウザへ移す時は「データを端末に保存」でファイルに書き出し、移し先で「データを読み込む」から読み戻してください。</p></div>
-    <div class="manual-sec"><h4 data-i18n="manSecH12">ツールの設定とチーム設定</h4><p data-i18n="manSecP12">上の「設定」はツールの設定だけです（言語・色・データの保存と読み込み・初期化）。チーム名・要約・目的・ルールは、チーム一覧で各チームの歯車から開く「チーム設定」で編集できます。ツールの設定にある「初期状態に戻す」を押すと、空の初期状態に戻ります。</p></div>
+    <div class="manual-sec"><h4 data-i18n="manSecH12">ツールの設定とチーム設定</h4><p data-i18n="manSecP12">上の「設定」はツールの設定だけです（言語・色・データの保存と読み込み・初期化）。チーム名・要約・目的・ルールは、チーム一覧の「チームの設定」ボタンから開く「チーム設定」で編集できます（表示中のチームが対象です）。ツールの設定にある「初期状態に戻す」を押すと、空の初期状態に戻ります。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH13">分析（色のついた子）</h4><p data-i18n="manSecP13">Grok Botに今のチームを調べてもらうための子です。押すと分析のポップアップが開きます。ポップアップから指示書ファイルを出力してGrok Botへ渡し、返ってきた返事ファイルを入れると、差分を確認してから図に反映できます。2回目からは変わった分だけを送るので、トークンの負担が小さくなります。このツールからGrok Botへ直接アクセスはできないので、受け渡しはファイルで行います。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH14">子の動きの設定</h4><p data-i18n="manSecP14">設定の「子の動き」で、図の中の子（確認・説明書・分析）の動きを切り替えられます。「自動」は端末の視差軽減設定に従い、「動かす」は視差軽減が有効でも動かし、「止める」は常に止めます。子が止まったまま動かない時は、「動かす」を選んでください。</p></div>
     <div class="btnrow"><button class="btn primary" id="btnManualClose" data-i18n="close">閉じる</button></div>
@@ -1148,7 +1138,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 <script>
 "use strict";
 /* ================= App version (ツールのバージョンはここだけを変更する) ================= */
-var APP_VERSION = "1.2.0";
+var APP_VERSION = "1.2.1";
 var APP_RELEASES_URL = "https://github.com/avarice001/grok-bot-team-tsukuuru/releases";
 function applyAppVersion(){
   var v=document.getElementById("appVersionText"); if(v) v.textContent="v"+APP_VERSION;
@@ -1371,7 +1361,6 @@ function toggleListPanel(which){
   else if(which==="bot"){ var willShow2=bp.hidden; bp.hidden=!willShow2; tp.hidden=true; bb.classList.toggle("active", willShow2); tb.classList.remove("active"); bb.setAttribute("aria-expanded", String(willShow2)); tb.setAttribute("aria-expanded","false"); if(willShow2) renderBotList(); }
   else { tp.hidden=true; bp.hidden=true; tb.classList.remove("active"); bb.classList.remove("active"); tb.setAttribute("aria-expanded","false"); bb.setAttribute("aria-expanded","false"); }
 }
-var GEAR_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/></svg>';
 function teamDisplayName(tm){
   if(tm.id===state.currentTeamId && state.team && typeof state.team.name==="string") return state.team.name;
   if(tm.data && tm.data.team && typeof tm.data.team.name==="string") return tm.data.team.name;
@@ -1384,6 +1373,13 @@ function teamDataOf(tm){
 function renderTeamList(){
   var box=document.getElementById("teamListItems"); if(!box) return; box.innerHTML="";
   ensureTeams();
+  /* パネル下の「チームの設定」ボタンは表示中のチームが対象。対象が分かるようチーム名をボタンに出す */
+  var sb=document.getElementById("btnTeamSettingsPanel");
+  if(sb){
+    var curTm=state.teams.find(function(x){return x.id===state.currentTeamId;});
+    sb.textContent=t_("teamSettingsBtnLabel")+(curTm?(teamDisplayName(curTm)||t_("unnamedTeam")):t_("unnamedTeam"));
+    sb.disabled=!curTm;
+  }
   if(!state.teams.length){ box.innerHTML='<div class="list-empty">'+t_("noTeams")+'</div>'; return; }
   state.teams.forEach(function(tm){
     var cnt = tm.id===state.currentTeamId ? state.bots.filter(function(b){return b.assigned;}).length : ((tm.data&&tm.data.bots||[]).filter(function(b){return b.assigned;}).length);
@@ -1393,16 +1389,11 @@ function renderTeamList(){
     sw.setAttribute("aria-label", dispName);
     sw.innerHTML='<span class="lavatar" style="background:#38bdf8">👥</span><span class="lmain"><span class="lname">'+esc(dispName)+'</span><span class="lmeta" style="display:block">'+t_("assignedBotsPfx")+cnt+t_("botsUnit")+(tm.id===state.currentTeamId?t_("viewingNow"):"")+'</span></span><span class="lprof">›</span>';
     sw.addEventListener("click", function(){ switchTeam(tm.id); });
-    var gear=document.createElement("button"); gear.type="button"; gear.className="team-gear-btn";
-    var gearLabel=t_("teamSettingsTitle")+": "+dispName;
-    gear.setAttribute("aria-label", gearLabel); gear.title=gearLabel;
-    gear.innerHTML=GEAR_SVG+'<span class="gear-label">'+esc(t_("gearLabel"))+'</span>';
-    gear.addEventListener("click", function(ev){ ev.stopPropagation(); openTeamSettings(tm.id); });
-    row.appendChild(sw); row.appendChild(gear);
+    row.appendChild(sw);
     box.appendChild(row);
   });
 }
-/* ===== Team settings (歯車から開く、そのチームだけの設定) ===== */
+/* ===== Team settings (チーム一覧の「チームの設定」ボタンから開く。対象は表示中のチーム) ===== */
 var editingTeamId=null;
 function openTeamSettings(id){
   ensureTeams();
@@ -2198,6 +2189,7 @@ var _btl=document.getElementById("btnTeamList"); if(_btl) _btl.addEventListener(
 var _bbl=document.getElementById("btnBotList"); if(_bbl) _bbl.addEventListener("click", function(){ toggleListPanel("bot"); });
 var _bat=document.getElementById("btnAddTeam"); if(_bat) _bat.addEventListener("click", createTeam);
 var _bat2=document.getElementById("btnAddTeam2"); if(_bat2) _bat2.addEventListener("click", createTeam);
+var _btsp=document.getElementById("btnTeamSettingsPanel"); if(_btsp) _btsp.addEventListener("click", function(){ ensureTeams(); if(state.currentTeamId) openTeamSettings(state.currentTeamId); });
 function downloadDataToDevice(){
   save();
   var payload={tool:"Grok bot チームツクール", kind:"all-data", exportedAt:new Date().toISOString(), data:state};
@@ -2207,10 +2199,12 @@ function downloadDataToDevice(){
 }
 var _bsd=document.getElementById("btnSaveDevice"); if(_bsd) _bsd.addEventListener("click", downloadDataToDevice);
 var _bld=document.getElementById("btnLoadDevice"); if(_bld) _bld.addEventListener("click", function(){ document.getElementById("importFile").click(); });
-document.getElementById("btnAddBot").addEventListener("click", function(){
+function addNewBot(){
   var nb={id:uid("bot"), name:t_("newBot"), kind:"grok", role:"", detail:"", rules:"", forbidden:"", routine:"", task:"", access:"", scripts:"", token:0, assigned:false, x:50, y:50, color:"#2dd4bf", emoji:"🤖", accessFrom:"—", skills:[]};
   state.bots.push(nb); save(); renderAll(); openProfile(nb.id);
-});
+}
+document.getElementById("btnAddBot").addEventListener("click", addNewBot);
+var _bab2=document.getElementById("btnAddBot2"); if(_bab2) _bab2.addEventListener("click", function(){ toggleListPanel(null); addNewBot(); });
 
 /* ================= Link settings (新規作成・編集 共通画面) ================= */
 var editingLinkId=null, linkFromId=null;
@@ -3584,7 +3578,7 @@ function applyCharMotion(){
   if(b) b.addEventListener("click", function(){ state.charMotion=pair[1]; save(); applyCharMotion(); });
 });
 
-/* ================= Settings (ツールの設定のみ。チーム設定はチーム一覧の歯車から) ================= */
+/* ================= Settings (ツールの設定のみ。チーム設定はチーム一覧の「チームの設定」ボタンから) ================= */
 document.getElementById("btnSettings").addEventListener("click", function(){
   document.getElementById("settingsOverlay").classList.add("show");
 });
@@ -3626,6 +3620,7 @@ tokenWarn:{ja:"※あくまで目安", en:"* Estimates only"},
 tokenHow:{ja:"使用量目安の獲得方法", en:"How to get usage estimates"},
 tokenPctNote:{ja:"1日あたり合計<br>（週間総量＝100%）", en:"Daily total<br>(weekly total = 100%)"},
 addBot:{ja:"BOTを追加", en:"Add BOT"},
+addBot2:{ja:"＋ BOTを追加", en:"＋ Add Bot"},
 addTeam:{ja:"チームを追加", en:"Add Team"},
 addTeam2:{ja:"＋ チームを追加", en:"＋ Add Team"},
 linkBtn:{ja:"やり取りの線", en:"Links"},
@@ -3646,7 +3641,7 @@ resetLayout:{ja:"配置を初期化", en:"Reset layout"},
 simAccess:{ja:"Botのアクセスを試す", en:"Try bot access"},
 teamList:{ja:"チーム一覧", en:"Teams"},
 botList:{ja:"ボット一覧", en:"Bots"},
-teamListSub:{ja:"チーム名を押すと、そのチームに切り替わります。歯車を押すと、そのチームの設定が開きます。", en:"Tap a team name to switch to that team. Tap the gear to open that team's settings."},
+teamListSub:{ja:"チーム名を押すと、そのチームに切り替わります。下の「チームの設定」は、表示中のチームの設定を開きます。別のチームの設定を変えるときは、先にそのチームに切り替えてください。", en:"Tap a team name to switch to that team. The Team Settings button below opens the settings of the team currently shown. To change another team's settings, switch to that team first."},
 botListSub:{ja:"配属中・未配属のすべてのBotです。Botを押すとプロフィールが開きます。未配属には配属ボタンがあります。", en:"All bots, assigned and unassigned. Tap a bot to open its profile. Unassigned bots have an Assign button."},
 exportDesign:{ja:"設計図を出力する", en:"Export Design"},
 syncChar:{ja:"確認", en:"Check"},
@@ -3799,8 +3794,9 @@ verEval:{ja:"バージョン評価", en:"Version evaluation"},
 fileName:{ja:"ファイル名", en:"File name"},
 exportExecutorLabel:{ja:"反映を実行するBot（指示役・まとめ役・ルール専用Botから指定）", en:"Bot that applies the design (choose an instructing, coordinating, or rules bot)"},
 settingsTitle:{ja:"ツールの設定", en:"Tool Settings"},
-settingsSub:{ja:"このツールの設定です。言語・色・データの保存と読み込み・初期化・バージョン確認を扱います。チームごとの設定は、チーム一覧で各チームの歯車から開きます。データは基本このブラウザに保存されます。別の端末やブラウザへ引き渡す時は「データを端末に保存」でファイルに保存し、移し先で「端末から読み込む」から読み戻してください。", en:"These are the settings for this tool: language, colors, saving and loading data, resetting, and checking the version. Each team's own settings open from the gear on that team in the team list. Data is stored in this browser by default. To move it to another device or browser, save it to a file with Save to Device, then load it with Load from Device on the destination."},
+settingsSub:{ja:"このツールの設定です。言語・色・データの保存と読み込み・初期化・バージョン確認を扱います。チームごとの設定は、チーム一覧の「チームの設定」ボタンから開きます（表示中のチームが対象です）。データは基本このブラウザに保存されます。別の端末やブラウザへ引き渡す時は「データを端末に保存」でファイルに保存し、移し先で「端末から読み込む」から読み戻してください。", en:"These are the settings for this tool: language, colors, saving and loading data, resetting, and checking the version. Each team's own settings open from the Team Settings button in the team list (it edits the team currently shown). Data is stored in this browser by default. To move it to another device or browser, save it to a file with Save to Device, then load it with Load from Device on the destination."},
 teamSettingsTitle:{ja:"チーム設定", en:"Team Settings"},
+teamSettingsBtnLabel:{ja:"チームの設定：", en:"Team Settings: "},
 teamSettingsSub:{ja:"このチームだけの設定です。名前・要約・目的・ルールを編集できます。", en:"Settings for this team only. You can edit its name, summary, purpose, and rules."},
 teamSettingsSaved:{ja:"チーム設定を保存しました", en:"Team settings saved"},
 gearLabel:{ja:"設定", en:"Settings"},
@@ -3826,7 +3822,7 @@ manSecP2:{ja:"Bot同士の関係を表す図です。Botはドラッグで動か
 manSecH3:{ja:"やり取りの線", en:"Links"},
 manSecP3:{ja:"誰が誰に指示・報告・受け渡しをするかを表す線です。Botをクリックして選び、『やり取りの線』ボタンから線の設定が開きます。線の色と太さは、やり取りの量を表します。", en:"Lines showing who instructs, reports to, or hands work to whom. Click a bot to select it, then open link settings from the Links button. Line color and thickness show interaction volume."},
 manSecH4:{ja:"チーム一覧・ボット一覧", en:"Team list & bot list"},
-manSecP4:{ja:"図の左上の丸ボタンがチーム一覧、右上がボット一覧です。もう一度押すと閉じます。チーム名を押すと、そのチームの設計図に切り替わります。各チームの右にある歯車を押すと、そのチームの設定（名前・要約・目的・ルール）が開きます。ボット一覧では未配属のBotも見られて、プロフィールを開いたり配属したりできます。", en:"The round button at the top-left of the diagram opens the team list; top-right opens the bot list. Press again to close. Tap a team name to switch the diagram to that team. Tap the gear on the right of a team to open that team's settings (name, summary, purpose, rules). The bot list also shows unassigned bots; you can open their profiles or assign them."},
+manSecP4:{ja:"図の左上の丸ボタンがチーム一覧、右上がボット一覧です。もう一度押すと閉じます。チーム名を押すと、そのチームの設計図に切り替わります。一覧の下にある「チームの設定」ボタンを押すと、表示中のチームの設定（名前・要約・目的・ルール）が開きます。別のチームの設定を変えるときは、先にそのチームに切り替えてから開いてください。ボット一覧では未配属のBotも見られて、プロフィールを開いたり配属したりできます。一覧の下のボタンからBotを追加することもできます。", en:"The round button at the top-left of the diagram opens the team list; top-right opens the bot list. Press again to close. Tap a team name to switch the diagram to that team. The Team Settings button at the bottom of the list opens the settings (name, summary, purpose, rules) of the team currently shown; to change another team's settings, switch to that team first. The bot list also shows unassigned bots; you can open their profiles or assign them, and add a new bot from the button at the bottom of the list."},
 manSecH5:{ja:"組織図・ER図", en:"Org chart & ER diagram"},
 manSecP5:{ja:"組織図は上下関係を表す図です。階層は種類と役割から自動で振り分けられますが、『人事移動』ボタンでカードをドラッグして階層を変えることもでき、手動で決めた階層が優先されます。ER図はデータ同士の関係を表す図で、相関図の内容から自動で組み立てられます。", en:"The org chart shows hierarchy. Levels are assigned automatically from each bot's type and role, but you can also drag cards to a different level with the Personnel Move button; a level you set manually takes priority. The ER diagram shows relationships between data and is built automatically from the diagram."},
 manSecH6:{ja:"スキル", en:"Skills"},
@@ -3842,7 +3838,7 @@ manSecP10:{ja:"図の中の右下のボタンです。今の設計をファイ�
 manSecH11:{ja:"データの保存と読み込み", en:"Saving & loading data"},
 manSecP11:{ja:"データは基本、このブラウザに保存されます。別の端末やブラウザへ移す時は「データを端末に保存」でファイルに書き出し、移し先では設定の「端末から読み込む」から読み戻してください。", en:"Data is stored in this browser by default. To move it to another device or browser, export a file with Save to Device, then load it via Load from Device in Settings on the destination."},
 manSecH12:{ja:"ツールの設定とチーム設定", en:"Tool settings & team settings"},
-manSecP12:{ja:"上の「設定」はツールの設定だけです（言語・色・子の動き・データの保存と読み込み・初期化）。チーム名・要約・目的・ルールは、チーム一覧で各チームの歯車から開く「チーム設定」で編集できます。ツールの設定にある「初期状態に戻す」を押すと、空の初期状態に戻ります。", en:"Settings at the top are the tool's settings only (language, colors, character motion, saving and loading data, and resetting). To edit a team's name, summary, purpose, and rules, open Team Settings from the gear on that team in the team list. Reset to initial state in the tool settings returns everything to the empty initial state."},
+manSecP12:{ja:"上の「設定」はツールの設定だけです（言語・色・子の動き・データの保存と読み込み・初期化）。チーム名・要約・目的・ルールは、チーム一覧の「チームの設定」ボタンから開く「チーム設定」で編集できます（表示中のチームが対象です）。ツールの設定にある「初期状態に戻す」を押すと、空の初期状態に戻ります。", en:"Settings at the top are the tool's settings only (language, colors, character motion, saving and loading data, and resetting). To edit a team's name, summary, purpose, and rules, open Team Settings from the Team Settings button in the team list (it edits the team currently shown). Reset to initial state in the tool settings returns everything to the empty initial state."},
 notSynced:{ja:"未確認", en:"Not checked"},
 notSyncedLabel:{ja:"未確認 — 確認した時点の状態だけを表示します", en:"Not checked — only the state at check time is shown"},
 syncAtLabel:{ja:"確認時点：", en:"Checked at: "},
@@ -3883,7 +3879,7 @@ vol3:{ja:"多い", en:"High"},
 teamHeading:{ja:"チーム", en:"Team"},
 noBotSelected:{ja:"Bot未選択時の表示", en:"Shown when no bot is selected"},
 skillListTitle:{ja:"スキル一覧", en:"All Skills"},
-teamAdded:{ja:"新しいチームを追加しました。チーム一覧の歯車から、名前や目的を編集できます", en:"New team added. Use the gear on the team in the team list to edit its name and purpose."},
+teamAdded:{ja:"新しいチームを追加しました。チーム一覧の「チームの設定」から、名前や目的を編集できます", en:"New team added. Use the Team Settings button in the team list to edit its name and purpose."},
 teamSwitched:{ja:"チームを切り替えました：", en:"Switched team: "},
 unnamedTeam:{ja:"チーム", en:"Team"},
 languageLabel:{ja:"言語 / Language", en:"Language"},
