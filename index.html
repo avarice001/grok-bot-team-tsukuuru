@@ -248,7 +248,7 @@ html.is-mac .modal-x{right:auto; left:12px}
   .org-wrap{overflow-x:visible}
   .org-tree{min-width:0}
 }
-/* ===== amoeba sync character (今の状態を同期) ===== */
+/* ===== amoeba sync character (確認) ===== */
 .amoeba{position:absolute; width:104px; margin-left:-52px; margin-top:-46px; z-index:2; text-align:center; cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none}
 .amoeba .amoeba-body{width:84px; height:76px; margin:0 auto; position:relative; filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .amoeba svg{width:100%; height:100%; display:block; overflow:visible}
@@ -302,8 +302,26 @@ html.is-mac .modal-x{right:auto; left:12px}
 .amoeba.sulk .amoeba-label,.amoeba.sulk .amoeba-sub{color:#8ea6c2}
 @media (prefers-reduced-motion: reduce){
   .amoeba .amoeba-body{animation:none !important}
+  .check-popup{animation:none !important}
 }
-/* ===== 説明書の子（同期の子と同じ属性・色違い・色も変わる） ===== */
+/* ===== 確認の吹き出しポップアップ（確認の子から出て、4秒で消える） ===== */
+.check-popup{position:absolute; z-index:26; width:min(302px, calc(100% - 16px)); background:var(--panel); border:1.5px solid var(--cyan2); border-radius:14px; padding:12px 14px 11px; box-shadow:0 16px 40px rgba(0,0,0,.55); color:var(--text); font-size:12.5px; line-height:1.5; animation:cpIn .18s ease-out; text-align:left}
+.check-popup[hidden]{display:none}
+@keyframes cpIn{from{opacity:0; transform:translateY(5px) scale(.97)} to{opacity:1; transform:translateY(0) scale(1)}}
+.check-popup .cp-tail{position:absolute; width:14px; height:14px; background:var(--panel); border-right:1.5px solid var(--cyan2); border-bottom:1.5px solid var(--cyan2); transform:rotate(45deg); bottom:-8.5px; left:50%; pointer-events:none}
+.check-popup.below .cp-tail{bottom:auto; top:-8.5px; transform:rotate(225deg)}
+.check-popup .cp-head{font-weight:900; font-size:14.5px; display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.check-popup .cp-time{color:var(--muted); font-weight:700; font-size:11.5px; white-space:nowrap}
+.check-popup .cp-desc{color:var(--muted); font-size:11.5px; margin:2px 0 8px}
+.check-popup .cp-rows{display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:0}
+.check-popup .cp-rows dt{color:#7db4e8; font-weight:700; white-space:nowrap}
+.check-popup .cp-rows dd{margin:0; text-align:right; word-break:break-word; font-weight:600}
+.check-popup .cp-rows dd.cp-warn{color:var(--yellow); font-weight:800}
+.check-popup .cp-update{margin-top:9px; padding-top:8px; border-top:1px solid var(--line2); font-size:11.5px; color:var(--muted); line-height:1.55}
+.check-popup .cp-update .cp-new{color:var(--yellow); font-weight:800; font-size:12.5px}
+.check-popup .cp-update a{font-weight:800}
+html[data-theme] .check-popup .cp-rows dt{color:var(--cyan2)}
+/* ===== 説明書の子（確認の子と同じ属性・色違い・色も変わる） ===== */
 .amoeba.manual .blob{transition:fill .6s, stroke .6s}
 .amoeba.manual.color-0 .blob{fill:#0b3b39; stroke:#2dd4bf}
 .amoeba.manual.color-1 .blob{fill:#3b1470; stroke:#a78bfa}
@@ -498,7 +516,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
 </nav>
 <div class="sync-info">
   <span class="st" id="versionLabel">設計図バージョン v1.0.0</span>
-  <span class="st" id="syncLabel">未同期 — 同期した時点の状態だけを表示します</span>
+  <span class="st" id="syncLabel">未確認 — 確認した時点の状態だけを表示します</span>
 </div>
 
 <!-- ===== Main ===== -->
@@ -508,7 +526,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
     <!-- Graph view -->
     <div id="viewGraph">
       <h2 data-i18n="graphTitle">チーム相関図</h2>
-      <p class="sub" data-i18n="graphSub">線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「今の状態を同期」、色のついた子が「説明書」です。黒い子を押すと同期し、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。</p>
+      <p class="sub" data-i18n="graphSub">線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明書」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます）、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。</p>
       <div class="searchrow">
         <input id="searchBot" type="search" data-i18n-ph="searchPh" placeholder="Bot名で検索" aria-label="Bot名で検索" style="flex:1 1 160px">
         <select id="filterKind" aria-label="種類で絞り込み">
@@ -534,7 +552,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
           <div id="botListItems"></div>
         </div>
         <button class="btn primary export-fab" id="btnExportDesign" data-i18n="exportDesign">設計図を出力する</button>
-        <div class="amoeba tex-puru" id="amoeba" role="button" tabindex="0" aria-label="今の状態を同期（ドラッグで動かせます）" title="今の状態を同期 — 押すと同期、ドラッグで移動" style="left:58%;top:78%">
+        <div class="amoeba tex-puru" id="amoeba" role="button" tabindex="0" aria-label="確認（ドラッグで動かせます）" title="確認 — 押すと確認の吹き出しが出て、ドラッグで移動" style="left:58%;top:78%">
           <div class="amoeba-body">
             <span class="ring"></span>
             <span class="puffs"><i></i><i></i><i></i><i></i></span>
@@ -557,7 +575,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
               </g>
             </svg>
           </div>
-          <div class="amoeba-label" data-i18n="syncChar">今の状態を同期</div>
+          <div class="amoeba-label" data-i18n="syncChar">確認</div>
           <div class="amoeba-sub" id="amoebaSub">プルプル</div>
         </div>
         <div class="amoeba manual tex-puru color-0" id="manualChar" role="button" tabindex="0" aria-label="説明書（押すと説明書が開きます。ドラッグで動かせます）" title="説明書 — 押すと説明書が開き、ドラッグで移動" style="left:24%;top:74%">
@@ -586,6 +604,13 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
           <div class="amoeba-label" data-i18n="manualChar">説明書</div>
           <div class="amoeba-sub" id="manualSub">プルプル</div>
         </div>
+        <div class="check-popup" id="checkPopup" hidden role="status" aria-live="polite">
+          <span class="cp-tail" id="checkPopupTail"></span>
+          <div class="cp-head"><span id="checkPopupTitle">確認しました</span><span class="cp-time" id="checkPopupTime"></span></div>
+          <p class="cp-desc" id="checkPopupDesc"></p>
+          <dl class="cp-rows" id="checkPopupRows"></dl>
+          <div class="cp-update" id="checkPopupUpdate"></div>
+        </div>
       </div>
       <div class="legend">
         <span data-i18n="volLow"><span class="sw" style="background:var(--green)"></span>少ない</span>
@@ -598,7 +623,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
     <!-- Org view -->
     <div id="viewOrg" hidden>
       <h2 data-i18n="orgTitle">現在の組織図</h2>
-      <p class="sub" data-i18n="orgSub">同期した時点の参加者・役割・繋がりと、各Botの中身を反映します（<span id="orgStamp">未同期</span>時点）</p>
+      <p class="sub" data-i18n="orgSub">確認した時点の参加者・役割・繋がりと、各Botの中身を反映します（<span id="orgStamp">未確認</span>時点）</p>
       <div class="org-wrap"><div class="org-tree" id="orgTree"></div></div>
       <p class="hint" data-i18n="orgHint">カードを押すと右側にそのBotの詳細が表示されます。組織図は相関図のやり取りの線（統括役を中心とする関係）から自動で組み立てます。</p>
     </div>
@@ -631,7 +656,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
   <aside class="panel detail" id="detailPanel" aria-live="polite"></aside>
 </main>
 
-<p class="footer-note" data-i18n="footerNote">このツールは設計用です。同期は「同期した時点のチームの動き」を可視化して状態を認知しやすくするためのもので、常時同期はしません。機密情報（パスワード・APIキー等）はこのツールに載せないでください。データは基本このブラウザに保存されます。別の端末やブラウザへの引き渡しは、設定の中の「データを端末に保存」でファイル保存し、移し先で設定の「端末から読み込む」から読み戻せます。</p>
+<p class="footer-note" data-i18n="footerNote">このツールは設計用です。確認は「確認した時点のチームの動き」を可視化して状態を認知しやすくするためのもので、Grok Botへ自動で問い合わせるものではありません。機密情報（パスワード・APIキー等）はこのツールに載せないでください。データは基本このブラウザに保存されます。別の端末やブラウザへの引き渡しは、設定の中の「データを端末に保存」でファイル保存し、移し先で設定の「端末から読み込む」から読み戻せます。</p>
 
 <!-- ===== Staged bot action window (配属・編集・削除) ===== -->
 <div class="overlay" id="botActionOverlay" role="dialog" aria-modal="true" aria-label="このBotをどうするか">
@@ -879,7 +904,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     <p style="font-size:14.5px" id="accessDesc">Botが、この設計ツールへアクセスしようとしています。</p>
     <dl class="kv">
       <dt data-i18n="accFrom">アクセス元</dt><dd id="accessFrom">Grok Bot / Bot</dd>
-      <dt data-i18n="accPurpose">目的</dt><dd data-i18n="accPurposeV">チーム状態の同期（同期した時点の状態の可視化）</dd>
+      <dt data-i18n="accPurpose">目的</dt><dd data-i18n="accPurposeV">チーム状態の確認（確認した時点の状態の可視化）</dd>
       <dt data-i18n="accOps">求める操作</dt><dd data-i18n="accOpsV">Bot・やり取りの線・スキルの読み取り</dd>
       <dt data-i18n="accChange">変更</dt><dd data-i18n="accChangeV">変更案の提出のみ（直接の書き換えはしません）</dd>
     </dl>
@@ -960,7 +985,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     </div>
     <!-- バージョン番号はスクリプト先頭の APP_VERSION が正本。ここは表示用で、開いた時に APP_VERSION で上書きされる -->
     <div class="field"><label data-i18n="versionCheckTitle">バージョン確認</label>
-      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.0.1</span></div>
+      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.0.2</span></div>
       <p class="hint" data-i18n="versionCheckDesc">このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。</p>
       <a class="btn app-version-link" id="appReleasesLink" href="https://github.com/avarice001/grok-bot-team-tsukuuru/releases" target="_blank" rel="noopener noreferrer" data-i18n="versionReleasesLink">GitHubのリリースページを開く ↗</a>
     </div>
@@ -997,7 +1022,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
       <h3 data-i18n="manualWarnTitle">とりあえずこれだけは注意</h3>
       <ul>
         <li data-i18n="manualWarn1">パスワードやAPIキーなどの機密情報は、このツールに載せないでください。</li>
-        <li data-i18n="manualWarn2">同期は「同期した時点」の状態だけです。いつも自動でつながっているわけではありません。</li>
+        <li data-i18n="manualWarn2">確認は「確認した時点」の状態だけです。いつも自動でつながっているわけではありません。</li>
         <li data-i18n="manualWarn3">トークン量はあくまで目安です。実際の使用量とは違います。</li>
         <li data-i18n="manualWarn4">外から追加したスキルは、使う前に警告を必ず確認してください。</li>
         <li data-i18n="manualWarn5">出力された設計図はBotに渡してください。渡されたBotが内容を確認して、設計図通りのチームを組み立てます。</li>
@@ -1010,7 +1035,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     <div class="manual-sec"><h4 data-i18n="manSecH5">組織図・ER図</h4><p data-i18n="manSecP5">組織図は上下関係、ER図はデータ同士の関係を表す図です。どちらも相関図の内容から自動で組み立てられます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH6">スキル</h4><p data-i18n="manSecP6">Botの作業手順書です。選ぶと中身が見られて、文章を直接編集できます。外から追加したスキルには、追加の前に注意の確認が出ます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH7">実行中スクリプト</h4><p data-i18n="manSecP7">各Botが抱えているスクリプトの一覧です。選ぶと中身と要約が見られます。ここでは内容の確認ができます。</p></div>
-    <div class="manual-sec"><h4 data-i18n="manSecH8">今の状態を同期（黒い子）</h4><p data-i18n="manSecP8">図の中を動き回る黒い子です。押すと、その時点のチームの状態を読み込んで表示します。Botに触れると、プルプル／ふわふわ／モコモコの質感が変わります。</p></div>
+    <div class="manual-sec"><h4 data-i18n="manSecH8">確認（黒い子）</h4><p data-i18n="manSecP8">図の中を動き回る黒い子です。押すと吹き出しが出て、ツールのバージョンと今のチームの要約（Botの数・線の数・スキル数・役割が未設定のBot・線が無いBot・最後に出力した設計図・トークン目安）と、ツールの更新の有無を知らせます。吹き出しは4秒で消えます。Botに触れると、プルプル／ふわふわ／モコモコの質感が変わります。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH9">説明書（色のついた子）</h4><p data-i18n="manSecP9">この説明書を開く子です。黒い子と同じように動き回り、ドラッグでも動かせます。Botに触れると質感と一緒に色も変わります。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH10">設計図を出力する</h4><p data-i18n="manSecP10">図の中の右下のボタンです。今の設計をファイルとして書き出します。前回との変更点とバージョンが自動で付きます。出力された設計図はBotに渡してください。渡されたBotが内容を確認して、設計図通りのチームを組み立てます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH11">データの保存と読み込み</h4><p data-i18n="manSecP11">データは基本、このブラウザに保存されます。別の端末やブラウザへ移す時は「データを端末に保存」でファイルに書き出し、移し先で「データを読み込む」から読み戻してください。</p></div>
@@ -1025,7 +1050,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 <script>
 "use strict";
 /* ================= App version (ツールのバージョンはここだけを変更する) ================= */
-var APP_VERSION = "1.0.1";
+var APP_VERSION = "1.0.2";
 var APP_RELEASES_URL = "https://github.com/avarice001/grok-bot-team-tsukuuru/releases";
 function applyAppVersion(){
   var v=document.getElementById("appVersionText"); if(v) v.textContent="v"+APP_VERSION;
@@ -2393,14 +2418,134 @@ document.getElementById("btnAccessDeny").addEventListener("click", function(){ c
 document.getElementById("btnAccessOnce").addEventListener("click", function(){ closeAccess(t_("toastOnce")); doSync(); });
 document.getElementById("btnAccessAllow").addEventListener("click", function(){ closeAccess(t_("toastAllowed")); doSync(); });
 
-/* ================= Sync ================= */
-function doSync(){
+/* ================= Check （確認） ================= */
+function doCheck(){
   var now=new Date();
   var pad=function(n){return String(n).padStart(2,"0");};
   state.syncAt = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate())+" "+pad(now.getHours())+":"+pad(now.getMinutes());
   save(); renderSyncLabel(); if(state.view==="org") renderOrg(); renderDetail();
-  toast(t_("toastSynced"));
+  if(typeof amoUpdateSub==="function") amoUpdateSub();
+  showCheckPopup();
 }
+/* 旧名の互換用（アクセス許可ボタンなどが呼ぶ） */
+function doSync(){ doCheck(); }
+
+/* ================= 確認ポップアップ（確認の子から吹き出し・4秒で消える） =================
+   中身はツール内の状態の数え上げ。表示は即時で、ツールの更新確認は裏で非同期に行い、
+   結果が返ってきたら吹き出しの中身だけ差し替える（表示を遅らせない）。 */
+var checkPopupEl=document.getElementById("checkPopup");
+var checkHideTimer=null;
+var checkUpdateSeq=0;
+function checkSummaryData(){
+  var assigned=state.bots.filter(function(b){return b.assigned;});
+  var assignedIds={}; assigned.forEach(function(b){assignedIds[b.id]=true;});
+  var links=state.links.filter(function(l){return assignedIds[l.from]&&assignedIds[l.to];});
+  var noRole=assigned.filter(function(b){return !String(b.role||"").trim();}).length;
+  var linked={}; links.forEach(function(l){linked[l.from]=true; linked[l.to]=true;});
+  var noLinks=assigned.filter(function(b){return !linked[b.id];}).length;
+  var tokenTotal=state.bots.filter(function(b){return b.assigned && b.id!=="master" && b.id!=="tool";}).reduce(function(s,b){return s+(+b.token||0);},0);
+  tokenTotal=Math.round(tokenTotal*10)/10;
+  var leText=t_("cpNotExported");
+  var le=state.lastExport||null;
+  if(le && le.at){
+    var d=new Date(le.at);
+    if(!isNaN(d.getTime())){
+      var pad=function(n){return String(n).padStart(2,"0");};
+      leText=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())+(le.version? " (v"+le.version+")":"");
+    } else leText=String(le.at)+(le.version? " (v"+le.version+")":"");
+  }
+  return {teamName:(state.team&&state.team.name)||t_("unnamedTeam"), bots:assigned.length, links:links.length, skills:state.skills.length, noRole:noRole, noLinks:noLinks, lastExport:leText, token:tokenTotal};
+}
+function renderCheckPopup(){
+  var d=checkSummaryData();
+  document.getElementById("checkPopupTitle").textContent=t_("cpTitle");
+  document.getElementById("checkPopupTime").textContent=state.syncAt? state.syncAt.slice(11):"";
+  document.getElementById("checkPopupDesc").textContent=t_("cpDesc");
+  function row(lab, val, warn){
+    return '<dt>'+esc(lab)+'</dt><dd'+(warn?' class="cp-warn"':"")+'>'+esc(val)+'</dd>';
+  }
+  document.getElementById("checkPopupRows").innerHTML=
+      row(t_("cpTool"), "v"+APP_VERSION)
+    + row(t_("cpTeam"), d.teamName)
+    + row(t_("cpBots"), d.bots+t_("botsUnit"))
+    + row(t_("cpLinks"), d.links+t_("cpLinksUnit"))
+    + row(t_("cpSkills"), d.skills+t_("cpSkillsUnit"))
+    + row(t_("cpNoRole"), d.noRole? d.noRole+t_("botsUnit") : t_("cpNone"), d.noRole>0)
+    + row(t_("cpNoLinks"), d.noLinks? d.noLinks+t_("botsUnit") : t_("cpNone"), d.noLinks>0)
+    + row(t_("cpLastExport"), d.lastExport)
+    + row(t_("cpToken"), t_("cpTokenDaily")+d.token+"%");
+  document.getElementById("checkPopupUpdate").textContent=t_("cpUpdateChecking");
+}
+function positionCheckPopup(){
+  if(!checkPopupEl || checkPopupEl.hidden) return;
+  var wrap=document.getElementById("graphWrap"); if(!wrap) return;
+  var W=wrap.clientWidth, H=wrap.clientHeight; if(!W||!H) return;
+  var pw=checkPopupEl.offsetWidth, ph=checkPopupEl.offsetHeight; if(!pw||!ph) return;
+  var cx=((typeof amo!=="undefined"&&amo)? amo.x:58)/100*W;
+  var topEdge=((typeof amo!=="undefined"&&amo)? amo.y:78)/100*H - 46;
+  var left=Math.min(Math.max(8, cx-pw/2), Math.max(8, W-pw-8));
+  var top=topEdge - ph - 14;
+  var below=false;
+  if(top<8){ top=topEdge + 120; below=true; if(top+ph>H-8) top=Math.max(8, H-ph-8); }
+  checkPopupEl.style.left=left+"px";
+  checkPopupEl.style.top=top+"px";
+  checkPopupEl.classList.toggle("below", below);
+  var tail=document.getElementById("checkPopupTail");
+  if(tail) tail.style.left=Math.min(Math.max(14, cx-left-7), Math.max(14, pw-28))+"px";
+}
+function stopCheckHideTimer(){ if(checkHideTimer){ clearTimeout(checkHideTimer); checkHideTimer=null; } }
+function startCheckHideTimer(){ stopCheckHideTimer(); checkHideTimer=setTimeout(hideCheckPopup, 4000); }
+function hideCheckPopup(){ stopCheckHideTimer(); checkUpdateSeq++; if(checkPopupEl) checkPopupEl.hidden=true; }
+function showCheckPopup(){
+  if(!checkPopupEl) return;
+  renderCheckPopup();
+  checkPopupEl.hidden=false;
+  checkPopupEl.classList.remove("below");
+  positionCheckPopup();
+  startCheckHideTimer();
+  checkToolUpdate();
+}
+function cmpVerStr(a, b){
+  function parts(v){ return String(v||"").replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0;}); }
+  var pa=parts(a), pb=parts(b), len=Math.max(pa.length, pb.length);
+  for(var i=0;i<len;i++){ var x=pa[i]||0, y=pb[i]||0; if(x!==y) return x>y?1:-1; }
+  return 0;
+}
+function checkToolUpdate(){
+  var box=document.getElementById("checkPopupUpdate"); if(!box) return;
+  var seq=++checkUpdateSeq;
+  box.textContent=t_("cpUpdateChecking");
+  var ctrl=("AbortController" in window)? new AbortController() : null;
+  var to=null;
+  if(ctrl) to=setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 3500);
+  fetch("https://api.github.com/repos/avarice001/grok-bot-team-tsukuuru/releases/latest", {headers:{"Accept":"application/vnd.github+json"}, signal: ctrl? ctrl.signal : undefined})
+    .then(function(res){ if(!res.ok) throw new Error("HTTP "+res.status); return res.json(); })
+    .then(function(data){
+      if(to) clearTimeout(to);
+      if(seq!==checkUpdateSeq || !checkPopupEl || checkPopupEl.hidden) return;
+      var tag=(data && data.tag_name)? String(data.tag_name) : "";
+      if(!tag){ box.textContent=t_("cpUpdateFail"); return; }
+      if(cmpVerStr(tag, APP_VERSION)>0){
+        var url=(data.html_url && /^https:\/\/github\.com\//.test(data.html_url))? data.html_url : APP_RELEASES_URL;
+        box.innerHTML='<span class="cp-new">'+esc(t_("cpUpdateNewPfx")+tag.replace(/^v/i,"")+t_("cpUpdateNewSfx"))+'</span><br><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(t_("cpReleaseLink"))+'</a>';
+      } else {
+        box.textContent=t_("cpUpdateLatest");
+      }
+    })
+    .catch(function(){
+      if(to) clearTimeout(to);
+      if(seq!==checkUpdateSeq || !checkPopupEl || checkPopupEl.hidden) return;
+      box.textContent=t_("cpUpdateFail");
+    });
+}
+if(checkPopupEl){
+  /* 吹き出しに触れている間は消さない（更新リンクを押せるように）。離れたら4秒で消える */
+  checkPopupEl.addEventListener("pointerenter", stopCheckHideTimer);
+  checkPopupEl.addEventListener("pointerleave", function(){ if(!checkPopupEl.hidden) startCheckHideTimer(); });
+  checkPopupEl.addEventListener("focusin", stopCheckHideTimer);
+  checkPopupEl.addEventListener("focusout", function(){ if(!checkPopupEl.hidden) startCheckHideTimer(); });
+}
+document.addEventListener("keydown", function(e){ if(e.key==="Escape") hideCheckPopup(); });
 function renderSyncLabel(){ document.getElementById("syncLabel").textContent = state.syncAt? (t_("syncAtLabel")+state.syncAt+t_("syncAtSuffix")) : t_("notSyncedLabel"); document.getElementById("versionLabel").textContent = t_("versionLabel")+(state.version||"1.0.0"); }
 var selectedScript=null;
 var SCRIPT_INFO={};
@@ -2544,7 +2689,7 @@ document.getElementById("btnExportDo").addEventListener("click", function(){
   toast(t_("toastExportedPfx")+exportFileName(ver)+(exBot? t_("toastExportedExecPfx")+exBot.name+t_("toastExportedExecSfx"):""));
 });
 
-/* ================= Amoeba (今の状態を同期) ================= */
+/* ================= Amoeba (確認) ================= */
 var amoebaEl=document.getElementById("amoeba");
 var amoebaSub=document.getElementById("amoebaSub");
 var TEX_ORDER=["puru","fuwa","moko"];
@@ -2578,6 +2723,7 @@ function amoWander(){
   var now=Date.now();
   var sulking = now < amo.sulkUntil;
   amoebaEl.classList.toggle("sulk", sulking);
+  if(typeof checkPopupEl!=="undefined" && checkPopupEl && !checkPopupEl.hidden) positionCheckPopup();
   if(sulking && amoebaSub.textContent!==t_("sulkText")) amoUpdateSub();
   if(!sulking && amoebaSub.textContent===t_("sulkText")) amoUpdateSub();
   if(!amo.dragging && !amo.changing && !sulking && now>=amo.playUntil && !reducedMotion){
@@ -2621,7 +2767,7 @@ amoApplyPos(); amoSetTexClass(); requestAnimationFrame(amoWander);
     function up(){
       document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up);
       amo.dragging=false;
-      if(downInfo && !downInfo.moved){ doSync(); amoUpdateSub(); }
+      if(downInfo && !downInfo.moved){ doCheck(); }
       else if(downInfo){
         if(amo.x<10||amo.x>90||amo.y<12||amo.y>88){ amo.sulkUntil=Date.now()+8000; amo.hasTarget=false; amoUpdateSub(); }
         amoSave();
@@ -2630,14 +2776,14 @@ amoApplyPos(); amoSetTexClass(); requestAnimationFrame(amoWander);
     }
     document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
   });
-  amoebaEl.addEventListener("keydown", function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); doSync(); amoUpdateSub(); } });
+  amoebaEl.addEventListener("keydown", function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); doCheck(); } });
   amoebaEl.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
 })();
 
 /* ================= Manual character (説明書) =================
-   同期の子と同じ属性：図の中を動き回る／ドラッグで動かせる／Botに触れると質感が変わる／
+   確認の子と同じ属性：図の中を動き回る／ドラッグで動かせる／Botに触れると質感が変わる／
    端に置くとしょぼんする。違いは色が違い、質感変化のたびに色も変わることと、
-   クリックで同期ではなく説明書ウィンドウが開くこと。 */
+   クリックで確認ではなく説明書ウィンドウが開くこと。 */
 var manualEl=document.getElementById("manualChar");
 var manualSub=document.getElementById("manualSub");
 var MAN_COLORS=4;
@@ -2773,7 +2919,7 @@ skills:{ja:"スキル", en:"Skills"},
 scripts:{ja:"実行中スクリプト", en:"Running Scripts"},
 settings:{ja:"設定", en:"Settings"},
 graphTitle:{ja:"チーム相関図", en:"Team Diagram"},
-graphSub:{ja:"線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「今の状態を同期」、色のついた子が「説明書」です。黒い子を押すと同期し、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。", en:"Line color, intensity and thickness = interaction volume. Chevrons flow toward the receiver. Drag bots to move them. Lines show who instructs, reports to, or hands work to whom. Click a bot to select it, then press the Links button to add a line. Click an existing line to edit it. The black character wandering the diagram is Sync; the colored one is the Manual. Tap the black one to sync, the colored one to open the manual. Both can be dragged, and their texture changes when they touch a bot (the manual one also changes color)."},
+graphSub:{ja:"線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明書」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます）、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。", en:"Line color, intensity and thickness = interaction volume. Chevrons flow toward the receiver. Drag bots to move them. Lines show who instructs, reports to, or hands work to whom. Click a bot to select it, then press the Links button to add a line. Click an existing line to edit it. The black character wandering the diagram is Check; the colored one is the Manual. Tap the black one and a speech bubble shows the version and a summary of the current team (it disappears after 4 seconds); tap the colored one to open the manual. Both can be dragged, and their texture changes when they touch a bot (the manual one also changes color)."},
 searchPh:{ja:"Bot名で検索", en:"Search by bot name"},
 fAll:{ja:"すべて", en:"All"},
 fPerson:{ja:"本人", en:"Person"},
@@ -2786,14 +2932,14 @@ botList:{ja:"ボット一覧", en:"Bots"},
 teamListSub:{ja:"チーム名を押すと、そのチームに切り替わります。歯車を押すと、そのチームの設定が開きます。", en:"Tap a team name to switch to that team. Tap the gear to open that team's settings."},
 botListSub:{ja:"配属中・未配属のすべてのBotです。Botを押すとプロフィールが開きます。未配属には配属ボタンがあります。", en:"All bots, assigned and unassigned. Tap a bot to open its profile. Unassigned bots have an Assign button."},
 exportDesign:{ja:"設計図を出力する", en:"Export Design"},
-syncChar:{ja:"今の状態を同期", en:"Sync Now"},
+syncChar:{ja:"確認", en:"Check"},
 manualChar:{ja:"説明書", en:"Manual"},
 volLow:{ja:"<span class=\"sw\" style=\"background:var(--green)\"></span>少ない", en:"<span class=\"sw\" style=\"background:var(--green)\"></span>Low"},
 volMid:{ja:"<span class=\"sw\" style=\"background:var(--yellow)\"></span>中くらい", en:"<span class=\"sw\" style=\"background:var(--yellow)\"></span>Medium"},
 volHigh:{ja:"<span class=\"sw\" style=\"background:var(--red)\"></span>多い", en:"<span class=\"sw\" style=\"background:var(--red)\"></span>High"},
 connectHint:{ja:"やり取りの線の作成：Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。線をクリックしても同じ設定画面で編集できます", en:"To create a link: click a bot to select it, then press the Links button to open link settings. Clicking an existing line opens the same settings for editing."},
 orgTitle:{ja:"現在の組織図", en:"Current Org Chart"},
-orgSub:{ja:"同期した時点の参加者・役割・繋がりと、各Botの中身を反映します（<span id=\"orgStamp\">未同期</span>時点）", en:"Shows the members, roles, connections, and each bot's details as of the last sync (as of <span id=\"orgStamp\">Not synced</span>)"},
+orgSub:{ja:"確認した時点の参加者・役割・繋がりと、各Botの中身を反映します（<span id=\"orgStamp\">未確認</span>時点）", en:"Shows the members, roles, connections, and each bot's details as of the last check (as of <span id=\"orgStamp\">Not checked</span>)"},
 orgHint:{ja:"カードを押すと右側にそのBotの詳細が表示されます。組織図は相関図のやり取りの線（統括役を中心とする関係）から自動で組み立てます。", en:"Tap a card to see that bot's details on the right. The org chart is built automatically from the links in the diagram, centered on the coordinating role."},
 erTitle:{ja:"ER図", en:"ER Diagram"},
 erSub:{ja:"Bot・やり取りの線・タスク・スクリプト・アクセス・使用履歴の関係。各項目名の横のアイコンは画像をアップロードして変更できます。", en:"Relationships between bots, links, tasks, scripts, access and usage history. Upload an image to change the icon next to each item name."},
@@ -2849,7 +2995,7 @@ extListAddedSuffix:{ja:" ・ 追加済み", en:" / Already added"},
 toastSkillFileAdded:{ja:"ファイルから外部スキルを追加しました（中身を確認してください）", en:"External skill added from a file (please review its contents)"},
 toastSkillPasteAdded:{ja:"貼り付けから外部スキルを追加しました（中身を確認してください）", en:"External skill added from pasted text (please review its contents)"},
 toastSkillListAdded:{ja:"一覧からスキルを追加しました", en:"Skill added from the list"},
-footerNote:{ja:"このツールは設計用です。同期は「同期した時点のチームの動き」を可視化して状態を認知しやすくするためのもので、常時同期はしません。機密情報（パスワード・APIキー等）はこのツールに載せないでください。データは基本このブラウザに保存されます。別の端末やブラウザへの引き渡しは、設定の中の「データを端末に保存」でファイル保存し、移し先で設定の「端末から読み込む」から読み戻せます。", en:"This tool is for design work. Sync visualizes the team state at the moment of syncing only; it is not live sync. Do not put secrets (passwords, API keys, etc.) into this tool. Data is stored in this browser by default. To move it to another device or browser, use Save to Device in Settings to export a file, then Load from Device in Settings on the destination."},
+footerNote:{ja:"このツールは設計用です。確認は「確認した時点のチームの動き」を可視化して状態を認知しやすくするためのもので、Grok Botへ自動で問い合わせるものではありません。機密情報（パスワード・APIキー等）はこのツールに載せないでください。データは基本このブラウザに保存されます。別の端末やブラウザへの引き渡しは、設定の中の「データを端末に保存」でファイル保存し、移し先で設定の「端末から読み込む」から読み戻せます。", en:"This tool is for design work. Check visualizes the team state at the moment of checking only; it does not query Grok Bot automatically. Do not put secrets (passwords, API keys, etc.) into this tool. Data is stored in this browser by default. To move it to another device or browser, use Save to Device in Settings to export a file, then Load from Device in Settings on the destination."},
 botActionQ:{ja:"このBotをどうしますか？", en:"What do you want to do with this bot?"},
 assignBot:{ja:"チームに配属する<small>相関図・組織図に配置され、ここから消えます</small>", en:"Assign to team<small>It will appear in the diagram and org chart, and leave this list</small>"},
 editBot:{ja:"編集する<small>名前・役割・ルールなどのプロフィール設定を開きます</small>", en:"Edit<small>Opens profile settings: name, role, rules, etc.</small>"},
@@ -2919,7 +3065,7 @@ warnExtReview:{ja:"出どころを開いて外部評価を確認", en:"Open sour
 accessTitle:{ja:"Botのアクセス許可", en:"Bot Access Permission"},
 accFrom:{ja:"アクセス元", en:"From"},
 accPurpose:{ja:"目的", en:"Purpose"},
-accPurposeV:{ja:"チーム状態の同期（同期した時点の状態の可視化）", en:"Team state sync (visualize the state at sync time)"},
+accPurposeV:{ja:"チーム状態の確認（確認した時点の状態の可視化）", en:"Team state check (visualize the state at check time)"},
 accOps:{ja:"求める操作", en:"Requested operations"},
 accOpsV:{ja:"Bot・やり取りの線・スキルの読み取り", en:"Read bots, links and skills"},
 accChange:{ja:"変更", en:"Changes"},
@@ -2952,7 +3098,7 @@ manualTitle:{ja:"説明書", en:"Manual"},
 manualSub:{ja:"このツールの使い方を、項目ごとに短くまとめています。", en:"A short guide to this tool, section by section."},
 manualWarnTitle:{ja:"とりあえずこれだけは注意", en:"Read this first"},
 manualWarn1:{ja:"パスワードやAPIキーなどの機密情報は、このツールに載せないでください。", en:"Never put secrets such as passwords or API keys into this tool."},
-manualWarn2:{ja:"同期は「同期した時点」の状態だけです。いつも自動でつながっているわけではありません。", en:"Sync shows the state at the moment of syncing only. It is not a live connection."},
+manualWarn2:{ja:"確認は「確認した時点」の状態だけです。いつも自動でつながっているわけではありません。", en:"Check shows the state at the moment of checking only. It is not a live connection."},
 manualWarn3:{ja:"トークン量はあくまで目安です。実際の使用量とは違います。", en:"Token amounts are estimates only and differ from actual usage."},
 manualWarn4:{ja:"外から追加したスキルは、使う前に警告を必ず確認してください。", en:"Always read the warning before using a skill added from outside."},
 manualWarn5:{ja:"出力された設計図はBotに渡してください。渡されたBotが内容を確認して、設計図通りのチームを組み立てます。", en:"Give the exported design to a bot. The bot that receives it checks the contents and builds the team exactly as designed."},
@@ -2970,8 +3116,8 @@ manSecH6:{ja:"スキル", en:"Skills"},
 manSecP6:{ja:"Botの作業手順書です。選ぶと中身が見られて、文章を直接編集できます。外部のスキルは、URL・ファイル・貼り付け・一覧から追加できます。追加する前に、注意の確認が出ます。", en:"Work procedure documents for bots. Select one to view it and edit its text directly. External skills can be added from a URL, a file, pasted text, or the list. Before one is added, a confirmation about the risks appears."},
 manSecH7:{ja:"実行中スクリプト", en:"Running scripts"},
 manSecP7:{ja:"各Botが抱えているスクリプトの一覧です。選ぶと中身と要約が見られます。ここでは内容の確認ができます。", en:"A list of scripts held by each bot. Select one to see its content and summary. You can review the contents here."},
-manSecH8:{ja:"今の状態を同期（黒い子）", en:"Sync Now (the black character)"},
-manSecP8:{ja:"図の中を動き回る黒い子です。押すと、その時点のチームの状態を読み込んで表示します。Botに触れると、プルプル／ふわふわ／モコモコの質感が変わります。", en:"The black character wandering the diagram. Tap it to load and show the team state at that moment. When it touches a bot, its texture changes (wobbly / fluffy / fuzzy)."},
+manSecH8:{ja:"確認（黒い子）", en:"Check (the black character)"},
+manSecP8:{ja:"図の中を動き回る黒い子です。押すと吹き出しが出て、ツールのバージョンと今のチームの要約（Botの数・線の数・スキル数・役割が未設定のBot・線が無いBot・最後に出力した設計図・トークン目安）と、ツールの更新の有無を知らせます。吹き出しは4秒で消えます。Botに触れると、プルプル／ふわふわ／モコモコの質感が変わります。", en:"The black character wandering the diagram. Tap it and a speech bubble shows the tool version and a summary of the current team (bot count, link count, skill count, bots without a role, bots without links, the last exported design, and the token estimate), plus whether a tool update is available. The bubble disappears after 4 seconds. When it touches a bot, its texture changes (wobbly / fluffy / fuzzy)."},
 manSecH9:{ja:"説明書（色のついた子）", en:"Manual (the colored character)"},
 manSecP9:{ja:"この説明書を開く子です。黒い子と同じように動き回り、ドラッグでも動かせます。Botに触れると質感と一緒に色も変わります。", en:"This character opens the manual. It wanders like the black one and can be dragged. When it touches a bot, its color changes along with its texture."},
 manSecH10:{ja:"設計図を出力する", en:"Exporting the design"},
@@ -2980,11 +3126,33 @@ manSecH11:{ja:"データの保存と読み込み", en:"Saving & loading data"},
 manSecP11:{ja:"データは基本、このブラウザに保存されます。別の端末やブラウザへ移す時は「データを端末に保存」でファイルに書き出し、移し先では設定の「端末から読み込む」から読み戻してください。", en:"Data is stored in this browser by default. To move it to another device or browser, export a file with Save to Device, then load it via Load from Device in Settings on the destination."},
 manSecH12:{ja:"ツールの設定とチーム設定", en:"Tool settings & team settings"},
 manSecP12:{ja:"上の「設定」はツールの設定だけです（言語・色・データの保存と読み込み・初期化）。チーム名・要約・目的・ルールは、チーム一覧で各チームの歯車から開く「チーム設定」で編集できます。ツールの設定にある「初期状態に戻す」を押すと、空の初期状態に戻ります。", en:"Settings at the top are the tool's settings only (language, colors, saving and loading data, and resetting). To edit a team's name, summary, purpose, and rules, open Team Settings from the gear on that team in the team list. Reset to initial state in the tool settings returns everything to the empty initial state."},
-notSynced:{ja:"未同期", en:"Not synced"},
-notSyncedLabel:{ja:"未同期 — 同期した時点の状態だけを表示します", en:"Not synced — only the state at sync time is shown"},
-syncAtLabel:{ja:"同期時点：", en:"Synced at: "},
-syncAtSuffix:{ja:" の状態を表示中（常時同期ではありません）", en:" (snapshot only, not live sync)"},
+notSynced:{ja:"未確認", en:"Not checked"},
+notSyncedLabel:{ja:"未確認 — 確認した時点の状態だけを表示します", en:"Not checked — only the state at check time is shown"},
+syncAtLabel:{ja:"確認時点：", en:"Checked at: "},
+syncAtSuffix:{ja:" の状態を表示中", en:" (snapshot only)"},
 versionLabel:{ja:"設計図バージョン v", en:"Design version v"},
+cpTitle:{ja:"確認しました", en:"Checked"},
+cpDesc:{ja:"このツールに入っている、今のチームの状態を数えました", en:"Counted the current team state stored in this tool"},
+cpTool:{ja:"ツール", en:"Tool"},
+cpTeam:{ja:"チーム", en:"Team"},
+cpBots:{ja:"Bot", en:"Bots"},
+cpLinks:{ja:"やり取りの線", en:"Links"},
+cpSkills:{ja:"スキル", en:"Skills"},
+cpNoRole:{ja:"役割が未設定のBot", en:"Bots without a role"},
+cpNoLinks:{ja:"線が無いBot", en:"Bots without links"},
+cpLastExport:{ja:"最後の設計図出力", en:"Last design export"},
+cpToken:{ja:"トークン目安", en:"Token estimate"},
+cpTokenDaily:{ja:"1日あたり合計 ", en:"Daily total "},
+cpNotExported:{ja:"まだ出力していません", en:"Not exported yet"},
+cpNone:{ja:"なし", en:"None"},
+cpLinksUnit:{ja:"本", en:""},
+cpSkillsUnit:{ja:"件", en:""},
+cpUpdateChecking:{ja:"ツールの更新を確認中…", en:"Checking for tool updates…"},
+cpUpdateNewPfx:{ja:"新しいバージョン v", en:"A new version v"},
+cpUpdateNewSfx:{ja:" が出ています", en:" is available"},
+cpUpdateLatest:{ja:"ツールは最新です", en:"This tool is up to date"},
+cpUpdateFail:{ja:"ツールの更新を確認できませんでした", en:"Couldn't check for tool updates"},
+cpReleaseLink:{ja:"リリースページを開く ↗", en:"Open the releases page ↗"},
 viewGraphName:{ja:"相関図", en:"Diagram"},
 viewOrgName:{ja:"組織図 / 現在のチーム", en:"Org Chart / Current Team"},
 viewErName:{ja:"ER図 / データと関係", en:"ER Diagram / Data & Relations"},
@@ -3055,8 +3223,8 @@ dMembersBody:{ja:"参加しているBotは、相関図と組織図に表示さ�
 dWeeklyToken:{ja:"週間トークン", en:"Weekly tokens"},
 dWeeklyTokenVal:{ja:"使用目安は上部バー参照", en:"See the bar at the top for estimates"},
 dWeeklyTokenBody:{ja:"各Botの1日あたり目安を週間バーへ反映しています。※あくまで目安です。", en:"Each bot's daily estimate is reflected in the weekly bar. * Estimates only."},
-dSync:{ja:"同期", en:"Sync"},
-dSyncBody:{ja:"常時同期ではなく、同期した時点の状態だけを載せています。同期の目的は、現在の動きを可視化して状態を認知しやすくすることだけです。", en:"This is not live sync; it shows only the state at the moment of syncing. The purpose of sync is only to visualize current activity so the state is easier to grasp."},
+dSync:{ja:"確認", en:"Check"},
+dSyncBody:{ja:"常時つながっているわけではなく、確認した時点の状態だけを載せています。確認の目的は、現在の動きを可視化して状態を認知しやすくすることだけです。", en:"This is not a live connection; it shows only the state at the moment of checking. The purpose of checking is only to visualize current activity so the state is easier to grasp."},
 dPickBotT:{ja:"Botを選ぶと", en:"When you select a bot"},
 dPickBotBody:{ja:"右側がBot詳細に切り替わります。相関図のBotや線をクリックしてください。", en:"the right side switches to that bot's details. Click a bot or a line in the diagram."},
 dProfileLink:{ja:"プロフィール ›", en:"Profile ›"},
@@ -3102,7 +3270,7 @@ toastSelectCopy:{ja:"文章を選択してコピーしてください", en:"Plea
 toastDenied:{ja:"アクセスを許可しませんでした", en:"Access denied"},
 toastOnce:{ja:"今回だけ許可しました", en:"Allowed this time only"},
 toastAllowed:{ja:"アクセスを許可しました", en:"Access allowed"},
-toastSynced:{ja:"同期しました。この時点の状態を表示しています", en:"Synced. Showing the state at this moment"},
+toastSynced:{ja:"確認しました。この時点の状態を表示しています", en:"Checked. Showing the state at this moment"},
 toastExportedPfx:{ja:"設計図を出力しました：", en:"Design exported: "},
 toastExportedExecPfx:{ja:"（実行担当：", en:" (executor: "},
 toastExportedExecSfx:{ja:"）", en:")"},
@@ -3151,7 +3319,7 @@ skEditCode:{ja:"編集（コード）", en:"Edit (code)"},
 skCodeEdit:{ja:"コード編集", en:"Code editing"},
 skEditorHint:{ja:"ここには、Botへの作業手順を書きます。冒頭の --- で囲まれた部分には名前や説明を書き、その下に手順・判断の目安・禁止事項を書きます。", en:"Write the bot's work steps here. In the section enclosed by --- at the top, write the name and description; below it, write the steps, decision guides, and prohibitions."},
 sulkText:{ja:"しょぼん…端っこでおとなしくしています", en:"Feeling down... staying quiet in the corner"},
-syncShort:{ja:"同期", en:"Synced"},
+syncShort:{ja:"確認", en:"Checked"},
 colorLbl:{ja:"カラー", en:"Color"},
 amoTouched:{ja:"に触れた！質感が変わります", en:" touched! The texture is changing"},
 manTouched:{ja:"に触れた！色と質感が変わります", en:" touched! Color and texture are changing"},
