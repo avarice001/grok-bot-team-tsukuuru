@@ -67,7 +67,7 @@ a{color:var(--cyan)}
 .sync-info{display:flex; gap:4px 16px; flex-wrap:wrap; justify-content:flex-end; align-items:center; padding:2px 18px 0}
 .sync-info .st{font-size:11.5px; color:var(--muted)}
 /* 設計図を出力する：図の中の右下に固定配置（通常ボタンの一列には入れない） */
-.export-fab{position:absolute; right:14px; bottom:14px; z-index:24; padding:12px 26px; font-size:14.5px; border-radius:12px; box-shadow:0 10px 26px rgba(0,0,0,.5), 0 0 16px rgba(56,189,248,.35)}
+.export-fab{position:absolute; right:14px; bottom:14px; z-index:24; padding:6px 13px; font-size:12px; border-radius:10px; box-shadow:0 6px 16px rgba(0,0,0,.5), 0 0 10px rgba(56,189,248,.35)}
 @media(max-width:760px){
   .toolbar{gap:4px; padding:12px 10px 2px}
   .toolbtn{font-size:9.5px; gap:4px; line-height:1.3}
@@ -116,9 +116,9 @@ a{color:var(--cyan)}
 .linkhit{stroke:transparent; stroke-width:18; fill:none; cursor:pointer; pointer-events:stroke}
 .linkbase{fill:none; pointer-events:none}
 .flowchev{fill:none; pointer-events:none; stroke-linecap:round; stroke-linejoin:round}
-.node{position:absolute; width:136px; margin-left:-68px; margin-top:-30px; text-align:center; cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; z-index:5; pointer-events:auto; touch-action:none}
+.node{position:absolute; width:136px; margin-left:-68px; margin-top:-15px; text-align:center; cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; z-index:5; pointer-events:auto; touch-action:none}
 .node:active{cursor:grabbing}
-.node .avatar{width:60px;height:60px;border-radius:50%; margin:0 auto; display:flex;align-items:center;justify-content:center; font-size:28px; border:3px solid rgba(255,255,255,.85); overflow:hidden; background:#334155; position:relative}
+.node .avatar{width:30px;height:30px;border-radius:50%; margin:0 auto; display:flex;align-items:center;justify-content:center; font-size:14px; border:2px solid rgba(255,255,255,.85); overflow:hidden; background:#334155; position:relative}
 .node .avatar img{width:100%;height:100%;object-fit:cover}
 .node.selected .avatar{box-shadow:0 0 0 4px rgba(56,189,248,.55), 0 0 20px rgba(56,189,248,.5)}
 .node.connecting .avatar{box-shadow:0 0 0 4px rgba(251,191,36,.7)}
@@ -126,8 +126,8 @@ a{color:var(--cyan)}
 .node .nrole{color:#cfe2f5; font-size:11.5px; margin:2px auto 0; padding:1px 7px; max-width:136px; background:rgba(7,13,26,.68); border-radius:8px; text-shadow:0 1px 3px #000; word-break:break-word; line-height:1.35}
 .node.staged{position:static; margin:0; width:96px; cursor:pointer}
 @media(max-width:600px){
-  .node{width:118px; margin-left:-59px; margin-top:-26px}
-  .node .avatar{width:52px;height:52px;font-size:24px}
+  .node{width:118px; margin-left:-59px; margin-top:-13px}
+  .node .avatar{width:26px;height:26px;font-size:12px}
   .node .nname{font-size:13px; max-width:118px}
   .node .nrole{font-size:11px; max-width:118px}
 }
@@ -158,7 +158,7 @@ a{color:var(--cyan)}
 .org-conn.short{height:14px}
 .org-hbar{height:3px; background:var(--yellow); margin:0 auto; max-width:92%}
 .org-card{text-align:center; flex:1 1 128px; max-width:168px; min-width:118px; padding:10px 8px; cursor:pointer; background:var(--panel); border:1.5px solid var(--line2); border-radius:14px; margin:4px 0; box-sizing:border-box}
-.org-card .avatar{width:56px;height:56px;border-radius:50%; margin:0 auto; display:flex;align-items:center;justify-content:center; font-size:26px; border:3px solid rgba(255,255,255,.85); overflow:hidden}
+.org-card .avatar{width:28px;height:28px;border-radius:50%; margin:0 auto; display:flex;align-items:center;justify-content:center; font-size:13px; border:2px solid rgba(255,255,255,.85); overflow:hidden}
 .org-card .avatar img{width:100%;height:100%;object-fit:cover}
 .org-card .nname{font-weight:800; margin-top:4px; font-size:14px; word-break:break-word; line-height:1.4}
 .org-card .nrole{color:var(--muted); font-size:11.5px; word-break:break-word; line-height:1.45}
@@ -280,7 +280,6 @@ html.is-mac .modal-x{right:auto; left:12px}
 .amoeba .amoeba-body{width:84px; height:76px; margin:0 auto; position:relative; filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .amoeba svg{width:100%; height:100%; display:block; overflow:visible}
 .amoeba .blob{fill:#0a0e15; stroke:#e8eef7; stroke-width:2.5; transition:fill .45s, stroke .45s}
-.amoeba .star{fill:#dbe7f5; opacity:.75}
 .amoeba .face-bar{fill:#fff}
 .amoeba .face-mouth{stroke:#fff}
 .amoeba .face-squeeze{stroke:#fff}
@@ -289,7 +288,6 @@ html.is-mac .modal-x{right:auto; left:12px}
 .amoeba.tex-fuwa .face-mouth{stroke:#16233c}
 .amoeba.tex-fuwa .face-squeeze{stroke:#16233c}
 .amoeba.tex-fuwa .face-sulkline{stroke:#16233c}
-.amoeba.tex-fuwa .star{fill:#7aa0c4; opacity:.9}
 .amoeba .eyes-squeeze,.amoeba .eyes-sulk{display:none}
 .amoeba.changing .eyes-normal,.amoeba.sulk .eyes-normal{display:none}
 .amoeba.changing .eyes-squeeze{display:block}
@@ -313,11 +311,6 @@ html.is-mac .modal-x{right:auto; left:12px}
 .amoeba .ring{position:absolute; inset:-6px; border:2px solid rgba(125,211,252,.0); border-radius:50%; pointer-events:none}
 .amoeba.changing.to-puru .ring{animation:amoRing 1.6s ease-out}
 @keyframes amoRing{0%{border-color:rgba(125,211,252,0); transform:scale(.7)}35%{border-color:rgba(125,211,252,.85)}100%{border-color:rgba(125,211,252,0); transform:scale(1.35)}}
-.amoeba .puffs{position:absolute; inset:-14px -10px; pointer-events:none; opacity:0}
-.amoeba .puffs i{position:absolute; width:16px; height:16px; border-radius:50%; background:rgba(226,238,250,.85)}
-.amoeba .puffs i:nth-child(1){left:2px; top:16px}.amoeba .puffs i:nth-child(2){right:2px; top:10px}.amoeba .puffs i:nth-child(3){left:32px; top:-8px}.amoeba .puffs i:nth-child(4){right:30px; bottom:-6px}
-.amoeba.changing.to-fuwa .puffs{animation:amoPuff 1.6s ease-out}
-@keyframes amoPuff{0%{opacity:0; transform:scale(.6)}45%{opacity:1}100%{opacity:0; transform:scale(1.3)}}
 .amoeba.changing.to-moko .amoeba-body{animation:amoChangeMoko 1.6s steps(10,end)}
 @keyframes amoChangeMoko{0%{transform:scale(1)}14%{transform:scale(.93) rotate(-2deg) translateX(-2px)}28%{transform:scale(.88) rotate(2deg) translateX(2px)}42%{transform:scale(.72,.72) rotate(-2.5deg)}56%{transform:scale(.58,.58) rotate(2deg)}70%{transform:scale(.9) rotate(-2deg)}84%{transform:scale(1.05) rotate(1.5deg)}100%{transform:scale(1) rotate(0)}}
 /* Botと出会って戯れる */
@@ -358,7 +351,6 @@ html[data-theme] .check-popup .cp-rows dt{color:var(--cyan2)}
 .amoeba.manual.color-1.tex-fuwa .blob{fill:#ddd6fe; stroke:#7c3aed}
 .amoeba.manual.color-2.tex-fuwa .blob{fill:#fbcfe8; stroke:#db2777}
 .amoeba.manual.color-3.tex-fuwa .blob{fill:#fde68a; stroke:#d97706}
-.amoeba.manual .star{fill:#ffffff; opacity:.8}
 /* ===== 分析の子（確認・説明書と同じ属性、色違い） ===== */
 .amoeba.analyze .blob{transition:fill .6s, stroke .6s}
 .amoeba.analyze.color-0 .blob{fill:#052e16; stroke:#4ade80}
@@ -369,7 +361,6 @@ html[data-theme] .check-popup .cp-rows dt{color:var(--cyan2)}
 .amoeba.analyze.color-1.tex-fuwa .blob{fill:#fed7aa; stroke:#ea580c}
 .amoeba.analyze.color-2.tex-fuwa .blob{fill:#a5f3fc; stroke:#0891b2}
 .amoeba.analyze.color-3.tex-fuwa .blob{fill:#fecaca; stroke:#dc2626}
-.amoeba.analyze .star{fill:#ffffff; opacity:.8}
 /* ===== 分析ポップアップの差分プレビュー ===== */
 .diff-sec{margin-top:12px}
 .diff-sec h4{margin:0 0 4px; font-size:14px; color:#7db4e8}
@@ -513,6 +504,88 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
 .lang-btn{border:1.5px solid #4a6d94; background:#16233c; color:var(--muted); border-radius:99px; padding:4px 14px; font-size:12px; font-weight:800; min-height:32px}
 .lang-btn.on{background:var(--cyan2); border-color:#7dd3fc; color:#fff}
 .unofficial{color:var(--yellow); font-size:11.5px; font-weight:700; margin-top:4px}
+
+/* ===== v1.3.0 スマホ向けレイアウト（狭い画面幅の時だけ適用。広い画面は従来どおり） ===== */
+/* 詳細パネルの閉じるボタン（スマホのシート表示でのみ出す） */
+.detail-close{display:none}
+.modal{overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
+/* 一覧パネルが図の中の丸ボタンから飛び出るアニメーション */
+.list-panel.list-pop{animation:listPop .32s cubic-bezier(.2,1.35,.4,1) both}
+#teamListPanel.list-pop{transform-origin:26px -6px}
+#botListPanel.list-pop{transform-origin:calc(100% - 26px) -6px}
+@keyframes listPop{0%{transform:scale(.55); opacity:0}60%{transform:scale(1.03); opacity:1}100%{transform:scale(1); opacity:1}}
+@media (prefers-reduced-motion: reduce){
+  html:not(.force-motion) .list-panel.list-pop{animation:none}
+  html:not(.force-motion) .layout .detail.pop-in{animation:none !important}
+}
+@media(max-width:900px){
+  /* --- 下部タスクバー：ボタン達を横一列に並べ、指で左右スクロール --- */
+  body{padding-bottom:calc(98px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .toolbar{
+    position:fixed; left:0; right:0; bottom:0; top:auto; z-index:60;
+    display:flex; flex-wrap:nowrap; justify-content:flex-start; align-items:flex-start;
+    gap:4px; overflow-x:auto; overflow-y:hidden;
+    padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:linear-gradient(180deg, var(--panel), var(--panel2));
+    border-top:1.5px solid var(--line);
+    box-shadow:0 -10px 30px rgba(0,0,0,.45);
+    -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; scrollbar-width:none;
+    scroll-padding-left:10px; scroll-padding-right:10px;
+  }
+  .toolbar::-webkit-scrollbar{display:none}
+  .toolbtn{flex:0 0 68px; width:68px; min-width:68px; font-size:10.5px; gap:4px; line-height:1.3; padding:2px 0 0}
+  .toolbtn .circ{width:48px; height:48px}
+  .toolbtn .circ svg{width:25px; height:25px}
+  .toolbtn.add .circ{font-size:24px}
+  .toolbtn .tlabel{white-space:normal; word-break:normal; overflow-wrap:anywhere}
+  .sync-info{justify-content:flex-start; padding:4px 12px 0}
+  /* --- 詳細パネル：押したBot／ボタンから飛び出る下部シート --- */
+  .layout .detail{
+    position:fixed; left:10px; right:10px; z-index:45;
+    bottom:calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    max-height:min(60dvh, 540px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+    box-shadow:0 18px 50px rgba(0,0,0,.6);
+    transition:transform .26s ease, opacity .22s ease;
+  }
+  .layout .detail.sheet-hidden{opacity:0; pointer-events:none; transform:translateY(26px) scale(.92)}
+  .layout .detail.pop-in{animation:detailPop .38s cubic-bezier(.2,1.35,.35,1) both}
+  @keyframes detailPop{0%{transform:scale(.5); opacity:0}60%{transform:scale(1.035); opacity:1}100%{transform:scale(1); opacity:1}}
+  .detail-close{
+    display:flex; align-items:center; justify-content:center;
+    position:absolute; top:8px; right:8px; width:40px; height:40px; min-height:40px; padding:0;
+    border-radius:50%; border:1.5px solid var(--line); background:var(--panel); color:var(--text);
+    font-size:15px; line-height:1; z-index:6; cursor:pointer;
+  }
+  html.is-mac .detail-close{right:auto; left:8px}
+  .detail-close:active{transform:scale(.93)}
+  .detail h2{padding-right:44px}
+  html.is-mac .detail h2{padding-right:0; padding-left:44px}
+  /* --- 設計図を出力する：図エリア内・右下の丸ボタン（画面固定にするとスクロール位置によって説明文の上に重なるため、図の中に置く） --- */
+  /* 見た目は半分（30pxの丸）にしつつ、タップ領域は44pxを確保する */
+  .export-fab{
+    position:absolute; right:12px; bottom:12px; z-index:24;
+    width:44px; height:44px; min-width:44px; min-height:44px; border-radius:50%;
+    padding:0; font-size:0; line-height:0; letter-spacing:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .btn.primary.export-fab{background:transparent; border-color:transparent; box-shadow:none}
+  .export-fab::before{content:""; position:absolute; left:50%; top:50%; width:30px; height:30px; transform:translate(-50%,-50%); border-radius:50%; background:var(--cyan2); border:1.5px solid #38bdf8; box-shadow:0 8px 20px rgba(0,0,0,.5), 0 0 12px rgba(56,189,248,.35)}
+  .export-fab::after{content:"⤓"; font-size:15px; line-height:1; font-weight:900; color:#fff; position:relative}
+  /* --- 子たち（確認・説明書・分析）：スマホでも押せる大きさを保つ --- */
+  .amoeba{width:112px; margin-left:-56px; z-index:6}
+  .amoeba .amoeba-body{width:92px; height:84px}
+  .amoeba .amoeba-label{font-size:12.5px}
+  /* --- ポップアップ：画面に収め、中身はウィンドウ内でスクロール --- */
+  .overlay{z-index:90; padding:10px; align-items:center}
+  .modal{max-height:calc(100dvh - 118px); width:100%; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
+  .modal.link-modal{max-height:calc(100dvh - 118px)}
+  .prompt-box,.script-code,.code-editor{overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
+  /* --- トーストはタスクバーの上に出す --- */
+  .toast{z-index:130; bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  /* --- 図の中の一覧パネルはシート幅いっぱいに --- */
+  .list-panel{max-height:calc(100% - 84px)}
+  .footer-note{padding-bottom:8px}
+}
 </style>
 </head>
 <body>
@@ -593,10 +666,8 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
         <div class="amoeba tex-puru" id="amoeba" role="button" tabindex="0" aria-label="確認（ドラッグで動かせます）" title="確認 — 押すと確認の吹き出しが出て、ドラッグで移動" style="left:58%;top:78%">
           <div class="amoeba-body">
             <span class="ring"></span>
-            <span class="puffs"><i></i><i></i><i></i><i></i></span>
             <svg viewBox="0 0 100 90" aria-hidden="true">
               <path class="blob" d="M50 6 C66 5 80 14 84 30 C88 45 85 62 74 72 C62 83 38 84 26 73 C14 62 11 46 16 31 C21 15 34 7 50 6 Z"/>
-              <circle class="star" cx="30" cy="24" r="1.6"/><circle class="star" cx="68" cy="18" r="1.3"/><circle class="star" cx="76" cy="40" r="1.5"/><circle class="star" cx="24" cy="52" r="1.2"/><circle class="star" cx="58" cy="70" r="1.3"/><circle class="star" cx="40" cy="14" r="1.1"/>
               <g class="eyes-normal">
                 <rect class="face-bar" x="32" y="32" width="7.5" height="20" rx="3.75"/>
                 <rect class="face-bar" x="60.5" y="32" width="7.5" height="20" rx="3.75"/>
@@ -614,15 +685,12 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
             </svg>
           </div>
           <div class="amoeba-label" data-i18n="syncChar">確認</div>
-          <div class="amoeba-sub" id="amoebaSub">プルプル</div>
         </div>
         <div class="amoeba manual tex-puru color-0" id="manualChar" role="button" tabindex="0" aria-label="説明書（押すと説明書が開きます。ドラッグで動かせます）" title="説明書 — 押すと説明書が開き、ドラッグで移動" style="left:24%;top:74%">
           <div class="amoeba-body">
             <span class="ring"></span>
-            <span class="puffs"><i></i><i></i><i></i><i></i></span>
             <svg viewBox="0 0 100 90" aria-hidden="true">
               <path class="blob" d="M50 6 C66 5 80 14 84 30 C88 45 85 62 74 72 C62 83 38 84 26 73 C14 62 11 46 16 31 C21 15 34 7 50 6 Z"/>
-              <circle class="star" cx="30" cy="24" r="1.6"/><circle class="star" cx="68" cy="18" r="1.3"/><circle class="star" cx="76" cy="40" r="1.5"/><circle class="star" cx="24" cy="52" r="1.2"/><circle class="star" cx="58" cy="70" r="1.3"/><circle class="star" cx="40" cy="14" r="1.1"/>
               <g class="eyes-normal">
                 <rect class="face-bar" x="32" y="32" width="7.5" height="20" rx="3.75"/>
                 <rect class="face-bar" x="60.5" y="32" width="7.5" height="20" rx="3.75"/>
@@ -640,15 +708,12 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
             </svg>
           </div>
           <div class="amoeba-label" data-i18n="manualChar">説明書</div>
-          <div class="amoeba-sub" id="manualSub">プルプル</div>
         </div>
         <div class="amoeba analyze tex-puru color-0" id="analyzeChar" role="button" tabindex="0" aria-label="分析（押すと分析のポップアップが開きます。ドラッグで動かせます）" title="分析 — 押すと分析のポップアップが開き、ドラッグで移動" style="left:76%;top:58%">
           <div class="amoeba-body">
             <span class="ring"></span>
-            <span class="puffs"><i></i><i></i><i></i><i></i></span>
             <svg viewBox="0 0 100 90" aria-hidden="true">
               <path class="blob" d="M50 6 C66 5 80 14 84 30 C88 45 85 62 74 72 C62 83 38 84 26 73 C14 62 11 46 16 31 C21 15 34 7 50 6 Z"/>
-              <circle class="star" cx="30" cy="24" r="1.6"/><circle class="star" cx="68" cy="18" r="1.3"/><circle class="star" cx="76" cy="40" r="1.5"/><circle class="star" cx="24" cy="52" r="1.2"/><circle class="star" cx="58" cy="70" r="1.3"/><circle class="star" cx="40" cy="14" r="1.1"/>
               <g class="eyes-normal">
                 <rect class="face-bar" x="32" y="32" width="7.5" height="20" rx="3.75"/>
                 <rect class="face-bar" x="60.5" y="32" width="7.5" height="20" rx="3.75"/>
@@ -666,7 +731,6 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
             </svg>
           </div>
           <div class="amoeba-label" data-i18n="analyzeChar">分析</div>
-          <div class="amoeba-sub" id="analyzeSub">プルプル</div>
         </div>
         <div class="check-popup" id="checkPopup" hidden role="status" aria-live="polite">
           <span class="cp-tail" id="checkPopupTail"></span>
@@ -1053,7 +1117,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     </div>
     <!-- バージョン番号はスクリプト先頭の APP_VERSION が正本。ここは表示用で、開いた時に APP_VERSION で上書きされる -->
     <div class="field"><label data-i18n="versionCheckTitle">バージョン確認</label>
-      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.2.2</span></div>
+      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.3.0</span></div>
       <p class="hint" data-i18n="versionCheckDesc">このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。</p>
       <a class="btn app-version-link" id="appReleasesLink" href="https://github.com/avarice001/grok-bot-team-tsukuuru/releases" target="_blank" rel="noopener noreferrer" data-i18n="versionReleasesLink">GitHubのリリースページを開く ↗</a>
     </div>
@@ -1151,7 +1215,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 <script>
 "use strict";
 /* ================= App version (ツールのバージョンはここだけを変更する) ================= */
-var APP_VERSION = "1.2.2";
+var APP_VERSION = "1.3.0";
 var APP_RELEASES_URL = "https://github.com/avarice001/grok-bot-team-tsukuuru/releases";
 function applyAppVersion(){
   var v=document.getElementById("appVersionText"); if(v) v.textContent="v"+APP_VERSION;
@@ -2439,7 +2503,7 @@ function renderDetail(){
       + drow(t_("dSummary"), t.summary, t.summary)
       + drow(t_("dPurpose"), t.purpose, t.purpose)
       + drow(t_("lblRules"), t.rules, t.rules)
-      + drow(t_("dMembers"), t.members, t_("dMembersBody"))
+      + drow(t_("dMembers"), "Bot "+state.bots.filter(function(b){return b.assigned;}).length, t_("dMembersBody"))
       + drow(t_("dWeeklyToken"), t_("dWeeklyTokenVal"), t_("dWeeklyTokenBody"))
       + drow(t_("dSync"), state.syncAt? (t_("syncAtLabel")+state.syncAt) : t_("notSynced"), t_("dSyncBody"))
       + '<div class="notebox"><div class="t">'+t_("dPickBotT")+'</div>'+t_("dPickBotBody")+'</div>';
@@ -3194,7 +3258,7 @@ function checkSummaryData(){
 function renderCheckPopup(){
   var d=checkSummaryData();
   document.getElementById("checkPopupTitle").textContent=t_("cpTitle");
-  document.getElementById("checkPopupTime").textContent=state.syncAt? state.syncAt.slice(11):"";
+  document.getElementById("checkPopupTime").textContent=state.syncAt? state.syncAt:"";
   document.getElementById("checkPopupDesc").textContent=t_("cpDesc");
   function row(lab, val, warn){
     return '<dt>'+esc(lab)+'</dt><dd'+(warn?' class="cp-warn"':"")+'>'+esc(val)+'</dd>';
@@ -3442,10 +3506,7 @@ function motionReduced(){
 }
 function amoApplyPos(){ amoebaEl.style.left=amo.x+"%"; amoebaEl.style.top=amo.y+"%"; }
 function amoSetTexClass(){ amoebaEl.className="amoeba tex-"+amo.tex+(amoebaEl.classList.contains("changing")?" changing":"")+(amoebaEl.classList.contains("sulk")?" sulk":"")+(amoebaEl.classList.contains("playing")?" playing":""); }
-function amoUpdateSub(){
-  if(Date.now()<amo.sulkUntil){ amoebaSub.textContent=t_("sulkText"); return; }
-  amoebaSub.textContent=texLabel(amo.tex)+(state.syncAt? " / "+t_("syncShort")+" "+state.syncAt.slice(11):"");
-}
+function amoUpdateSub(){ /* 名前の下の形態表示は削除済み（名前だけ表示）。互換のため関数は残す */ }
 function amoSave(){ state.amoeba={x:Math.round(amo.x*10)/10, y:Math.round(amo.y*10)/10, tex:amo.tex}; save(); }
 function amoChangeTex(){
   if(amo.changing || amo.dragging) return;
@@ -3466,8 +3527,6 @@ function amoWander(){
   var sulking = now < amo.sulkUntil;
   amoebaEl.classList.toggle("sulk", sulking);
   if(typeof checkPopupEl!=="undefined" && checkPopupEl && !checkPopupEl.hidden) positionCheckPopup();
-  if(sulking && amoebaSub.textContent!==t_("sulkText")) amoUpdateSub();
-  if(!sulking && amoebaSub.textContent===t_("sulkText")) amoUpdateSub();
   if(!amo.dragging && !amo.changing && !sulking && now>=amo.playUntil && !motionReduced()){
     if(!amo.hasTarget || Math.hypot(amo.tx-amo.x, amo.ty-amo.y)<2.5){
       amo.tx=14+Math.random()*72; amo.ty=16+Math.random()*68; amo.hasTarget=true;
@@ -3483,7 +3542,6 @@ function amoWander(){
     if(now-amo.lastPlayAt>4200 && !motionReduced()){
       for(var i=0;i<state.bots.length;i++){ var b=state.bots[i]; if(!b.assigned) continue;
         if(Math.hypot(b.x-amo.x,(b.y-amo.y)*1.15)<11){ amo.lastPlayAt=now; amo.lastPlayBot=b.id;
-          amoebaSub.textContent=b.name+t_("amoTouched");
           amo.hasTarget=false; amoChangeTex(); break; } }
     }
   }
@@ -3540,10 +3598,7 @@ var man={ x:(state.manualChar&&state.manualChar.x)||24, y:(state.manualChar&&sta
   tx:0, ty:0, hasTarget:false, sulkUntil:0, changing:false, dragging:false, lastTouchAt:0 };
 function manApplyPos(){ manualEl.style.left=man.x+"%"; manualEl.style.top=man.y+"%"; }
 function manSetClass(){ manualEl.className="amoeba manual tex-"+man.tex+" color-"+man.color+(manualEl.classList.contains("changing")?" changing":"")+(manualEl.classList.contains("sulk")?" sulk":"")+(manualEl.classList.contains("playing")?" playing":""); }
-function manUpdateSub(){
-  if(Date.now()<man.sulkUntil){ manualSub.textContent=t_("sulkText"); return; }
-  manualSub.textContent=texLabel(man.tex)+" / "+t_("colorLbl")+" "+(man.color+1)+"/"+MAN_COLORS;
-}
+function manUpdateSub(){ /* 名前の下の形態・カラー表示は削除済み（名前だけ表示）。互換のため関数は残す */ }
 function manSave(){ state.manualChar={x:Math.round(man.x*10)/10, y:Math.round(man.y*10)/10, tex:man.tex, color:man.color}; save(); }
 function manChange(){
   if(man.changing || man.dragging) return;
@@ -3562,8 +3617,6 @@ function manWander(){
   var now=Date.now();
   var sulking = now < man.sulkUntil;
   manualEl.classList.toggle("sulk", sulking);
-  if(sulking && manualSub.textContent!==t_("sulkText")) manUpdateSub();
-  if(!sulking && manualSub.textContent===t_("sulkText")) manUpdateSub();
   if(!man.dragging && !man.changing && !sulking && !motionReduced()){
     if(!man.hasTarget || Math.hypot(man.tx-man.x, man.ty-man.y)<2.5){
       man.tx=14+Math.random()*72; man.ty=16+Math.random()*68; man.hasTarget=true;
@@ -3576,7 +3629,6 @@ function manWander(){
     if(now-man.lastTouchAt>4200){
       for(var i=0;i<state.bots.length;i++){ var b=state.bots[i]; if(!b.assigned) continue;
         if(Math.hypot(b.x-man.x,(b.y-man.y)*1.15)<11){ man.lastTouchAt=now;
-          manualSub.textContent=b.name+t_("manTouched");
           man.hasTarget=false; manChange(); break; } }
     }
   }
@@ -3632,11 +3684,7 @@ var ana={ x:(state.analyzeChar&&state.analyzeChar.x)||76, y:(state.analyzeChar&&
   tx:0, ty:0, hasTarget:false, sulkUntil:0, changing:false, dragging:false, lastTouchAt:0 };
 function anaApplyPos(){ if(analyzeEl){ analyzeEl.style.left=ana.x+"%"; analyzeEl.style.top=ana.y+"%"; } }
 function anaSetClass(){ if(!analyzeEl) return; analyzeEl.className="amoeba analyze tex-"+ana.tex+" color-"+ana.color+(analyzeEl.classList.contains("changing")?" changing":"")+(analyzeEl.classList.contains("sulk")?" sulk":"")+(analyzeEl.classList.contains("playing")?" playing":""); }
-function anaUpdateSub(){
-  if(!analyzeSub) return;
-  if(Date.now()<ana.sulkUntil){ analyzeSub.textContent=t_("sulkText"); return; }
-  analyzeSub.textContent=texLabel(ana.tex)+" / "+t_("colorLbl")+" "+(ana.color+1)+"/"+ANA_COLORS;
-}
+function anaUpdateSub(){ /* 名前の下の形態・カラー表示は削除済み（名前だけ表示）。互換のため関数は残す */ }
 function anaSave(){ state.analyzeChar={x:Math.round(ana.x*10)/10, y:Math.round(ana.y*10)/10, tex:ana.tex, color:ana.color}; save(); }
 function anaChange(){
   if(ana.changing || ana.dragging || !analyzeEl) return;
@@ -3653,11 +3701,9 @@ function anaChange(){
 }
 function anaWander(){
   var now=Date.now();
-  if(analyzeEl && analyzeSub){
+  if(analyzeEl){
     var sulking = now < ana.sulkUntil;
     analyzeEl.classList.toggle("sulk", sulking);
-    if(sulking && analyzeSub.textContent!==t_("sulkText")) anaUpdateSub();
-    if(!sulking && analyzeSub.textContent===t_("sulkText")) anaUpdateSub();
     if(!ana.dragging && !ana.changing && !sulking && !motionReduced()){
       if(!ana.hasTarget || Math.hypot(ana.tx-ana.x, ana.ty-ana.y)<2.5){
         ana.tx=14+Math.random()*72; ana.ty=16+Math.random()*68; ana.hasTarget=true;
@@ -3669,7 +3715,6 @@ function anaWander(){
       if(now-ana.lastTouchAt>4200){
         for(var i=0;i<state.bots.length;i++){ var b=state.bots[i]; if(!b.assigned) continue;
           if(Math.hypot(b.x-ana.x,(b.y-ana.y)*1.15)<11){ ana.lastTouchAt=now;
-            analyzeSub.textContent=b.name+t_("anaTouched");
             ana.hasTarget=false; anaChange(); break; } }
       }
     }
@@ -4571,7 +4616,18 @@ charMotionHint:{ja:"相関図の中を動き回る子（確認・説明書・分
 manSecH13:{ja:"分析（色のついた子）", en:"Analysis (a colored character)"},
 manSecP13:{ja:"Grok Botに今のチームを調べてもらうための子です。押すと分析のポップアップが開きます。ポップアップから指示書ファイルを出力してGrok Botへ渡し、返ってきた返事ファイルを入れると、差分を確認してから図に反映できます。2回目からは変わった分だけを送るので、トークンの負担が小さくなります。このツールからGrok Botへ直接アクセスはできないので、受け渡しはファイルで行います。", en:"This character has Grok Bot look into your current team. Tap it to open the analysis popup. Export the instruction file from the popup and give it to Grok Bot; load the reply file that comes back, review the changes, and apply them to the diagram. From the second time on, only the changes are sent, so the token cost stays small. This tool cannot access Grok Bot directly, so the handoff is done by file."},
 manSecH14:{ja:"子の動きの設定", en:"Character motion setting"},
-manSecP14:{ja:"設定の「子の動き」で、図の中の子（確認・説明書・分析）の動きを切り替えられます。「自動」は端末の視差軽減設定に従い、「動かす」は視差軽減が有効でも動かし、「止める」は常に止めます。子が止まったまま動かない時は、「動かす」を選んでください。", en:"Use Character motion in Settings to switch how the characters in the diagram (Check, Manual, Analysis) move. Auto follows your device's reduce-motion setting, Move keeps them moving even when reduce-motion is on, and Stop always stops them. If a character stays frozen, choose Move."}
+manSecP14:{ja:"設定の「子の動き」で、図の中の子（確認・説明書・分析）の動きを切り替えられます。「自動」は端末の視差軽減設定に従い、「動かす」は視差軽減が有効でも動かし、「止める」は常に止めます。子が止まったまま動かない時は、「動かす」を選んでください。", en:"Use Character motion in Settings to switch how the characters in the diagram (Check, Manual, Analysis) move. Auto follows your device's reduce-motion setting, Move keeps them moving even when reduce-motion is on, and Stop always stops them. If a character stays frozen, choose Move."},
+filterKindLbl:{ja:"種類で絞り込み", en:"Filter by type"},
+teamListToggle:{ja:"チーム一覧を開く・閉じる", en:"Open or close the team list"},
+botListToggle:{ja:"ボット一覧を開く・閉じる", en:"Open or close the bot list"},
+navMain:{ja:"主要操作", en:"Main actions"},
+checkCharLbl:{ja:"確認（ドラッグで動かせます）", en:"Check (drag to move)"},
+checkCharTitle:{ja:"確認 — 押すと確認の吹き出しが出て、ドラッグで移動", en:"Check — tap to show the check bubble; drag to move"},
+manualCharLbl:{ja:"説明書（押すと説明書が開きます。ドラッグで動かせます）", en:"Manual (tap to open the manual; drag to move)"},
+manualCharTitle:{ja:"説明書 — 押すと説明書が開き、ドラッグで移動", en:"Manual — tap to open; drag to move"},
+analyzeCharLbl:{ja:"分析（押すと分析のポップアップが開きます。ドラッグで動かせます）", en:"Analysis (tap to open the analysis popup; drag to move)"},
+analyzeCharTitle:{ja:"分析 — 押すと分析のポップアップが開き、ドラッグで移動", en:"Analysis — tap to open; drag to move"},
+botActionTitle:{ja:"このBotをどうするか", en:"What to do with this bot"}
 };
 function curLang(){ return (typeof state!=="undefined" && state && state.lang==="en") ? "en" : "ja"; }
 function t_(k){ var e=(typeof I18N!=="undefined" && I18N) ? I18N[k] : null; if(!e) return k; var v=e[curLang()]; return (v===undefined||v===null) ? e.ja : v; }
@@ -4589,6 +4645,16 @@ function applyLang(){
   if(sj&&se){ sj.classList.toggle("on", lang==="ja"); se.classList.toggle("on", lang==="en"); }
   document.querySelectorAll("label[for]").forEach(function(lab){ var el=document.getElementById(lab.getAttribute("for")); if(el && (el.tagName==="INPUT"||el.tagName==="TEXTAREA"||el.tagName==="SELECT")) el.setAttribute("aria-label", lab.textContent.trim()); });
   document.querySelectorAll(".modal-x").forEach(function(b){ b.setAttribute("aria-label", t_("close")); });
+  document.querySelectorAll(".panel-x").forEach(function(b){ b.setAttribute("aria-label", t_("close")); });
+  var fkEl=document.getElementById("filterKind"); if(fkEl) fkEl.setAttribute("aria-label", t_("filterKindLbl"));
+  var tlEl=document.getElementById("btnTeamList"); if(tlEl) tlEl.setAttribute("aria-label", t_("teamListToggle"));
+  var blEl=document.getElementById("btnBotList"); if(blEl) blEl.setAttribute("aria-label", t_("botListToggle"));
+  var navEl=document.querySelector("nav.toolbar"); if(navEl) navEl.setAttribute("aria-label", t_("navMain"));
+  var chEl=document.getElementById("amoeba"); if(chEl){ chEl.setAttribute("aria-label", t_("checkCharLbl")); chEl.setAttribute("title", t_("checkCharTitle")); }
+  var mnEl=document.getElementById("manualChar"); if(mnEl){ mnEl.setAttribute("aria-label", t_("manualCharLbl")); mnEl.setAttribute("title", t_("manualCharTitle")); }
+  var anEl=document.getElementById("analyzeChar"); if(anEl){ anEl.setAttribute("aria-label", t_("analyzeCharLbl")); anEl.setAttribute("title", t_("analyzeCharTitle")); }
+  var OVLBL={botActionOverlay:"botActionTitle", profileOverlay:"profileTitle", linkOverlay:"linkSettings", linkHelpOverlay:"linkHelpTitle", estimateOverlay:"estimateTitle", warnOverlay:"warnTitle", accessOverlay:"accessTitle", scriptsOverlay:"scriptsTitle", exportOverlay:"exportConfirmTitle", settingsOverlay:"settingsTitle", teamSettingsOverlay:"teamSettingsTitle", manualOverlay:"manualTitle", extSkillOverlay:"extImportTitle", analyzeOverlay:"anaTitle"};
+  Object.keys(OVLBL).forEach(function(id){ var ov=document.getElementById(id); if(ov) ov.setAttribute("aria-label", t_(OVLBL[id])); });
 }
 
 /* ================= Render all ================= */
@@ -4644,8 +4710,134 @@ document.querySelectorAll(".list-panel").forEach(function(pn){
   x.addEventListener("click", function(ev){ ev.stopPropagation(); toggleListPanel(null); });
   pn.appendChild(x);
 });
-renderAll(); setView(state.view||"graph"); applyLang(); applyTheme(); applyAppVersion();
+state.view="graph"; renderAll(); setView("graph"); applyLang(); applyTheme(); applyAppVersion();
 amoUpdateSub(); manUpdateSub(); anaUpdateSub(); applyCharMotion();
+</script>
+<script>
+/* ===== v1.3.0 スマホ向けUI補助（狭い画面幅の時だけ効く。広い画面では従来の表示のまま） =====
+   - 詳細パネル：押した場所を起点に飛び出るシート表示＋閉じるボタン
+   - 下部タスクバー：選択中ボタンが見える位置まで自動スクロール
+   - 一覧パネル：図の中の丸ボタンを起点に広がるアニメーション */
+(function(){
+  "use strict";
+  var MQ = "(max-width: 900px)";
+  function isMobile(){ return !!(window.matchMedia && window.matchMedia(MQ).matches); }
+  var panel = document.getElementById("detailPanel");
+  if(!panel) return;
+  var lastTap = { x: Math.round(window.innerWidth/2), y: Math.round(window.innerHeight/2) };
+  document.addEventListener("pointerdown", function(e){
+    if(typeof e.clientX === "number" && typeof e.clientY === "number"){ lastTap.x = e.clientX; lastTap.y = e.clientY; }
+  }, true);
+  document.addEventListener("click", function(e){
+    if(typeof e.clientX === "number" && e.clientX !== 0){ lastTap.x = e.clientX; lastTap.y = e.clientY; }
+  }, true);
+
+  function hideSheet(){ panel.classList.add("sheet-hidden"); panel.classList.remove("pop-in"); }
+  function ensureCloseBtn(){
+    if(panel.querySelector(".detail-close")) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "detail-close"; b.textContent = "✕";
+    try{ b.setAttribute("aria-label", t_("close")); }catch(e){ b.setAttribute("aria-label", "閉じる"); }
+    b.addEventListener("click", function(ev){ ev.stopPropagation(); hideSheet(); });
+    panel.appendChild(b);
+  }
+  function showSheet(animate){
+    ensureCloseBtn();
+    if(!isMobile()){ panel.classList.remove("sheet-hidden"); return; }
+    panel.classList.remove("sheet-hidden");
+    if(animate){
+      var rect = panel.getBoundingClientRect();
+      var ox = lastTap.x - rect.left, oy = lastTap.y - rect.top;
+      panel.style.transformOrigin = ox + "px " + oy + "px";
+      panel.classList.remove("pop-in");
+      void panel.offsetWidth;
+      panel.classList.add("pop-in");
+    }
+  }
+
+  /* 詳細の中身が「別のBot／線」に切り替わったら、押した場所から飛び出す */
+  function detailSig(){
+    try{
+      if(typeof state !== "undefined" && state){
+        if(state.selectedLink) return "link:" + state.selectedLink;
+        if(state.selectedBot) return "bot:" + state.selectedBot;
+      }
+    }catch(e){}
+    return "team";
+  }
+  var lastSig = detailSig();
+  if(typeof renderDetail === "function"){
+    var origRenderDetail = renderDetail;
+    renderDetail = function(){
+      origRenderDetail();
+      var s = detailSig();
+      if(s !== lastSig){ lastSig = s; if(isMobile() && s !== "team") showSheet(true); }
+      else if(!panel.classList.contains("sheet-hidden") && isMobile()) ensureCloseBtn();
+    };
+  }
+
+  /* 図の何もない所を押したら、今の詳細（チーム情報など）をシートで開く */
+  var gw = document.getElementById("graphWrap");
+  if(gw){
+    gw.addEventListener("click", function(e){
+      if(!isMobile()) return;
+      if(e.target === gw || e.target.id === "graphSvg" || e.target.id === "nodeLayer") showSheet(true);
+    });
+  }
+
+  /* 下部タスクバー：選択中のボタンを帯の中で見える位置へ寄せる */
+  function scrollToolbarActive(){
+    if(!isMobile()) return;
+    var bar = document.querySelector(".toolbar");
+    var act = bar ? bar.querySelector(".toolbtn.active") : null;
+    if(act && act.scrollIntoView){
+      try{ act.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); }
+      catch(e){ act.scrollIntoView(); }
+    }
+  }
+  if(typeof setView === "function"){
+    var origSetView = setView;
+    setView = function(v){ origSetView(v); setTimeout(scrollToolbarActive, 60); };
+  }
+  document.querySelectorAll(".toolbar .toolbtn").forEach(function(b){
+    b.addEventListener("click", function(){ setTimeout(scrollToolbarActive, 60); });
+  });
+
+  /* 一覧パネル：開いた時にボタン側から広がる */
+  if(typeof toggleListPanel === "function"){
+    var origToggle = toggleListPanel;
+    toggleListPanel = function(which){
+      origToggle(which);
+      ["teamListPanel","botListPanel"].forEach(function(id){
+        var p = document.getElementById(id);
+        if(p && !p.hidden){ p.classList.remove("list-pop"); void p.offsetWidth; p.classList.add("list-pop"); }
+      });
+    };
+  }
+
+  /* 丸い出力ボタン（スマホ表示）にツールチップ／読み上げ名を付ける。
+     ボタンは図エリア内の右下に置いたままにする（画面固定だと説明文に重なるため、body直下へは移さない）。 */
+  var fab = document.getElementById("btnExportDesign");
+  if(fab){ var setFabTitle = function(){ var tx = (fab.textContent || "").trim(); if(tx){ fab.title = tx; fab.setAttribute("aria-label", tx); } }; setFabTitle(); setTimeout(setFabTitle, 300);
+    /* 言語が切り替わったら、ボタンの文言に合わせて読み上げ名も付け直す */
+    if(typeof applyLang === "function"){ var origApplyLang = applyLang; applyLang = function(){ origApplyLang(); setFabTitle(); }; } }
+
+  /* 初期状態：スマホではシートを閉じておき、広い画面では常時表示に戻す */
+  var wasMobile = isMobile();
+  if(wasMobile) hideSheet();
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      var nowMobile = isMobile();
+      if(nowMobile === wasMobile) return;
+      wasMobile = nowMobile;
+      if(nowMobile) hideSheet(); else panel.classList.remove("sheet-hidden");
+    }, 120);
+  });
+  setTimeout(scrollToolbarActive, 120);
+  window.__mobileUI = { isMobile: isMobile, showDetailSheet: showSheet, hideDetailSheet: hideSheet };
+})();
 </script>
 </body>
 </html>
