@@ -526,7 +526,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
     <!-- Graph view -->
     <div id="viewGraph">
       <h2 data-i18n="graphTitle">チーム相関図</h2>
-      <p class="sub" data-i18n="graphSub">線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明書」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます）、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。</p>
+      <p class="sub" data-i18n="graphSub">線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明書」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます。触れるとすぐ消えます）、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。</p>
       <div class="searchrow">
         <input id="searchBot" type="search" data-i18n-ph="searchPh" placeholder="Bot名で検索" aria-label="Bot名で検索" style="flex:1 1 160px">
         <select id="filterKind" aria-label="種類で絞り込み">
@@ -942,10 +942,6 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
       <div class="vbig" id="exportVerNums">v1.0.0 → v1.0.0</div>
     </div>
     <div class="field"><label for="exportFileName" data-i18n="fileName">ファイル名</label><div class="valbox" id="exportFileName">—</div></div>
-    <div class="field"><label for="exportExecutor" data-i18n="exportExecutorLabel">反映を実行するBot（指示役・まとめ役・ルール専用Botから指定）</label>
-      <select id="exportExecutor"></select>
-      <div class="hint" data-i18n="exportExecutorHint">出力された設計図は、選んだBotに渡してください。渡されたBotが内容を確認して、設計図通りのチームを組み立てます。</div>
-    </div>
     <div class="btnrow">
       <button class="btn" id="btnExportCancel" data-i18n="cancel">キャンセル</button>
       <button class="btn primary" id="btnExportDo" data-i18n="exportDesign">設計図を出力する</button>
@@ -985,7 +981,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     </div>
     <!-- バージョン番号はスクリプト先頭の APP_VERSION が正本。ここは表示用で、開いた時に APP_VERSION で上書きされる -->
     <div class="field"><label data-i18n="versionCheckTitle">バージョン確認</label>
-      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.0.2</span></div>
+      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.0.3</span></div>
       <p class="hint" data-i18n="versionCheckDesc">このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。</p>
       <a class="btn app-version-link" id="appReleasesLink" href="https://github.com/avarice001/grok-bot-team-tsukuuru/releases" target="_blank" rel="noopener noreferrer" data-i18n="versionReleasesLink">GitHubのリリースページを開く ↗</a>
     </div>
@@ -1050,7 +1046,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 <script>
 "use strict";
 /* ================= App version (ツールのバージョンはここだけを変更する) ================= */
-var APP_VERSION = "1.0.2";
+var APP_VERSION = "1.0.3";
 var APP_RELEASES_URL = "https://github.com/avarice001/grok-bot-team-tsukuuru/releases";
 function applyAppVersion(){
   var v=document.getElementById("appVersionText"); if(v) v.textContent="v"+APP_VERSION;
@@ -2539,7 +2535,12 @@ function checkToolUpdate(){
     });
 }
 if(checkPopupEl){
-  /* 吹き出しに触れている間は消さない（更新リンクを押せるように）。離れたら4秒で消える */
+  /* 吹き出しに触れたら（クリック／タップしたら）すぐ消える。ただし更新リンクの上は消さず、リンクを押せるようにする */
+  checkPopupEl.addEventListener("pointerdown", function(e){
+    if(e.target && e.target.closest && e.target.closest("a")) return;
+    hideCheckPopup();
+  });
+  /* マウスを乗せている間は消さない（ゆっくり読めるように）。離れたら4秒で消える */
   checkPopupEl.addEventListener("pointerenter", stopCheckHideTimer);
   checkPopupEl.addEventListener("pointerleave", function(){ if(!checkPopupEl.hidden) startCheckHideTimer(); });
   checkPopupEl.addEventListener("focusin", stopCheckHideTimer);
@@ -2642,19 +2643,12 @@ function openExport(){
   document.getElementById("exportVerReason").textContent=ev.reason;
   document.getElementById("exportVerNums").textContent="v"+(state.version||"1.0.0")+" → v"+ev.next;
   document.getElementById("exportFileName").textContent=exportFileName(ev.next);
-  var sel=document.getElementById("exportExecutor"); sel.innerHTML="";
-  var cands=state.bots.filter(function(b){ return b.assigned && (b.id==="director" || /指示|まとめ|統括|ルール|監督/.test(b.role||"") || /指示|まとめ|統括|ルール|監督/.test(b.name||"")); });
-  if(!cands.length) cands=state.bots.filter(function(b){return b.assigned && b.kind==="grok";});
-  cands.forEach(function(b){ var o=document.createElement("option"); o.value=b.id; o.textContent=b.name+"（"+(b.role||kindLabel(b.kind))+"）"; sel.appendChild(o); });
-  if(!cands.length){ var o=document.createElement("option"); o.value=""; o.textContent="指定できるBotがいません"; sel.appendChild(o); }
   document.getElementById("exportOverlay").classList.add("show");
 }
 document.getElementById("btnExportDesign").addEventListener("click", openExport);
 document.getElementById("btnExportCancel").addEventListener("click", function(){ document.getElementById("exportOverlay").classList.remove("show"); });
 document.getElementById("btnExportDo").addEventListener("click", function(){
   if(!pendingExport) pendingExport=evalVersionChange();
-  var exId=document.getElementById("exportExecutor").value;
-  var exBot=exId? botById(exId) : null;
   var ver=pendingExport.next;
   var file={
     tool:"Grok bot チームツクール",
@@ -2676,8 +2670,7 @@ document.getElementById("btnExportDo").addEventListener("click", function(){
       "設計図の内容が不足している場合、内容同士が食い違っている場合、Botやデータの削除を伴う場合、外部へ送信を伴う場合は、実行する前に利用者へ確認してください。",
       "組み立てが終わったら、設計図と照合して、結果を利用者へ報告してください。"
     ],
-    executor: exBot? {id:exBot.id, name:exBot.name, role:exBot.role,
-      instruction:"この設計図は、"+exBot.name+"さんに渡すために出力されました。受け取ったら、上の「組み立て指示」に従ってチームを組み立ててください。"} : null,
+    executor: {instruction:"この設計図を受け取ったBotが、内容を確認して、上の「組み立て指示」に従ってチームを組み立ててください。特定のBotが実行担当に指定されているわけではありません。"},
     design: JSON.parse(designSnapshot())
   };
   var blob=new Blob([JSON.stringify(file,null,2)],{type:"application/json"});
@@ -2686,7 +2679,7 @@ document.getElementById("btnExportDo").addEventListener("click", function(){
   state.lastExport={version:ver, snapshot:designSnapshot(), at:file.exportedAt};
   save(); renderSyncLabel();
   document.getElementById("exportOverlay").classList.remove("show");
-  toast(t_("toastExportedPfx")+exportFileName(ver)+(exBot? t_("toastExportedExecPfx")+exBot.name+t_("toastExportedExecSfx"):""));
+  toast(t_("toastExportedPfx")+exportFileName(ver));
 });
 
 /* ================= Amoeba (確認) ================= */
@@ -2919,7 +2912,7 @@ skills:{ja:"スキル", en:"Skills"},
 scripts:{ja:"実行中スクリプト", en:"Running Scripts"},
 settings:{ja:"設定", en:"Settings"},
 graphTitle:{ja:"チーム相関図", en:"Team Diagram"},
-graphSub:{ja:"線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明書」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます）、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。", en:"Line color, intensity and thickness = interaction volume. Chevrons flow toward the receiver. Drag bots to move them. Lines show who instructs, reports to, or hands work to whom. Click a bot to select it, then press the Links button to add a line. Click an existing line to edit it. The black character wandering the diagram is Check; the colored one is the Manual. Tap the black one and a speech bubble shows the version and a summary of the current team (it disappears after 4 seconds); tap the colored one to open the manual. Both can be dragged, and their texture changes when they touch a bot (the manual one also changes color)."},
+graphSub:{ja:"線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明書」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます。触れるとすぐ消えます）、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。", en:"Line color, intensity and thickness = interaction volume. Chevrons flow toward the receiver. Drag bots to move them. Lines show who instructs, reports to, or hands work to whom. Click a bot to select it, then press the Links button to add a line. Click an existing line to edit it. The black character wandering the diagram is Check; the colored one is the Manual. Tap the black one and a speech bubble shows the version and a summary of the current team (it disappears after 4 seconds, or as soon as you touch it); tap the colored one to open the manual. Both can be dragged, and their texture changes when they touch a bot (the manual one also changes color)."},
 searchPh:{ja:"Bot名で検索", en:"Search by bot name"},
 fAll:{ja:"すべて", en:"All"},
 fPerson:{ja:"本人", en:"Person"},
