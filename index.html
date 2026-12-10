@@ -208,6 +208,10 @@ a{color:var(--cyan)}
 .overlay.show{display:flex}
 .modal{background:#101c33; border:2px solid var(--cyan2); border-radius:20px; width:min(680px,100%); max-height:92vh; overflow-y:auto; padding:22px}
 .modal.small{width:min(360px,100%); padding:20px}
+.modal.link-modal{width:min(480px,100%); max-height:84vh}
+.panel-x{position:absolute; top:6px; right:6px; width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; border:1.5px solid var(--line); background:var(--panel); color:var(--text); font-size:16px; line-height:1; display:flex; align-items:center; justify-content:center; z-index:6; cursor:pointer}
+.panel-x:active{transform:scale(.93)}
+html.is-mac .panel-x{right:auto; left:6px}
 .action-list{display:flex; flex-direction:column; gap:10px; margin-top:14px}
 .action-list .btn{width:100%; text-align:left; display:flex; align-items:center; gap:10px; padding:12px 16px; font-size:14.5px}
 .action-list .btn .aicon{font-size:17px; width:22px; text-align:center; flex:none}
@@ -231,7 +235,7 @@ html.is-mac .modal-x{right:auto; left:12px}
 .kv dt{color:#7db4e8; font-weight:700}
 .kv dd{margin:0; word-break:break-word}
 .prompt-box{background:#050b16; border:1px solid #33507a; border-radius:12px; padding:14px; font-size:13px; line-height:1.75; white-space:pre-wrap; word-break:break-word; max-height:300px; overflow-y:auto}
-.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); background:#0ea5e9; color:#fff; font-weight:700; padding:10px 20px; border-radius:99px; z-index:99; display:none; box-shadow:0 8px 30px rgba(0,0,0,.5); font-size:13.5px; max-width:92vw; text-align:center}
+.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); background:#0ea5e9; color:#fff; font-weight:700; padding:10px 20px; border-radius:99px; z-index:99; display:none; box-shadow:0 8px 30px rgba(0,0,0,.5); font-size:13.5px; max-width:92vw; text-align:center; pointer-events:none}
 .toast.show{display:block}
 .searchrow{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px}
 .searchrow input,.searchrow select{background:#0a1322; border:1px solid #33507a; border-radius:9px; color:var(--text); padding:8px 11px; font-size:13.5px; min-height:40px}
@@ -263,8 +267,8 @@ html.is-mac .modal-x{right:auto; left:12px}
 .amoeba.changing .eyes-normal,.amoeba.sulk .eyes-normal{display:none}
 .amoeba.changing .eyes-squeeze{display:block}
 .amoeba.sulk .eyes-sulk{display:block}
-.amoeba .amoeba-label{font-size:11.5px; font-weight:800; color:#eaf3ff; text-shadow:0 2px 6px #000; margin-top:1px; white-space:nowrap}
-.amoeba .amoeba-sub{font-size:10.5px; color:#9fc3e8; text-shadow:0 2px 6px #000; white-space:nowrap}
+.amoeba .amoeba-label{font-size:11.5px; font-weight:800; color:#eaf3ff; text-shadow:0 2px 6px #000; margin-top:1px; white-space:nowrap; pointer-events:none}
+.amoeba .amoeba-sub{font-size:10.5px; color:#9fc3e8; text-shadow:0 2px 6px #000; white-space:normal; line-height:1.3; pointer-events:none}
 /* プルプル：弾んで伸び縮み */
 .amoeba.tex-puru .amoeba-body{animation:amoPuru 1.15s ease-in-out infinite}
 @keyframes amoPuru{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-7px) scale(.94,1.07)}55%{transform:translateY(1px) scale(1.08,.9)}75%{transform:translateY(-3px) scale(.98,1.03)}}
@@ -339,7 +343,7 @@ html.is-mac .modal-x{right:auto; left:12px}
 .corner-btn.active .circ{background:var(--cyan2); border-color:#7dd3fc; box-shadow:0 0 0 4px rgba(56,189,248,.25), 0 0 16px rgba(56,189,248,.45); color:#fff}
 .corner-btn.left{left:8px}
 .corner-btn.right{right:8px}
-.list-panel{position:absolute; top:74px; z-index:21; width:min(292px, calc(100% - 20px)); max-height:min(380px, calc(100% - 92px)); overflow-y:auto; overflow-x:hidden; background:#0d1930; border:1.5px solid var(--line); border-radius:16px; padding:14px; box-shadow:0 16px 40px rgba(0,0,0,.5); -webkit-overflow-scrolling:touch}
+.list-panel{position:absolute; top:74px; z-index:21; width:min(292px, calc(100% - 20px)); max-height:min(380px, calc(100% - 92px)); overflow-y:auto; overflow-x:hidden; background:#0d1930; border:1.5px solid var(--line); border-radius:16px; padding:14px; padding-top:52px; box-shadow:0 16px 40px rgba(0,0,0,.5); -webkit-overflow-scrolling:touch}
 .list-panel[hidden]{display:none}
 .list-panel.left{left:10px}
 .list-panel.right{right:10px}
@@ -501,7 +505,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
     <!-- Graph view -->
     <div id="viewGraph">
       <h2 data-i18n="graphTitle">チーム相関図</h2>
-      <p class="sub" data-i18n="graphSub">線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをダブルクリック、スマホでは長押しすると設定できます。図の中を動き回る黒い子が「今の状態を同期」、色のついた子が「説明書」です。黒い子を押すと同期し、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。</p>
+      <p class="sub" data-i18n="graphSub">線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「今の状態を同期」、色のついた子が「説明書」です。黒い子を押すと同期し、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。</p>
       <div class="searchrow">
         <input id="searchBot" type="search" data-i18n-ph="searchPh" placeholder="Bot名で検索" aria-label="Bot名で検索" style="flex:1 1 160px">
         <select id="filterKind" aria-label="種類で絞り込み">
@@ -584,7 +588,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
         <span data-i18n="volLow"><span class="sw" style="background:var(--green)"></span>少ない</span>
         <span data-i18n="volMid"><span class="sw" style="background:var(--yellow)"></span>中くらい</span>
         <span data-i18n="volHigh"><span class="sw" style="background:var(--red)"></span>多い</span>
-        <span id="connectHint" data-i18n="connectHint">やり取りの線の作成：Botをダブルクリック（スマホは長押し）すると線の設定が開きます。線をクリックしても同じ設定画面で編集できます</span>
+        <span id="connectHint" data-i18n="connectHint">やり取りの線の作成：Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。線をクリックしても同じ設定画面で編集できます</span>
       </div>
     </div>
 
@@ -688,7 +692,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
 
 <!-- ===== Link settings modal (新規作成・編集 共通) ===== -->
 <div class="overlay" id="linkOverlay" role="dialog" aria-modal="true" aria-label="やり取りの線の設定">
-  <div class="modal">
+  <div class="modal link-modal">
     <h2 id="linkTitle" data-i18n="linkSettings">やり取りの線の設定</h2>
     <div class="msub" id="linkSub"></div>
     <div class="field"><label for="lTarget" data-i18n="lblTarget">繋ぐ相手（チームの中から選ぶ）</label>
@@ -708,16 +712,16 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
   </div>
 </div>
 
-<!-- ===== Link help modal (ボタンは説明を表示するだけ) ===== -->
+<!-- ===== Link help modal ===== -->
 <div class="overlay" id="linkHelpOverlay" role="dialog" aria-modal="true" aria-label="やり取りの線について">
   <div class="modal">
     <h2 data-i18n="linkHelpTitle">やり取りの線とは</h2>
-    <div class="msub" data-i18n="linkHelpSub">このボタンは説明を表示するだけです。</div>
-    <p style="font-size:14px; line-height:1.8; margin:0 0 10px" data-i18n="linkHelpBody">誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをダブルクリック、スマホでは長押しすると設定できます。</p>
+    <div class="msub" data-i18n="linkHelpSub">線の追加と編集のしかたです。</div>
+    <p style="font-size:14px; line-height:1.8; margin:0 0 10px" data-i18n="linkHelpBody">誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから設定します。</p>
     <p style="font-weight:800; margin:14px 0 4px" data-i18n="linkHowTo">線の作り方</p>
     <ol class="danger-list">
-      <li data-i18n="linkStep1">パソコン：線の元のBotを<b>ダブルクリック</b>します</li>
-      <li data-i18n="linkStep2">スマホ：線の元のBotを<b>長押し</b>します</li>
+      <li data-i18n="linkStep1">線の元のBotを<b>クリック</b>して選びます</li>
+      <li data-i18n="linkStep2">上の<b>「やり取りの線」ボタン</b>を押します（Botの詳細にある「このBotから線を追加」でも開けます）</li>
       <li data-i18n="linkStep3">やり取りの線の設定画面が開くので、繋ぐ相手をチームの中から選びます</li>
       <li data-i18n="linkStep4">指示内容・関係・受け渡し内容・方向・やり取り量を設定して保存します</li>
     </ol>
@@ -992,7 +996,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     </div>
     <div class="manual-sec"><h4 data-i18n="manSecH1">Botとチームの追加</h4><p data-i18n="manSecP1">上の「BOTを追加」「チームを追加」から増やせます。作ったBotはまず未配属になり、ボット一覧から配属できます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH2">相関図</h4><p data-i18n="manSecP2">Bot同士の関係を表す図です。Botはドラッグで動かせます。Botを押すと、右側にそのBotの詳しい情報が出ます。</p></div>
-    <div class="manual-sec"><h4 data-i18n="manSecH3">やり取りの線</h4><p data-i18n="manSecP3">誰が誰に指示・報告・受け渡しをするかを表す線です。Botをダブルクリック（スマホは長押し）すると線の設定が開きます。線の色と太さは、やり取りの量を表します。</p></div>
+    <div class="manual-sec"><h4 data-i18n="manSecH3">やり取りの線</h4><p data-i18n="manSecP3">誰が誰に指示・報告・受け渡しをするかを表す線です。Botをクリックして選び、『やり取りの線』ボタンから線の設定が開きます。線の色と太さは、やり取りの量を表します。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH4">チーム一覧・ボット一覧</h4><p data-i18n="manSecP4">図の左上の丸ボタンがチーム一覧、右上がボット一覧です。もう一度押すと閉じます。チーム名を押すと、そのチームの設計図に切り替わります。各チームの右にある歯車を押すと、そのチームの設定（名前・要約・目的・ルール）が開きます。ボット一覧では未配属のBotも見られて、プロフィールを開いたり配属したりできます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH5">組織図・ER図</h4><p data-i18n="manSecP5">組織図は上下関係、ER図はデータ同士の関係を表す図です。どちらも相関図の内容から自動で組み立てられます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH6">スキル</h4><p data-i18n="manSecP6">Botの作業手順書です。選ぶと中身が見られて、文章を直接編集できます。外から追加したスキルには、追加の前に注意の確認が出ます。</p></div>
@@ -1050,7 +1054,7 @@ function applyTeamData(d){
 }
 function ensureTeams(){
   if(!state.teams || !Array.isArray(state.teams) || !state.teams.length){
-    var id="team-"+Date.now().toString(36);
+    var id=uid("team-");
     state.teams=[{id:id, name:(state.team&&state.team.name)||"チーム", data:captureTeamData()}];
     state.currentTeamId=id;
     return;
@@ -1064,7 +1068,11 @@ function syncCurrentTeam(){
   var e=state.teams.find(function(x){return x.id===state.currentTeamId;});
   if(e){ e.name=(state.team&&state.team.name)||e.name; e.data=captureTeamData(); }
 }
-function save(){ try{ if(typeof sanitizeStateImages==="function") sanitizeStateImages(state); syncCurrentTeam(); localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+var saveFailNotifiedAt=0;
+function save(){ try{ if(typeof sanitizeStateImages==="function") sanitizeStateImages(state); syncCurrentTeam(); localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ var now=Date.now(); if(now-saveFailNotifiedAt>10000){ saveFailNotifiedAt=now; try{ toast(curLang()==="en" ? "Could not save to the browser. Storage may be full." : "ブラウザへの保存に失敗しました。容量がいっぱいの可能性があります。"); }catch(_){} } } }
+/* IDは時刻だけだと連続追加で衝突して botById 等が誤動作するため、連番と乱数を混ぜて一意化する */
+var _uidSeq=0;
+function uid(prefix){ _uidSeq++; return prefix+Date.now().toString(36)+"-"+_uidSeq+"-"+Math.floor(Math.random()*1679616).toString(36); }
 function switchTeam(id){
   if(id===state.currentTeamId){ toggleListPanel(null); return; }
   syncCurrentTeam();
@@ -1079,7 +1087,7 @@ function switchTeam(id){
 }
 function createTeam(){
   syncCurrentTeam();
-  var id="team-"+Date.now().toString(36);
+  var id=uid("team-");
   var data={team:{name:"", summary:"", purpose:"", rules:"", members:"Bot 0"}, bots:[], links:[], skills:[], erIcons:{}, version:"1.0.0", syncAt:null, amoeba:{x:58,y:78,tex:"puru"}, manualChar:{x:24,y:74,tex:"puru",color:0}, lastExport:null, selectedBot:null, selectedLink:null, selectedSkill:null};
   state.teams.push({id:id, name:"", data:data});
   state.currentTeamId=id; applyTeamData(JSON.parse(JSON.stringify(data)));
@@ -1233,7 +1241,7 @@ function renderBotList(){
     row.setAttribute("role","button"); row.tabIndex=0;
     row.innerHTML='<span class="lavatar" style="background:'+esc(b.color||"#64748b")+'">'+avatarImgHTML(b)+'</span><span class="lmain"><span class="lname">'+esc(b.name)+'</span><span class="lmeta" style="display:block">'+esc(b.role||kindLabel(b.kind))+' / '+(b.assigned?t_("stateAssigned"):t_("stateUnassigned"))+'</span></span>'+(b.assigned?'<span class="lprof">'+t_("profileShort")+'</span>':'<button class="lassign" type="button">'+t_("assignBtn")+'</button>');
     row.addEventListener("click", function(){ toggleListPanel(null); openProfile(b.id); });
-    row.addEventListener("keydown", function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); toggleListPanel(null); openProfile(b.id); } });
+    row.addEventListener("keydown", function(ev){ if(ev.target!==row) return; if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); toggleListPanel(null); openProfile(b.id); } });
     var ab=row.querySelector(".lassign");
     if(ab){ ab.addEventListener("click", function(ev){ ev.stopPropagation(); assignBot(b.id); }); }
     box.appendChild(row);
@@ -1249,7 +1257,7 @@ function renderLists(){ renderTeamList(); renderBotList(); }
 function renderStaging(){ /* 追加スペースは廃止。未配属Botはボット一覧で扱う */ renderLists(); }
 
 /* ================= Graph ================= */
-var drag=null, suppressClickUntil=0, lastNodeClick={id:null,t:0};
+var drag=null, suppressClickUntil=0, lastNodeClick={id:null,t:0}, lastPress={botId:null, moved:false};
 function suppressNodeClick(){ return Date.now()<suppressClickUntil; }
 function nodePos(b, wrap){ return { x: b.x/100*wrap.clientWidth, y: b.y/100*wrap.clientHeight }; }
 /* ---- 相関図の自動配置：重なり解消（手で置いた位置はなるべく尊重する） ----
@@ -1418,6 +1426,7 @@ function resetGraphLayout(){
   /* 格子でも隅の予約ゾーン等で重なった場合は最後に解消する */
   resolveGraphLayout();
 }
+function selectNodeBot(id){ state.selectedBot=id; state.selectedLink=null; save(); renderAll(); }
 function renderGraph(){
   var wrap=document.getElementById("graphWrap"), layer=document.getElementById("nodeLayer");
   if(resolveGraphLayout()) save();
@@ -1430,15 +1439,20 @@ function renderGraph(){
     var d=document.createElement("div"); d.className="node"+(state.selectedBot===b.id?" selected":"");
     d.style.left=(b.x)+"%"; d.style.top=(b.y)+"%"; d.dataset.id=b.id;
     d.innerHTML=avatarHTML(b)+'<div class="nname">'+esc(b.name)+'</div><div class="nrole">'+esc(b.role)+'</div>';
+    d.setAttribute("role","button"); d.setAttribute("tabindex","0");
+    d.setAttribute("aria-label", b.name+(b.role? " / "+b.role : ""));
     d.addEventListener("pointerdown", function(ev){ startDrag(ev, b, d); });
     d.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
+    d.addEventListener("keydown", function(ev){
+      if(ev.key==="Enter" || ev.key===" "){ ev.preventDefault(); selectNodeBot(b.id); }
+    });
     d.addEventListener("click", function(ev){
       if(suppressNodeClick()) return;
-      if(drag && drag.moved) return;
+      if(lastPress.botId===b.id && lastPress.moved) return;
       var now=Date.now();
-      if(lastNodeClick.id===b.id && now-lastNodeClick.t<380){ lastNodeClick={id:null,t:0}; handleLinkGesture(b.id); return; }
+      if(lastNodeClick.id===b.id && now-lastNodeClick.t<520){ lastNodeClick={id:null,t:0}; handleLinkGesture(b.id); return; }
       lastNodeClick={id:b.id, t:now};
-      state.selectedBot=b.id; state.selectedLink=null; save(); renderAll();
+      selectNodeBot(b.id);
     });
     layer.appendChild(d);
   });
@@ -1454,7 +1468,7 @@ function drawLinks(){
     var x1=a.x/100*W, y1=a.y/100*H, x2=b.x/100*W, y2=b.y/100*H;
     var v=VOL[l.volume]||VOL[1];
     var sel = state.selectedLink===l.id;
-    html+='<line class="linkhit" data-link="'+esc(l.id)+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
+    html+='<line class="linkhit" data-link="'+esc(l.id)+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" tabindex="0" role="button" aria-label="'+esc((a.name||"Bot")+" → "+(b.name||"Bot")+" "+t_("dOpenLinkSettings"))+'"><title>'+esc((a.name||"Bot")+" → "+(b.name||"Bot"))+'</title></line>';
     html+='<line class="linkbase" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+v.color+'" stroke-width="'+(sel? v.width+2.5 : v.width)+'" opacity="'+(sel?1:v.opacity)+'" stroke-linecap="round"/>';
     // flowing chevrons: dashed overlay animated via stroke-dashoffset in JS rAF using CSS-like technique: use marker-like chevrons as short dashes
     html+='<line class="flowchev" data-flow="'+esc(l.id)+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#ffffff" stroke-width="'+Math.max(2,v.width-1)+'" stroke-dasharray="2 26" opacity="0.9"/>';
@@ -1462,7 +1476,9 @@ function drawLinks(){
   });
   svg.innerHTML=html;
   svg.querySelectorAll(".linkhit").forEach(function(el){
-    el.addEventListener("click", function(){ var lid=el.getAttribute("data-link"); state.selectedLink=lid; state.selectedBot=null; save(); renderAll(); openLinkEditor(lid); });
+    var open=function(){ var lid=el.getAttribute("data-link"); state.selectedLink=lid; state.selectedBot=null; save(); renderAll(); openLinkEditor(lid); };
+    el.addEventListener("click", open);
+    el.addEventListener("keydown", function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); open(); } });
   });
 }
 /* chevron flow animation */
@@ -1474,16 +1490,19 @@ var flowOff=0;
   requestAnimationFrame(animate);
 })();
 function startDrag(ev, b, el){
+  if(typeof ev.button==="number" && ev.button>0) return;
   ev.preventDefault();
   var wrap=document.getElementById("graphWrap");
-  drag={bot:b, moved:false, sx:ev.clientX, sy:ev.clientY, longPressed:false};
+  var press={botId:b.id, moved:false, sx:ev.clientX, sy:ev.clientY, longPressed:false};
+  drag=press;
   var lpTimer=setTimeout(function(){
-    if(drag && !drag.moved){ drag.longPressed=true; suppressClickUntil=Date.now()+600; handleLinkGesture(b.id); if(navigator.vibrate) navigator.vibrate(30); }
+    if(drag===press && !press.moved){ press.longPressed=true; suppressClickUntil=Date.now()+700; handleLinkGesture(b.id); if(navigator.vibrate) navigator.vibrate(30); }
   }, 550);
   function move(e){
-    if(!drag) return;
-    var dx=e.clientX-drag.sx, dy=e.clientY-drag.sy;
-    if(Math.abs(dx)+Math.abs(dy)>4){ drag.moved=true; clearTimeout(lpTimer); }
+    if(drag!==press) return;
+    var dx=e.clientX-press.sx, dy=e.clientY-press.sy;
+    if(!press.moved && Math.hypot(dx,dy)>7){ press.moved=true; clearTimeout(lpTimer); }
+    if(!press.moved) return;
     var r=wrap.getBoundingClientRect();
     var c=clampBotPx(e.clientX-r.left, e.clientY-r.top, r.width, r.height);
     var np=pxToBotPos(c.x, c.y, r.width, r.height);
@@ -1491,8 +1510,20 @@ function startDrag(ev, b, el){
     el.style.left=b.x+"%"; el.style.top=b.y+"%";
     drawLinks();
   }
-  function up(){ clearTimeout(lpTimer); document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); if(drag&&drag.moved) save(); setTimeout(function(){drag=null;},50); }
-  document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
+  function end(cancelled){
+    clearTimeout(lpTimer);
+    document.removeEventListener("pointermove", move);
+    document.removeEventListener("pointerup", up);
+    document.removeEventListener("pointercancel", cancel);
+    if(drag===press) drag=null;
+    lastPress={botId:b.id, moved:press.moved && !cancelled};
+    if(press.moved && !cancelled) save();
+  }
+  function up(){ end(false); }
+  function cancel(){ end(true); }
+  document.addEventListener("pointermove", move);
+  document.addEventListener("pointerup", up);
+  document.addEventListener("pointercancel", cancel);
 }
 function handleLinkGesture(id){
   state.selectedBot=id; state.selectedLink=null; save(); renderDetail();
@@ -1690,11 +1721,12 @@ function renderDetail(){
     + drow(t_("dAccessTo"), bot.access, bot.access)
     + drow(t_("dScriptsLbl"), bot.scripts, bot.scripts)
     + drow(t_("dAccessFrom"), bot.accessFrom, t_("dAccessFromBody"))
-    + '<div class="btnrow"><button class="btn" id="dEditBot">'+t_("dEditProfile")+'</button><button class="btn primary" id="dOpenSkills">'+t_("dOpenSkills")+'</button></div>'
+    + '<div class="btnrow"><button class="btn" id="dEditBot">'+t_("dEditProfile")+'</button><button class="btn" id="dAddLink">'+t_("dAddLink")+'</button><button class="btn primary" id="dOpenSkills">'+t_("dOpenSkills")+'</button></div>'
     + (botSkills.some(function(s){return s.source==="external";}) ? '<div class="btnrow"><button class="btn danger" id="dWarn">'+t_("dWarnView")+'</button></div>' : "");
   bindDrows(p);
   document.getElementById("dProfileLink").addEventListener("click", function(e){ e.preventDefault(); openProfile(bot.id); });
   document.getElementById("dEditBot").addEventListener("click", function(){ openProfile(bot.id); });
+  document.getElementById("dAddLink").addEventListener("click", function(){ openLinkSettings(bot.id); });
   document.getElementById("dOpenSkills").addEventListener("click", function(){ openSkills(bot.id); });
   var w=document.getElementById("dWarn"); if(w) w.addEventListener("click", function(){ openWarn(botSkills.find(function(s){return s.source==="external";})); });
 }
@@ -1730,8 +1762,10 @@ document.getElementById("btnResetLayout").addEventListener("click", function(){
   resetGraphLayout(); save(); renderGraph(); toast(t_("toastLayoutReset"));
 });
 
-/* ================= Link button: explanation window only ================= */
+/* ================= Link button: Botを選んでいれば線設定を直接開き、未選択なら説明を開く ================= */
 document.getElementById("btnConnect").addEventListener("click", function(){
+  var b=state.selectedBot? botById(state.selectedBot) : null;
+  if(b && b.assigned){ openLinkSettings(b.id); return; }
   document.getElementById("linkHelpOverlay").classList.add("show");
 });
 document.getElementById("btnLinkHelpClose").addEventListener("click", function(){ document.getElementById("linkHelpOverlay").classList.remove("show"); });
@@ -1837,13 +1871,13 @@ function collectProfile(){
 document.getElementById("btnProfileDraft").addEventListener("click", function(){
   var v=collectProfile();
   if(editingBotId){ var b=botById(editingBotId); var wasAssigned=b.assigned; Object.assign(b, v); if(profileImg) b.img=profileImg; if(b.assigned) placeBotFree(b); }
-  else { var nb1=Object.assign({id:"bot"+Date.now(), detail:v.role, emoji:"🤖", color:"#38bdf8", x:50, y:50, accessFrom:"—", skills:[]}, v, profileImg?{img:profileImg}:{}); state.bots.push(nb1); if(nb1.assigned) placeBotFree(nb1); }
+  else { var nb1=Object.assign({id:uid("bot"), detail:v.role, emoji:"🤖", color:"#38bdf8", x:50, y:50, accessFrom:"—", skills:[]}, v, profileImg?{img:profileImg}:{}); state.bots.push(nb1); if(nb1.assigned) placeBotFree(nb1); }
   save(); closeProfile(); renderAll(); toast(t_("toastDraftBrowser"));
 });
 document.getElementById("btnProfileCreate").addEventListener("click", function(){
   var v=collectProfile();
   if(editingBotId){ var b=botById(editingBotId); Object.assign(b, v); if(profileImg) b.img=profileImg; if(b.assigned) placeBotFree(b); state.selectedBot=b.id; }
-  else { var nb=Object.assign({id:"bot"+Date.now(), detail:v.role, emoji:"🤖", color:"#38bdf8", x:50, y:50, accessFrom:"—", skills:[]}, v, profileImg?{img:profileImg}:{}); state.bots.push(nb); if(nb.assigned) placeBotFree(nb); state.selectedBot=nb.id; }
+  else { var nb=Object.assign({id:uid("bot"), detail:v.role, emoji:"🤖", color:"#38bdf8", x:50, y:50, accessFrom:"—", skills:[]}, v, profileImg?{img:profileImg}:{}); state.bots.push(nb); if(nb.assigned) placeBotFree(nb); state.selectedBot=nb.id; }
   save(); closeProfile(); renderAll(); toast(v.assigned? t_("toastProfileAssigned") : t_("toastProfileUnassigned"));
 });
 var _btl=document.getElementById("btnTeamList"); if(_btl) _btl.addEventListener("click", function(){ toggleListPanel("team"); });
@@ -1860,7 +1894,7 @@ function downloadDataToDevice(){
 var _bsd=document.getElementById("btnSaveDevice"); if(_bsd) _bsd.addEventListener("click", downloadDataToDevice);
 var _bld=document.getElementById("btnLoadDevice"); if(_bld) _bld.addEventListener("click", function(){ document.getElementById("importFile").click(); });
 document.getElementById("btnAddBot").addEventListener("click", function(){
-  var nb={id:"bot"+Date.now(), name:t_("newBot"), kind:"grok", role:"", detail:"", rules:"", forbidden:"", routine:"", task:"", access:"", scripts:"", token:0, assigned:false, x:50, y:50, color:"#2dd4bf", emoji:"🤖", accessFrom:"—", skills:[]};
+  var nb={id:uid("bot"), name:t_("newBot"), kind:"grok", role:"", detail:"", rules:"", forbidden:"", routine:"", task:"", access:"", scripts:"", token:0, assigned:false, x:50, y:50, color:"#2dd4bf", emoji:"🤖", accessFrom:"—", skills:[]};
   state.bots.push(nb); save(); renderAll(); openProfile(nb.id);
 });
 
@@ -1927,7 +1961,7 @@ document.getElementById("btnLinkSave").addEventListener("click", function(){
     state.selectedLink=l.id;
   } else {
     if(!linkFromId) return;
-    var nl={id:"l"+Date.now(), from:linkFromId, to:vals.to, instruction:vals.instruction, relation:vals.relation, handover:vals.handover, volume:vals.volume, bidir:vals.bidir};
+    var nl={id:uid("l"), from:linkFromId, to:vals.to, instruction:vals.instruction, relation:vals.relation, handover:vals.handover, volume:vals.volume, bidir:vals.bidir};
     state.links.push(nl); state.selectedLink=nl.id; state.selectedBot=null; created=true;
   }
   save(); document.getElementById("linkOverlay").classList.remove("show"); renderAll(); toast(created? t_("toastLinkCreated") : t_("toastLinkSaved"));
@@ -2002,7 +2036,7 @@ function renderSkillDetail(){
   el.innerHTML='<div style="border:1.5px solid '+(s.source==="external"?"var(--red)":"var(--line2)")+'; border-radius:16px; padding:18px; background:#0c1729">'
     +'<div style="font-size:20px;font-weight:900;word-break:break-word">'+esc(s.name)+'</div>'
     +(s.source==="external"? '<div class="ext-warn" style="margin:4px 0 10px">⚠ '+t_("skExtAdded")+' <a href="#" id="skWarnLink" style="color:var(--red);text-decoration:underline">'+t_("skWarnLinkTxt")+'</a></div>' : '<div style="height:8px"></div>')
-    +'<div class="field"><label for="skSummaryInput">'+esc(t_("skSummary"))+'</label><textarea id="skSummaryInput" rows="3">'+esc(skillSummary(s))+'</textarea><div class="hint">'+esc(skillSummaryIsAuto(s)? t_("skSummaryAutoHint") : t_("skSummaryManualHint"))+'</div></div>'
+    +'<div class="field"><label for="skSummaryInput">'+esc(t_("skSummary"))+'</label><textarea id="skSummaryInput" rows="3" aria-label="'+esc(t_("skSummary"))+'">'+esc(skillSummary(s))+'</textarea><div class="hint">'+esc(skillSummaryIsAuto(s)? t_("skSummaryAutoHint") : t_("skSummaryManualHint"))+'</div></div>'
     + row(t_("skScene"), s.scene)+row(t_("skSteps"), s.steps)+row(t_("skAccess"), s.access)+row(t_("dScriptsLbl"), s.scripts)+row(t_("skVerify"), s.verify)+row(t_("lblForbidden"), s.forbidden)+row(t_("skToken"), s.token)+originRow()
     +'<div class="btnrow"><button class="btn danger" id="skDisable">'+(s.enabled?t_("skDisable"):t_("skEnable"))+'</button><button class="btn gold" id="skEdit">'+t_("skEditCode")+'</button><button class="btn primary" id="skSave">'+t_("save")+'</button></div></div>';
   var wl=document.getElementById("skWarnLink"); if(wl) wl.addEventListener("click", function(e){ e.preventDefault(); openWarn(s); });
@@ -2014,7 +2048,7 @@ function renderSkillEditor(el, s){
   el.innerHTML='<div style="border:1.5px solid '+(s.source==="external"?"var(--red)":"var(--line2)")+'; border-radius:16px; padding:18px; background:#0c1729">'
     +'<div style="font-size:20px;font-weight:900;word-break:break-word">'+esc(s.name)+'</div>'
     +(s.source==="external"? '<div class="ext-warn" style="margin:4px 0 10px">⚠ '+t_("skExtLabel")+' / '+t_("skCodeEdit")+'</div>' : "")
-    +'<div class="field"><label for="skEdSummary">'+esc(t_("skSummary"))+'</label><textarea id="skEdSummary" rows="3">'+esc(skillSummary(s))+'</textarea><div class="hint">'+esc(skillSummaryIsAuto(s)? t_("skSummaryAutoHint") : t_("skSummaryManualHint"))+'</div></div>'
+    +'<div class="field"><label for="skEdSummary">'+esc(t_("skSummary"))+'</label><textarea id="skEdSummary" rows="3" aria-label="'+esc(t_("skSummary"))+'">'+esc(skillSummary(s))+'</textarea><div class="hint">'+esc(skillSummaryIsAuto(s)? t_("skSummaryAutoHint") : t_("skSummaryManualHint"))+'</div></div>'
     +'<div class="filetabs"><button class="on">SKILL.md</button><button type="button" disabled style="opacity:.55">scripts/（参照）</button><button type="button" disabled style="opacity:.55">references/（参照）</button></div>'
     +'<textarea class="code-editor" id="codeEd" spellcheck="false">'+esc(s.code||"")+'</textarea>'
     +'<div class="hint">'+t_("skEditorHint")+'</div>'
@@ -2024,7 +2058,7 @@ function renderSkillEditor(el, s){
   document.getElementById("skEdSave").addEventListener("click", function(){ s.code=document.getElementById("codeEd").value; var es2=document.getElementById("skEdSummary"); if(es2) s.summary=es2.value.trim(); s._editing=false; save(); renderSkills(); toast(t_("toastSkillSaved")); });
 }
 function addSkill(source){
-  var id=(source==="external"? "github-skill-" : "skill-")+Date.now().toString(36);
+  var id=uid(source==="external"? "github-skill-" : "skill-");
   var s={id:id, name: source==="external"? "new-external-skill" : "new-skill", source:source, enabled:true, owner: state.skillOwnerFilter||state.selectedBot||"director",
     summary:"", scene:"", steps:"", access:"", scripts:"", verify:"", forbidden:"", token:"", origin: source==="external"? "GitHub" : "手動追加",
     code:"---\nname: "+(source==="external"?"new-external-skill":"new-skill")+"\ndescription: \n---\n\n# Skill\n\n## 使う場面\n- \n\n## 手順\n1. \n\n## 禁止事項\n- \n"};
@@ -2239,7 +2273,7 @@ function assignListSkill(en){
     toast(t_("toastSkillListAdded"));
     return;
   }
-  var id="skill-copy-"+Date.now().toString(36);
+  var id=uid("skill-copy-");
   var copy={id:id, name:s.name, source:s.source||"manual", enabled:s.enabled!==false, owner: state.skillOwnerFilter||state.selectedBot||s.owner||null,
     summary:s.summary||"", scene:s.scene||"", steps:s.steps||"", access:s.access||"", scripts:s.scripts||"", verify:s.verify||"", forbidden:s.forbidden||"", token:s.token||"", origin:s.origin||"", code:s.code||""};
   state.skills.push(copy);
@@ -2254,7 +2288,7 @@ document.getElementById("btnExtFetch").addEventListener("click", function(){
     var meta2=parseSkillMeta(extPendingCode, "");
     var name2=meta2.name;
     if(name2==="new-external-skill" && extPendingKind==="file" && extFileName) name2=extFileName.replace(/\.md$/i,"");
-    var ns={id:"github-skill-"+Date.now().toString(36), name:name2, source:"external", enabled:true, owner: state.skillOwnerFilter||state.selectedBot||"director",
+    var ns={id:uid("github-skill-"), name:name2, source:"external", enabled:true, owner: state.skillOwnerFilter||state.selectedBot||"director",
       scene:meta2.description||"", steps:"", access:"", scripts:"", verify:"", forbidden:"", token:"", origin: extPendingOrigin, code:String(extPendingCode)};
     state.skills.push(ns);
     extFinishAdd(ns, extPendingKind==="paste" ? "toastSkillPasteAdded" : "toastSkillFileAdded");
@@ -2276,7 +2310,7 @@ document.getElementById("btnExtFetch").addEventListener("click", function(){
       btn.disabled=false;
       if(!text || !String(text).trim()){ showExtError(t_("extErrEmpty")); return; }
       var meta=parseSkillMeta(text, extPendingUrl);
-      var id="github-skill-"+Date.now().toString(36);
+      var id=uid("github-skill-");
       var s={id:id, name:meta.name, source:"external", enabled:true, owner: state.skillOwnerFilter||state.selectedBot||"director",
         scene:meta.description||"", steps:"", access:"", scripts:"", verify:"", forbidden:"", token:"", origin: extPendingUrl, code:String(text)};
       state.skills.push(s);
@@ -2723,7 +2757,7 @@ skills:{ja:"スキル", en:"Skills"},
 scripts:{ja:"実行中スクリプト", en:"Running Scripts"},
 settings:{ja:"設定", en:"Settings"},
 graphTitle:{ja:"チーム相関図", en:"Team Diagram"},
-graphSub:{ja:"線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをダブルクリック、スマホでは長押しすると設定できます。図の中を動き回る黒い子が「今の状態を同期」、色のついた子が「説明書」です。黒い子を押すと同期し、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。", en:"Line color, intensity and thickness = interaction volume. Chevrons flow toward the receiver. Drag bots to move them. Lines show who instructs, reports to, or hands work to whom. Double-click a bot (long-press on phones) to configure it. The black character wandering the diagram is Sync; the colored one is the Manual. Tap the black one to sync, the colored one to open the manual. Both can be dragged, and their texture changes when they touch a bot (the manual one also changes color)."},
+graphSub:{ja:"線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「今の状態を同期」、色のついた子が「説明書」です。黒い子を押すと同期し、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。", en:"Line color, intensity and thickness = interaction volume. Chevrons flow toward the receiver. Drag bots to move them. Lines show who instructs, reports to, or hands work to whom. Click a bot to select it, then press the Links button to add a line. Click an existing line to edit it. The black character wandering the diagram is Sync; the colored one is the Manual. Tap the black one to sync, the colored one to open the manual. Both can be dragged, and their texture changes when they touch a bot (the manual one also changes color)."},
 searchPh:{ja:"Bot名で検索", en:"Search by bot name"},
 fAll:{ja:"すべて", en:"All"},
 fPerson:{ja:"本人", en:"Person"},
@@ -2741,7 +2775,7 @@ manualChar:{ja:"説明書", en:"Manual"},
 volLow:{ja:"<span class=\"sw\" style=\"background:var(--green)\"></span>少ない", en:"<span class=\"sw\" style=\"background:var(--green)\"></span>Low"},
 volMid:{ja:"<span class=\"sw\" style=\"background:var(--yellow)\"></span>中くらい", en:"<span class=\"sw\" style=\"background:var(--yellow)\"></span>Medium"},
 volHigh:{ja:"<span class=\"sw\" style=\"background:var(--red)\"></span>多い", en:"<span class=\"sw\" style=\"background:var(--red)\"></span>High"},
-connectHint:{ja:"やり取りの線の作成：Botをダブルクリック（スマホは長押し）すると線の設定が開きます。線をクリックしても同じ設定画面で編集できます", en:"To create a link: double-click a bot (long-press on phones) to open link settings. Clicking an existing line opens the same settings for editing."},
+connectHint:{ja:"やり取りの線の作成：Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。線をクリックしても同じ設定画面で編集できます", en:"To create a link: click a bot to select it, then press the Links button to open link settings. Clicking an existing line opens the same settings for editing."},
 orgTitle:{ja:"現在の組織図", en:"Current Org Chart"},
 orgSub:{ja:"同期した時点の参加者・役割・繋がりと、各Botの中身を反映します（<span id=\"orgStamp\">未同期</span>時点）", en:"Shows the members, roles, connections, and each bot's details as of the last sync (as of <span id=\"orgStamp\">Not synced</span>)"},
 orgHint:{ja:"カードを押すと右側にそのBotの詳細が表示されます。組織図は相関図のやり取りの線（統括役を中心とする関係）から自動で組み立てます。", en:"Tap a card to see that bot's details on the right. The org chart is built automatically from the links in the diagram, centered on the coordinating role."},
@@ -2844,11 +2878,11 @@ volOpt2:{ja:"中くらい（イエロー）", en:"Medium (yellow)"},
 volOpt3:{ja:"多い（レッド）", en:"High (red)"},
 deleteLink:{ja:"この線を削除", en:"Delete this link"},
 linkHelpTitle:{ja:"やり取りの線とは", en:"About Links"},
-linkHelpSub:{ja:"このボタンは説明を表示するだけです。", en:"This button only shows this explanation."},
-linkHelpBody:{ja:"誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをダブルクリック、スマホでは長押しすると設定できます。", en:"Links show who instructs, reports to, or hands work to whom. Double-click a bot, or long-press on a phone, to configure a link."},
+linkHelpSub:{ja:"線の追加と編集のしかたです。", en:"How to add and edit links."},
+linkHelpBody:{ja:"誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから設定します。", en:"Links show who instructs, reports to, or hands work to whom. Click a bot to select it, then configure its link."},
 linkHowTo:{ja:"線の作り方", en:"How to create a link"},
-linkStep1:{ja:"パソコン：線の元のBotを<b>ダブルクリック</b>します", en:"On PC: <b>double-click</b> the source bot"},
-linkStep2:{ja:"スマホ：線の元のBotを<b>長押し</b>します", en:"On phone: <b>long-press</b> the source bot"},
+linkStep1:{ja:"線の元のBotを<b>クリック</b>して選びます", en:"<b>Click</b> the source bot to select it"},
+linkStep2:{ja:"上の<b>「やり取りの線」ボタン</b>を押します（Botの詳細にある「このBotから線を追加」でも開けます）", en:"Press the <b>Links</b> button above (or use “Add a link from this bot” in the bot's details)"},
 linkStep3:{ja:"やり取りの線の設定画面が開くので、繋ぐ相手をチームの中から選びます", en:"The link settings open; choose the other bot from the team"},
 linkStep4:{ja:"指示内容・関係・受け渡し内容・方向・やり取り量を設定して保存します", en:"Set instructions, relationship, handover, direction and volume, then save"},
 linkHelpNote:{ja:"既にある線は、相関図の線をクリックすると同じ設定画面が開き、そのまま編集・削除できます。", en:"For an existing link, click the line in the diagram to open the same settings and edit or delete it."},
@@ -2911,7 +2945,7 @@ manSecP1:{ja:"上の「BOTを追加」「チームを追加」から増やせま
 manSecH2:{ja:"相関図", en:"Diagram"},
 manSecP2:{ja:"Bot同士の関係を表す図です。Botはドラッグで動かせます。Botを押すと、右側にそのBotの詳しい情報が出ます。", en:"A map of relationships between bots. Drag bots to move them. Tap a bot to see its details on the right."},
 manSecH3:{ja:"やり取りの線", en:"Links"},
-manSecP3:{ja:"誰が誰に指示・報告・受け渡しをするかを表す線です。Botをダブルクリック（スマホは長押し）すると線の設定が開きます。線の色と太さは、やり取りの量を表します。", en:"Lines showing who instructs, reports to, or hands work to whom. Double-click a bot (long-press on phones) to open link settings. Line color and thickness show interaction volume."},
+manSecP3:{ja:"誰が誰に指示・報告・受け渡しをするかを表す線です。Botをクリックして選び、『やり取りの線』ボタンから線の設定が開きます。線の色と太さは、やり取りの量を表します。", en:"Lines showing who instructs, reports to, or hands work to whom. Click a bot to select it, then open link settings from the Links button. Line color and thickness show interaction volume."},
 manSecH4:{ja:"チーム一覧・ボット一覧", en:"Team list & bot list"},
 manSecP4:{ja:"図の左上の丸ボタンがチーム一覧、右上がボット一覧です。もう一度押すと閉じます。チーム名を押すと、そのチームの設計図に切り替わります。各チームの右にある歯車を押すと、そのチームの設定（名前・要約・目的・ルール）が開きます。ボット一覧では未配属のBotも見られて、プロフィールを開いたり配属したりできます。", en:"The round button at the top-left of the diagram opens the team list; top-right opens the bot list. Press again to close. Tap a team name to switch the diagram to that team. Tap the gear on the right of a team to open that team's settings (name, summary, purpose, rules). The bot list also shows unassigned bots; you can open their profiles or assign them."},
 manSecH5:{ja:"組織図・ER図", en:"Org chart & ER diagram"},
@@ -3017,6 +3051,7 @@ dAccessFrom:{ja:"アクセス元", en:"Access sources"},
 dAccessFromBody:{ja:"誰からのアクセスが多いかを表示します。相関図の線の濃さ・太さ・色でも比較できます。", en:"Shows who accesses this bot most. You can also compare using the intensity, thickness, and color of lines in the diagram."},
 dEditProfile:{ja:"プロフィールを編集", en:"Edit profile"},
 dOpenSkills:{ja:"スキルを開く", en:"Open skills"},
+dAddLink:{ja:"このBotから線を追加", en:"Add a link from this bot"},
 dWarnView:{ja:"⚠ 外部スキルの警告を見る", en:"⚠ View external skill warning"},
 toastAssignedSuffix:{ja:"をチームに配属しました", en:" was assigned to the team"},
 toastErIcon:{ja:"ER図のアイコンを変更しました", en:"ER diagram icon changed"},
@@ -3110,12 +3145,13 @@ function applyLang(){
   document.documentElement.lang = lang==="en" ? "en" : "ja";
   document.title = lang==="en" ? "Grok bot Team Tsukuuru" : "Grok bot チームツクール";
   document.querySelectorAll("[data-i18n]").forEach(function(el){ var e=I18N[el.getAttribute("data-i18n")]; if(e){ var v=e[lang]; el.innerHTML = (v===undefined||v===null) ? e.ja : v; } });
-  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var e=I18N[el.getAttribute("data-i18n-ph")]; if(e){ var v2=e[lang]; el.setAttribute("placeholder", (v2===undefined||v2===null) ? e.ja : v2); } });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var e=I18N[el.getAttribute("data-i18n-ph")]; if(e){ var v2=e[lang]; var pv=(v2===undefined||v2===null) ? e.ja : v2; el.setAttribute("placeholder", pv); if(el.hasAttribute("aria-label")) el.setAttribute("aria-label", pv); } });
   var os=document.getElementById("orgStamp"); if(os) os.textContent = state.syncAt || t_("notSynced");
   var jb=document.getElementById("langJa"), eb=document.getElementById("langEn");
   if(jb&&eb){ jb.classList.toggle("on", lang==="ja"); eb.classList.toggle("on", lang==="en"); }
   var sj=document.getElementById("setLangJa"), se=document.getElementById("setLangEn");
   if(sj&&se){ sj.classList.toggle("on", lang==="ja"); se.classList.toggle("on", lang==="en"); }
+  document.querySelectorAll("label[for]").forEach(function(lab){ var el=document.getElementById(lab.getAttribute("for")); if(el && (el.tagName==="INPUT"||el.tagName==="TEXTAREA"||el.tagName==="SELECT")) el.setAttribute("aria-label", lab.textContent.trim()); });
   document.querySelectorAll(".modal-x").forEach(function(b){ b.setAttribute("aria-label", t_("close")); });
 }
 
@@ -3165,6 +3201,12 @@ document.querySelectorAll(".overlay").forEach(function(ov){
     if(target){ target.click(); } else { ov.classList.remove("show"); }
   });
   modal.insertBefore(x, modal.firstChild);
+});
+document.querySelectorAll(".list-panel").forEach(function(pn){
+  if(pn.querySelector(".panel-x")) return;
+  var x=document.createElement("button"); x.type="button"; x.className="panel-x"; x.textContent="✕"; x.setAttribute("aria-label", t_("close"));
+  x.addEventListener("click", function(ev){ ev.stopPropagation(); toggleListPanel(null); });
+  pn.appendChild(x);
 });
 renderAll(); setView(state.view||"graph"); applyLang(); applyTheme();
 amoUpdateSub(); manUpdateSub();
