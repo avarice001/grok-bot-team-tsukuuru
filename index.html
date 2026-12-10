@@ -205,6 +205,19 @@ a{color:var(--cyan)}
 .skill-item .sn{font-weight:800; font-size:15px; display:flex; justify-content:space-between; gap:8px}
 .skill-item .ss{color:var(--muted); font-size:12px; margin-top:3px}
 .skill-item .ssum{color:var(--text); opacity:.88; font-size:12.5px; line-height:1.55; margin-top:4px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word}
+.skill-item .sn .chev{flex:none; transition:transform .18s}
+.skill-item.open .sn .chev{transform:rotate(90deg)}
+button.skill-item{display:block; width:100%; text-align:left; font:inherit; color:inherit}
+.skill-item.current-all{border-color:var(--cyan); background:#12314d}
+/* ===== 長い一覧・詳細のスクロール ===== */
+#skillList{max-height:max(300px, min(620px, calc(100dvh - 230px))); overflow-y:auto; overscroll-behavior:contain; padding-right:4px}
+#skillDetail{max-height:max(300px, min(620px, calc(100dvh - 230px))); overflow-y:auto; overscroll-behavior:contain}
+#scriptList{max-height:min(46vh,430px); overflow-y:auto; overscroll-behavior:contain; padding-right:4px}
+#scriptDetail{max-height:min(56vh,520px); overflow-y:auto; overscroll-behavior:contain}
+#extSkillListItems{max-height:min(42vh,360px); overflow-y:auto; overscroll-behavior:contain; padding-right:4px}
+#anaPreviewBody{max-height:min(38vh,340px); overflow-y:auto; overscroll-behavior:contain; padding-right:4px; margin-top:6px}
+@media(max-width:760px){ #skillList{max-height:40dvh} #skillDetail{max-height:64dvh} }
+@media(min-width:901px){ .layout .detail{position:sticky; top:12px; max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain} }
 .ext-warn{color:var(--red); font-weight:700; font-size:12.5px}
 .field{margin-bottom:12px}
 .field label{display:block; color:#7db4e8; font-weight:700; font-size:12.5px; margin-bottom:5px}
@@ -535,7 +548,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
   <button class="toolbtn" id="btnER"><span class="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="5" width="8" height="10" rx="1"/><path d="M2.5 9h8M2.5 12h8M6.5 9v6"/><rect x="13.5" y="9" width="8" height="10" rx="1"/><path d="M13.5 13h8M13.5 16h8M17.5 13v6"/><path d="M10.5 10h3"/></svg></span><span class="tlabel" data-i18n="er">ER図</span></button>
   <button class="toolbtn" id="btnSkillsNav"><span class="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.5-1.6-3.6-2.2-7-2v13c3.4-.2 5.5.4 7 2 1.5-1.6 3.6-2.2 7-2V4c-3.4-.2-5.5.4-7 2Z"/><path d="M12 6v13"/></svg></span><span class="tlabel" data-i18n="skills">スキル</span></button>
   <button class="toolbtn" id="btnScripts"><span class="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 8-4 4 4 4M17 8l4 4-4 4"/><path d="M10 19.5 14.5 9l3.5 7.5"/></svg></span><span class="tlabel" data-i18n="scripts">実行中スクリプト</span></button>
-  <button class="toolbtn" id="btnSettings"><span class="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span><span class="tlabel" data-i18n="settings">設定</span></button>
+  <button class="toolbtn" id="btnSettings"><span class="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="tlabel" data-i18n="settings">設定</span></button>
 </nav>
 <div class="sync-info">
   <span class="st" id="versionLabel">設計図バージョン v1.0.0</span>
@@ -694,7 +707,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
     <!-- Skills view -->
     <div id="viewSkills" hidden>
       <h2 id="skillHead">スキル</h2>
-      <p class="sub" data-i18n="skillsSub">スキルを選ぶと、右側に詳しい内容が表示されます。編集では、スキルの文章そのものを直接書き換えられます。</p>
+      <p class="sub" data-i18n="skillsSub">スキルのカードを押すと詳細が開き、もう一度押すと閉じます。デフォルトスキルは見るだけです（無効化・編集・保存はできません）。</p>
       <div class="searchrow">
         <button class="btn small" id="btnBackFromSkills" data-i18n="backToGraph">← 図に戻る</button>
         <button class="btn small primary" id="btnAddSkillManual" data-i18n="addSkillManual">＋ 手動追加</button>
@@ -1015,11 +1028,11 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     </div>
     <div class="field"><label data-i18n="dataSaveLabel">データの保存</label>
       <button class="btn" id="btnExport" style="width:100%" data-i18n="saveDeviceJson">データを端末に保存（JSON）</button>
-      <p class="hint" data-i18n="saveDataDesc">別の端末やブラウザ用に設定データを出力し保存します。</p>
+      <p class="hint" data-i18n="saveDataDesc">別の端末やブラウザ用に本ツールの設定データを出力し保存します。</p>
     </div>
     <div class="field"><label data-i18n="dataLoadLabel">データの読み込み</label>
       <button class="btn" id="btnImport" style="width:100%" data-i18n="loadDevice">端末から読み込む</button>
-      <p class="hint" data-i18n="loadDataDesc">保存した設定データを読み込みます。</p>
+      <p class="hint" data-i18n="loadDataDesc">保存した本ツールの設定データを読み込みます。</p>
       <input type="file" accept="application/json" class="hidden-file" id="importFile">
     </div>
     <div class="field"><label data-i18n="colorSettings">色の設定</label>
@@ -1040,7 +1053,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     </div>
     <!-- バージョン番号はスクリプト先頭の APP_VERSION が正本。ここは表示用で、開いた時に APP_VERSION で上書きされる -->
     <div class="field"><label data-i18n="versionCheckTitle">バージョン確認</label>
-      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.2.1</span></div>
+      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.2.2</span></div>
       <p class="hint" data-i18n="versionCheckDesc">このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。</p>
       <a class="btn app-version-link" id="appReleasesLink" href="https://github.com/avarice001/grok-bot-team-tsukuuru/releases" target="_blank" rel="noopener noreferrer" data-i18n="versionReleasesLink">GitHubのリリースページを開く ↗</a>
     </div>
@@ -1138,7 +1151,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 <script>
 "use strict";
 /* ================= App version (ツールのバージョンはここだけを変更する) ================= */
-var APP_VERSION = "1.2.1";
+var APP_VERSION = "1.2.2";
 var APP_RELEASES_URL = "https://github.com/avarice001/grok-bot-team-tsukuuru/releases";
 function applyAppVersion(){
   var v=document.getElementById("appVersionText"); if(v) v.textContent="v"+APP_VERSION;
@@ -1203,6 +1216,415 @@ var DEFAULT_SKILLS = [
 ];
 function defaultSkillsCopy(){ return JSON.parse(JSON.stringify(DEFAULT_SKILLS)); }
 
+/* ================= Demo teams （チーム一覧へ一度だけ追加するデモチーム） =================
+   固定IDで判定し、既にある場合は追加しない。ユーザーが作ったチームには一切触れない。
+   3種の対比：マーケティング＝標準的な構成／コーディング＝洗練された最小構成／営業＝無駄の多い構成。 */
+function dLines(){ return Array.prototype.slice.call(arguments).join("\n"); }
+function demoBot(o){ return Object.assign({kind:"grok", role:"", detail:"", rules:"", forbidden:"", routine:"", task:"", access:"", accessFrom:"—", scripts:"", token:0, assigned:true, emoji:"🤖", color:"#94a3b8", x:50, y:50, skills:[]}, o); }
+function demoLink(id, from, to, instruction, relation, handover, volume, bidir){ return {id:id, from:from, to:to, instruction:instruction, relation:relation, handover:handover, volume:volume, bidir:!!bidir}; }
+function demoSkill(o){ return Object.assign({source:"manual", enabled:true, owner:null, summary:"", scene:"", steps:"", access:"", scripts:"", verify:"", forbidden:"", token:"", origin:"チーム内で作成（手動追加）", code:""}, o); }
+function demoWrap(id, team, bots, links, skills){
+  return { id:id, name:team.name, data:{ team:team, bots:bots, links:links, skills:skills, erIcons:{}, version:"1.0.0", syncAt:null,
+    amoeba:{x:58, y:78, tex:"puru"}, manualChar:{x:24, y:74, tex:"puru", color:0}, analyzeChar:{x:76, y:58, tex:"puru", color:0},
+    analysis:null, lastExport:null, selectedBot:null, selectedLink:null, selectedSkill:null } };
+}
+
+function demoTeamMarketing(){
+  var skills=[
+    demoSkill({ id:"demo-mkt-skill-post", name:"投稿文づくり", owner:"demo-mkt-writer",
+      summary:"ネタメモから、切り口の違う投稿文を2案作る手順。王道案と変化球案を出し、禁止表現チェックを通してから提出する。",
+      scene:"新しい投稿の下書きを作る時",
+      steps:dLines("1. ネタメモの出典と日付を確認する","2. 王道案（事実中心）と変化球案（問いかけ中心）を各1本書く","3. 本文140字以内・ハッシュタグ3つまでに整える","4. 禁止表現チェック（draft_lint）を通す","5. 出典コメントを付けてまとめ役へ提出する"),
+      access:"ネタメモ共有フォルダ／言い回しストック",
+      scripts:"draft_lint",
+      verify:"2案とも文字数内か、出典が付いているか、禁止表現が無いかを提出前に確認する",
+      forbidden:"効果の断定表現、出典不明の数字、他社のキャッチコピーの流用",
+      token:"1テーマあたり約1%",
+      code:dLines("---","name: post-writing","description: ネタメモから切り口の違う投稿文2案を作り、禁止表現チェックを通して提出する手順","---","","# 投稿文づくり","","## 目的","ネタメモの内容を、読んだ人が保存したくなる投稿文に変える。1テーマで必ず2案出し、選ぶのはまとめ役の仕事とする。","","## 手順","1. ネタメモの出典と日付を確認する（古いネタは使わない）","2. 王道案（事実中心）と変化球案（問いかけ中心）を各1本書く","3. 本文140字以内・ハッシュタグ3つまでに整える","4. draft_lintで文字数と禁止表現をチェックする","5. 出典コメントを付けてまとめ役へ提出する","","## 検証方法","提出前に、文字数・出典の有無・禁止表現の有無の3点を自分で確認する。","","## 禁止事項","- 効果の断定表現（「必ず」「絶対」）","- 出典不明の数字","- 他社のキャッチコピーの流用") }),
+    demoSkill({ id:"demo-mkt-skill-competitor", name:"競合調べ", owner:"demo-mkt-research",
+      summary:"競合5アカウントの新着投稿を集め、反応の良い投稿の型を要約してネタメモにまとめる手順。",
+      scene:"毎朝の競合チェックと、週のテーマ決めの前",
+      steps:dLines("1. 競合5アカウントの前日分の投稿を収集する","2. 反応上位3件を選び、型（切り口・構成・画像）を要約する","3. 自社で使える角度に言い換えてネタメモに書く","4. 出典URLと日付を付けて共有フォルダへ置く"),
+      access:"SNS検索（公開情報のみ）／ネタメモ共有フォルダ",
+      scripts:"competitor_scan",
+      verify:"ネタメモ全件に出典URLと日付があるか、要約が原文のコピーになっていないかを確認する",
+      forbidden:"競合の文章のコピー、非公開情報の探索、出典不明の数字の採用",
+      token:"1回あたり約1.5%",
+      code:dLines("---","name: competitor-research","description: 競合アカウントの新着投稿を集め、反応の良い投稿の型を要約してネタメモ化する手順","---","","# 競合調べ","","## 目的","競合の「型」を盗み、自社のネタに変える。文章そのものは絶対にコピーしない。","","## 手順","1. 競合5アカウントの前日分の投稿を収集する","2. 反応上位3件を選び、切り口・構成・画像の型を要約する","3. 自社で使える角度に言い換えてネタメモに書く","4. 出典URLと日付を付けて共有フォルダへ置く","","## 検証方法","ネタメモ全件に出典URLと日付があるか、要約が原文のコピーになっていないかを提出前に確認する。","","## 禁止事項","- 競合の文章のコピー","- 非公開情報の探索","- 出典不明の数字の採用") }),
+    demoSkill({ id:"demo-mkt-skill-reaction", name:"反応分析", owner:"demo-mkt-analyst",
+      summary:"公開48時間後の反応を集計し、同条件の投稿同士で比べて、効いたテーマを次の企画に返す手順。",
+      scene:"毎朝の集計と、金曜の週次レポート作成時",
+      steps:dLines("1. 前日公開分の反応（いいね・保存・プロフィール遷移）を取得する","2. 公開48時間時点で数字を確定する","3. 同曜日・同時間帯の過去投稿と比べる","4. 効いたテーマと弱かったテーマを理由付きでレポートにまとめる"),
+      access:"SNS分析画面（読み取り）／集計シート",
+      scripts:"reaction_collect／weekly_report",
+      verify:"集計漏れの投稿が無いか投稿管理シートと突き合わせる。比較条件（曜日・時間帯）が揃っているか確認する",
+      forbidden:"都合の良い数字だけの切り取り、個人が特定できるデータの出力",
+      token:"週次レポート1回あたり約2%",
+      code:dLines("---","name: reaction-analysis","description: 投稿の反応を同条件で比較し、効いたテーマを次の企画に返す集計手順","---","","# 反応分析","","## 目的","感覚ではなく数字で「効いたテーマ」を見つけ、次の企画の精度を上げる。","","## 手順","1. 前日公開分の反応（いいね・保存・プロフィール遷移）を取得する","2. 公開48時間時点で数字を確定する","3. 同曜日・同時間帯の過去投稿と比べる","4. 効いたテーマと弱かったテーマを理由付きでレポートにまとめる","","## 検証方法","投稿管理シートと突き合わせて集計漏れが無いか確認する。比較は同曜日・同時間帯同士に限る。","","## 禁止事項","- 都合の良い数字だけの切り取り","- 個人が特定できる形でのデータ出力") })
+  ];
+  var bots=[
+    demoBot({ id:"demo-mkt-leader", name:"ソラ", role:"まとめ役（進行・最終確認）", orgTier:1, emoji:"🧭", color:"#38bdf8", x:50, y:15, token:6, skills:["demo-mkt-skill-post"],
+      detail:"チーム全体の進行役。週の投稿テーマを決め、各担当への依頼と公開前の最終確認を行う。公開前の最後の関門。",
+      rules:dLines("・依頼は「目的・締切・完成の形」をセットで出す","・確認は受け取りから24時間以内に返す","・判断に迷う案件は公開を止めて本人へ上げる"),
+      forbidden:dLines("・下書きを見ずに公開を許可しない","・数字の目標を理由に誇張表現を認めない","・担当の成果物を無断で書き換えない（修正は理由を付けて差し戻す）"),
+      routine:dLines("月曜 9:00 週のテーマ決定と依頼出し","水・金 15:00 下書きと画像の確認","金曜 17:00 分析担当と週次まとめを作成"),
+      task:"投稿カレンダーの管理、依頼出し、最終確認、週次まとめ",
+      access:"投稿管理シート（読み書き）／予約投稿ツール（公開権限）／チーム共有フォルダ（読み書き）",
+      accessFrom:"全メンバー",
+      scripts:"post_calendar_check（毎朝：当日の投稿予定を一覧化）" }),
+    demoBot({ id:"demo-mkt-research", name:"シラベ", role:"競合・話題リサーチ", orgTier:2, emoji:"🔍", color:"#a78bfa", x:16, y:45, token:8, skills:["demo-mkt-skill-competitor"],
+      detail:"競合アカウントと話題のネタを調べ、書く人がそのまま使える形の「ネタメモ」にまとめる担当。",
+      rules:dLines("・ネタには必ず出典URLと日付を付ける","・競合の投稿は要約して渡し、文章をコピーしない","・週に最低10件のネタを出す"),
+      forbidden:dLines("・出典不明の数字や噂をネタにしない","・競合の非公開情報を探らない","・調べた内容をそのまま投稿文にしない（要約までが仕事）"),
+      routine:dLines("毎朝 8:00 競合5アカウントの新着確認","月・水・金 10:00 ネタメモ提出","金曜 16:00 来週の話題予測メモ"),
+      task:"競合リサーチ、話題ネタ集め、ネタメモ作成",
+      access:"SNS検索（公開情報のみ）／ネタメモ共有フォルダ（読み書き）／トレンド集計シート（読み取り）",
+      accessFrom:"まとめ役・書く人",
+      scripts:"competitor_scan（毎朝：競合の新着投稿を収集）／trend_collect（週1：話題キーワード集計）" }),
+    demoBot({ id:"demo-mkt-writer", name:"カキテ", role:"投稿文ライティング", orgTier:2, emoji:"✍️", color:"#34d399", x:50, y:48, token:9, skills:["demo-mkt-skill-post"],
+      detail:"ネタメモから投稿文の下書きを作る担当。1テーマにつき切り口の違う2案を出し、選ぶのはまとめ役に任せる。",
+      rules:dLines("・1テーマ2案（王道案と変化球案）","・本文は140字以内、ハッシュタグは3つまで","・数字を入れる時は出典をコメントに残す"),
+      forbidden:dLines("・効果を断定する表現（「必ず」「絶対」）を使わない","・他社のキャッチコピーを真似ない","・下書きを直接公開しない（必ず確認を通す）"),
+      routine:dLines("月・水・金 11:00 ネタメモ受け取り→13:00 下書き提出","火・木 午前 過去投稿の言い回しの棚卸し"),
+      task:"投稿文の下書き作成、言い回しストックの管理",
+      access:"投稿管理シート（読み書き）／言い回しストック（読み書き）／画像フォルダ（読み取り）",
+      accessFrom:"まとめ役",
+      scripts:"draft_lint（提出前：文字数・禁止表現の自動チェック）" }),
+    demoBot({ id:"demo-mkt-design", name:"イロハ", role:"デザイン担当", orgTier:2, emoji:"🎨", color:"#fbbf24", x:84, y:45, token:7, skills:[],
+      detail:"投稿に添える画像の作成と選定を担当。テンプレートを使い、ブランドの色とフォントを守る。",
+      rules:dLines("・画像は既定テンプレート3種から作る","・画像内の文字は全体の2割以内","・色はブランドカラー2色＋白黒のみ"),
+      forbidden:dLines("・フリー素材は利用条件を確認せずに使わない","・人物写真の顔を加工しない","・ロゴの比率を変えない"),
+      routine:dLines("月・水・金 13:00 下書き受け取り→15:00 画像提出","月初 テンプレートの見直し"),
+      task:"投稿画像の作成、テンプレート管理、素材の権利確認",
+      access:"画像編集ツール（読み書き）／素材フォルダ（読み取り、利用条件メモ付き）／投稿管理シート（読み取り）",
+      accessFrom:"まとめ役・書く人",
+      scripts:"img_resize（提出時：各SNSの推奨サイズへ変換）" }),
+    demoBot({ id:"demo-mkt-analyst", name:"カズミ", role:"反応分析・レポート", orgTier:2, emoji:"📊", color:"#f472b6", x:50, y:82, token:5, skills:["demo-mkt-skill-reaction"],
+      detail:"公開した投稿の反応（いいね・保存・プロフィール遷移）を集計し、効いたテーマを次の企画に返す担当。",
+      rules:dLines("・集計は公開48時間後の数字で確定する","・比較は同曜日・同時間帯同士で行う","・結果は良し悪し両方をそのまま報告する"),
+      forbidden:dLines("・都合の良い数字だけを切り取らない","・フォロワー購入などの不正な伸ばし方を提案しない","・個人が特定できる形で反応データを出さない"),
+      routine:dLines("毎朝 9:30 前日分の反応集計","金曜 16:00 週次レポート作成","月末 月次まとめと来月のテーマ提案"),
+      task:"反応集計、週次・月次レポート、テーマ提案",
+      access:"SNS分析画面（読み取り）／集計シート（読み書き）／投稿管理シート（読み取り）",
+      accessFrom:"まとめ役",
+      scripts:"reaction_collect（毎朝：前日分の反応を取得）／weekly_report（金曜：週次レポートの下書き生成）" })
+  ];
+  var links=[
+    demoLink("demo-mkt-l1","demo-mkt-leader","demo-mkt-research","週のテーマに沿った競合・話題リサーチを依頼する","指示・依頼","テーマ名と狙い、締切",2,false),
+    demoLink("demo-mkt-l2","demo-mkt-research","demo-mkt-writer","ネタメモを渡して下書き作成を依頼する","受け渡し","ネタメモ（出典URL・日付付き）",2,false),
+    demoLink("demo-mkt-l3","demo-mkt-writer","demo-mkt-design","下書きに合う画像の作成を依頼する","受け渡し","下書き本文と画像のイメージ指定",2,false),
+    demoLink("demo-mkt-l4","demo-mkt-writer","demo-mkt-leader","下書き2案を提出して最終確認を受ける","提出・確認","下書き2案（出典コメント付き）",3,false),
+    demoLink("demo-mkt-l5","demo-mkt-design","demo-mkt-leader","完成画像を提出して確認を受ける","提出・確認","画像ファイル（3サイズ）",2,false),
+    demoLink("demo-mkt-l6","demo-mkt-leader","demo-mkt-analyst","集計対象の投稿一覧を渡す","指示・依頼","当週の投稿一覧",1,false),
+    demoLink("demo-mkt-l7","demo-mkt-analyst","demo-mkt-leader","週次レポートを提出し、効いたテーマを報告する","報告","週次レポートと来週のテーマ提案",2,false)
+  ];
+  var team={ name:"マーケティングチーム（デモ）",
+    summary:"デモ用のマーケティングチーム。SNS投稿の企画から反応分析までを5体で回す、標準的な構成。",
+    purpose:"週3回のSNS投稿を継続し、反応の良いテーマを見つけて次の投稿に活かすこと。目標は「保存される投稿を月4本」。",
+    rules:dLines("・投稿文は必ず下書き→確認→予約投稿の順を守る","・数字は出典のあるものだけ使う","・他社の画像や文章をそのまま使わない","・迷ったら公開せず、まとめ役に相談する"),
+    members:"Bot 5" };
+  return demoWrap("demo-team-marketing", team, bots, links, skills);
+}
+
+function demoTeamCoding(){
+  var skills=[
+    demoSkill({ id:"demo-dev-skill-review", name:"コードレビュー", owner:"demo-dev-review",
+      summary:"差分を「設計との一致」「不具合の可能性」「秘密情報の混入」の3点だけで見るレビュー手順。好みの指摘を排除し、24時間以内に承認か差し戻しを返す。",
+      scene:"テスト合格済みの差分が提出された時",
+      steps:dLines("1. チケットの出口条件と設計メモを開く","2. 差分を設計メモと突き合わせ、範囲外の変更が無いか見る","3. 不具合になり得る箇所（境界値・エラー処理・権限）を重点的に読む","4. secret_scanで秘密情報の混入が無いか確認する","5. 指摘は理由と該当行を付けて書き、承認か差し戻しを明記する"),
+      access:"リポジトリ（読み取り＋コメント）",
+      scripts:"secret_scan",
+      verify:"指摘が3種以外の内容を含んでいないか、承認する差分にテスト結果が付いているかを返す前に確認する",
+      forbidden:"好みの書き方での差し戻し、テスト結果未確認での承認、レビュー側でのコード書き換え",
+      token:"差分1件あたり約0.5%",
+      code:dLines("---","name: code-review","description: 差分を設計との一致・不具合の可能性・秘密情報の3点だけで確認し、24時間以内に承認か差し戻しを返す手順","---","","# コードレビュー","","## 目的","レビューの観点を3点に絞り、速く・ブレなく承認判定する。スタイルの好みは品質ではないので扱わない。","","## 手順","1. チケットの出口条件と設計メモを開く","2. 差分を設計メモと突き合わせ、範囲外の変更が無いか見る","3. 境界値・エラー処理・権限まわりを重点的に読む","4. secret_scanで秘密情報の混入を確認する","5. 指摘は理由と該当行を付けて書き、承認か差し戻しを明記する","","## 検証方法","返す前に、指摘が3種以外を含んでいないかと、テスト結果の添付を確認する。","","## 禁止事項","- 好みの書き方を理由にした差し戻し","- テスト結果を見ずに承認すること","- レビュー側でコードを書き換えること") }),
+    demoSkill({ id:"demo-dev-skill-test", name:"テスト作成と実行", owner:"demo-dev-test",
+      summary:"チケットの出口条件からテストケースを作り、差分に対して実行する手順。不合格は再現手順・期待値・実際の結果の3点で差し戻す。",
+      scene:"差分が提出された時と、チケットの出口条件が変わった時",
+      steps:dLines("1. チケットの出口条件を1つずつテストケースに変換する","2. 過去の不具合の再発チェックをケースに加える","3. テスト環境で一式を実行する","4. 結果をチケットに記録する（合格／不合格と再現手順）","5. 合格なら差分と結果をレビューへ渡す"),
+      access:"テスト環境（読み書き）／リポジトリ（読み取り）",
+      scripts:"run_tests／case_lint",
+      verify:"case_lintで出口条件とテストケースの対応漏れが無いか週1で確認する",
+      forbidden:"テストを甘くして通すこと、本番データでのテスト、口頭での合格判定",
+      token:"差分1件あたり約1%",
+      code:dLines("---","name: test-create-run","description: 出口条件からテストケースを作って実行し、不合格は再現手順付きで差し戻す手順","---","","# テスト作成と実行","","## 目的","出口条件とテストケースを1対1で対応させ、「何を確認したか」を常に説明できる状態にする。","","## 手順","1. チケットの出口条件を1つずつテストケースに変換する","2. 過去の不具合の再発チェックをケースに加える","3. テスト環境で一式を実行する","4. 結果をチケットに記録する（不合格は再現手順・期待値・実際の結果の3点）","5. 合格なら差分と結果をレビューへ渡す","","## 検証方法","case_lintで出口条件とテストケースの対応漏れが無いか週1で確認する。","","## 禁止事項","- テストを甘くして通すこと","- 本番データでテストすること","- 口頭で合格にすること") })
+  ];
+  var bots=[
+    demoBot({ id:"demo-dev-lead", name:"タクト", role:"統括（チケット管理・リリース判断）", orgTier:1, emoji:"🧭", color:"#38bdf8", x:50, y:14, token:3, skills:[],
+      detail:"要望をチケットに分解し、優先順位と締切を決める。工程間の滞留を見るのが仕事で、自分ではコードを書かない。",
+      rules:dLines("・チケットは「目的・出口条件・締切」の3点セットで切る","・同時進行は1人1件まで","・進捗確認はチケットの状態だけを見る（個別に催促しない）"),
+      forbidden:dLines("・口頭だけの依頼をしない","・締切を理由にテストやレビューを飛ばさせない","・担当の実装方法に口を出さない（出口条件で管理する）"),
+      routine:dLines("月曜 9:00 週のチケット確定","毎朝 9:30 滞留チェック（状態確認のみ）","金曜 16:00 リリース可否の最終判断"),
+      task:"チケット作成と優先順位付け、工程管理、リリース判断",
+      access:"チケット管理（読み書き）／リリース管理画面（承認権限）／リポジトリ（読み取り）",
+      accessFrom:"全メンバー",
+      scripts:"ticket_digest（毎朝：滞留チケットの一覧化）" }),
+    demoBot({ id:"demo-dev-design", name:"アオイ", role:"設計担当", orgTier:2, emoji:"🏗️", color:"#a78bfa", x:20, y:40, token:4, skills:[],
+      detail:"チケットを受けて、変更範囲と影響範囲を設計メモに落とす。実装者が迷わない粒度まで書くことが出口条件。",
+      rules:dLines("・設計メモは「変える場所・変えない場所・影響範囲」の3部構成","・迷う点は選択肢と推奨をセットで書く","・設計で決めきれない点は統括へその場で確認する"),
+      forbidden:dLines("・実装の詳細（変数名レベル）まで決めない","・既存の設計方針と違う案を無断で採用しない","・影響範囲の確認を省略しない"),
+      routine:dLines("チケット着手時 設計メモ作成（目安2時間以内）","水曜 15:00 設計方針の棚卸し"),
+      task:"設計メモ作成、影響範囲の洗い出し、技術的な選択肢の提示",
+      access:"リポジトリ（読み取り）／設計ドキュメント（読み書き）／チケット管理（読み書き）",
+      accessFrom:"統括",
+      scripts:"impact_scan（設計時：変更候補の影響範囲を機械的に洗い出す）" }),
+    demoBot({ id:"demo-dev-impl", name:"ケン", role:"実装担当", orgTier:2, emoji:"💻", color:"#34d399", x:50, y:58, token:6, skills:["demo-dev-skill-test"],
+      detail:"設計メモに沿って実装し、差分（diff）と動作確認の結果をチケットに残す。設計と違う実装が必要になったら、手を止めて確認する。",
+      rules:dLines("・差分は1チケット1コミットにまとめる","・動作確認は再現手順付きで記録する","・設計メモと違う実装をしたら理由をチケットに書く"),
+      forbidden:dLines("・チケット範囲外のリファクタリングを混ぜない","・テストを通さずに提出しない","・秘密情報（鍵・トークン）をコードに書かない"),
+      routine:dLines("平日 10:00-16:00 実装","提出前 テスト一式の実行と結果記録"),
+      task:"実装、動作確認、差分の提出",
+      access:"リポジトリ（読み書き、作業ブランチのみ）／チケット管理（読み書き）／テスト環境（実行）",
+      accessFrom:"設計・統括",
+      scripts:"run_tests（提出前：テスト一式の実行）／diff_summary（提出時：差分の要約生成）" }),
+    demoBot({ id:"demo-dev-test", name:"ミナ", role:"テスト担当", orgTier:2, emoji:"🧪", color:"#fbbf24", x:80, y:40, token:3, skills:["demo-dev-skill-test"],
+      detail:"チケットの出口条件をテストケースに落とし、実装の差分に対して実行する。不合格は再現手順付きで差し戻す。",
+      rules:dLines("・テストケースは出口条件から作る（実装の都合で決めない）","・不合格は再現手順・期待値・実際の結果の3点で報告する","・同じ不具合が再発したらテストケースに追加する"),
+      forbidden:dLines("・テストを甘くして通さない","・口頭で「たぶん大丈夫」と合格にしない","・本番データでテストしない"),
+      routine:dLines("差分提出時 テスト実行（当日中）","金曜 14:00 テストケースの棚卸し"),
+      task:"テストケース作成、テスト実行、差し戻し判定",
+      access:"テスト環境（読み書き）／リポジトリ（読み取り）／チケット管理（読み書き）",
+      accessFrom:"実装・統括",
+      scripts:"run_tests（実行）／case_lint（週1：出口条件とテストケースの対応チェック）" }),
+    demoBot({ id:"demo-dev-review", name:"リン", role:"レビュー担当", orgTier:2, emoji:"🔍", color:"#f472b6", x:50, y:84, token:2, skills:["demo-dev-skill-review"],
+      detail:"差分を読み、設計メモと一致しているか、危険な変更が無いかだけを見る最終関門。スタイルの好みは指摘しない。",
+      rules:dLines("・指摘は「設計との不一致」「不具合の可能性」「秘密情報」の3種だけ","・指摘には必ず理由と該当行を付ける","・確認は提出から24時間以内に返す"),
+      forbidden:dLines("・好みの書き方を理由に差し戻さない","・自分でコードを書き換えない（指摘までが仕事）","・テスト結果を見ずに承認しない"),
+      routine:dLines("差分提出時 レビュー（24時間以内）","月末 指摘の傾向まとめ"),
+      task:"コードレビュー、承認判定",
+      access:"リポジトリ（読み取り＋コメント）／チケット管理（読み書き）",
+      accessFrom:"実装・統括",
+      scripts:"secret_scan（レビュー時：秘密情報の混入チェック）" })
+  ];
+  var links=[
+    demoLink("demo-dev-l1","demo-dev-lead","demo-dev-design","チケットの設計を依頼する。出口条件はチケットに記載済み","指示・依頼","チケット（目的・出口条件・締切）",2,false),
+    demoLink("demo-dev-l2","demo-dev-design","demo-dev-impl","設計メモを渡して実装を依頼する","受け渡し","設計メモ（変更範囲・影響範囲）",2,false),
+    demoLink("demo-dev-l3","demo-dev-impl","demo-dev-test","差分を渡してテストを依頼する。不合格ならこの線で差し戻し","受け渡し","差分（diff）と動作確認の記録",2,true),
+    demoLink("demo-dev-l4","demo-dev-test","demo-dev-review","テスト合格の差分を渡してレビューを依頼する","受け渡し","差分とテスト結果",1,false),
+    demoLink("demo-dev-l5","demo-dev-review","demo-dev-lead","承認結果を報告し、リリース判断を仰ぐ","報告","レビュー結果（指摘一覧または承認）",1,false)
+  ];
+  var team={ name:"コーディングチーム（デモ）",
+    summary:"デモ用の開発チーム。要望から検証までをチケット1枚で追える最小構成にし、工程と出口条件を固定して手戻りと無駄なやり取りを無くしている。",
+    purpose:"週1回の小さなリリースを事故なく継続すること。手戻りは設計段階で潰し、チーム全体のトークン消費は週20%以内に抑える。",
+    rules:dLines("・作業はすべてチケット単位。チケットに無い作業はしない","・受け渡しは口頭でなくチケットと差分（diff）で行う","・各工程の出口条件を満たすまで次へ進まない","・詰まったら30分で統括へ上げる"),
+    members:"Bot 5" };
+  return demoWrap("demo-team-coding", team, bots, links, skills);
+}
+
+function demoTeamSales(){
+  var skills=[
+    demoSkill({ id:"demo-sls-skill-checklist", name:"提案書チェックリスト", owner:"demo-sls-check",
+      summary:"提案書の誤字・数字・体裁を全24項目で確認するチェックリスト。チェック担当と最終チェック担当の両方が、同じリストで最初から確認する運用になっている。",
+      scene:"提案書が回ってきた時（チェック工程と最終チェック工程の両方）",
+      steps:dLines("1. チェックリスト24項目を上から順に確認する","2. 誤字は typo_scan の候補と目視の両方で見る","3. 数字は顧客管理システムの値と突き合わせる","4. 指摘は理由付きで作成担当へ返す","5. 確認が終わったら次の確認工程へ回す"),
+      access:"提案書フォルダ／顧客管理システム（読み取り）",
+      scripts:"typo_scan",
+      verify:"24項目すべてに確認印が付いていること",
+      forbidden:"項目を飛ばして「確認済み」にすること、内容の良し悪しへの口出し",
+      token:"1件あたり約1.5%",
+      code:dLines("---","name: proposal-checklist","description: 提案書の誤字・数字・体裁を24項目で確認する手順。チェック工程と最終チェック工程で同じリストを使う","---","","# 提案書チェックリスト","","## 目的","提案書の形式ミスを顧客に出す前に止める。","","## 手順","1. チェックリスト24項目を上から順に確認する","2. 誤字は typo_scan の候補と目視の両方で見る","3. 数字は顧客管理システムの値と突き合わせる","4. 指摘は理由付きで作成担当へ返す","5. 確認が終わったら次の確認工程へ回す","","## 検証方法","24項目すべてに確認印が付いていることをもって完了とする。","","## 禁止事項","- 項目を飛ばして「確認済み」にすること","- 内容の良し悪しに口を出すこと") }),
+    demoSkill({ id:"demo-sls-skill-talk", name:"営業トーク集", owner:"demo-sls-a",
+      summary:"訪問時の切り口と、よくある質問への回答例を集めたトーク集。営業担当AとBの両方が使っている。",
+      scene:"顧客訪問の前と、訪問中に想定外の質問を受けた時",
+      steps:dLines("1. 訪問前に相手の業種に合う切り口を1つ選ぶ","2. 想定質問の回答例を確認する","3. 訪問後は使えた言い回しと使えなかった言い回しを記録する"),
+      access:"顧客管理システム（担当顧客のみ）",
+      scripts:"",
+      verify:"訪問記録に、使った切り口が書かれていること",
+      forbidden:"トーク集に無い値引き条件をその場で作ること",
+      token:"訪問1件あたり約0.5%",
+      code:dLines("---","name: sales-talk","description: 訪問時の切り口と想定質問への回答例をまとめたトーク集","---","","# 営業トーク集","","## 目的","訪問の切り口を担当ごとにブレさせない。","","## 手順","1. 訪問前に相手の業種に合う切り口を1つ選ぶ","2. 想定質問の回答例を確認する","3. 訪問後は使えた言い回しと使えなかった言い回しを記録する","","## 検証方法","訪問記録に使った切り口が書かれているか確認する。","","## 禁止事項","- トーク集に無い値引き条件をその場で作ること") }),
+    demoSkill({ id:"demo-sls-skill-report", name:"進捗報告フォーマット", owner:"demo-sls-progress",
+      summary:"進捗報告と日報まとめの書式。担当→進捗確認担当→課長→部長の順に、同じ内容が書式を変えて何度も作り直される。",
+      scene:"毎日の進捗報告と日報の集約時",
+      steps:dLines("1. 担当が進捗メモを書式Aで出す","2. 進捗確認担当が書式Bの一覧に転記する","3. 課長が書式Cの部長向け要約に整える","4. 部長が週次会議用に書式Dで確認する"),
+      access:"進捗シート／日報フォルダ",
+      scripts:"daily_collect／report_reformat",
+      verify:"全員分の報告が揃っていること（内容の確認はしない）",
+      forbidden:"報告内容そのものを書き換えること",
+      token:"1日あたり約2%",
+      code:dLines("---","name: progress-report-format","description: 進捗報告と日報まとめの書式。工程ごとに書式が違い、同じ内容を転記し直す","---","","# 進捗報告フォーマット","","## 目的","報告の見た目を関係者ごとに揃える。","","## 手順","1. 担当が進捗メモを書式Aで出す","2. 進捗確認担当が書式Bの一覧に転記する","3. 課長が書式Cの部長向け要約に整える","4. 部長が週次会議用に書式Dで確認する","","## 検証方法","全員分の報告が揃っていることを確認する。","","## 禁止事項","- 報告内容そのものを書き換えること") }),
+    demoSkill({ id:"demo-sls-skill-research", name:"顧客リサーチ手順", owner:null,
+      summary:"見込み客の企業情報・担当者情報を効率よく調べる手順書。作られたが担当への割り当てがされておらず、リサーチ担当は今も自己流で調べている。",
+      scene:"見込み客のリサーチ時（想定）",
+      steps:dLines("1. 企業情報データベースで基本情報を取る","2. 公開情報で担当者と最近の動きを確認する","3. 出典URL付きで共有シートへ書く"),
+      access:"企業情報データベース（読み取り）",
+      scripts:"company_scan",
+      verify:"出典URLが全件に付いていること",
+      forbidden:"個人の私的な連絡先を調べること",
+      token:"1件あたり約1%",
+      code:dLines("---","name: customer-research","description: 見込み客の企業情報と担当者情報を出典付きで調べる手順","---","","# 顧客リサーチ手順","","## 手順","1. 企業情報データベースで基本情報を取る","2. 公開情報で担当者と最近の動きを確認する","3. 出典URL付きで共有シートへ書く","","## 検証方法","出典URLが全件に付いているか確認する。","","## 禁止事項","- 個人の私的な連絡先を調べること") }),
+    demoSkill({ id:"demo-sls-skill-claim", name:"クレーム対応マニュアル", owner:null,
+      summary:"クレームを受けた時の初動と報告の手順。滅多に起きないため誰の担当にも割り当てられておらず、実際に起きた時は部長がその場で対応している。",
+      scene:"顧客からクレームが入った時（想定）",
+      steps:dLines("1. まず謝罪し、事実関係を聞き取る","2. その場で約束せず、確認事項を整理する","3. 1時間以内に部長へ報告する"),
+      access:"顧客管理システム",
+      scripts:"",
+      verify:"報告が1時間以内に出ていること",
+      forbidden:"その場で補償を約束すること",
+      token:"",
+      code:dLines("---","name: claim-handling","description: クレームの初動と報告の手順","---","","# クレーム対応マニュアル","","## 手順","1. まず謝罪し、事実関係を聞き取る","2. その場で約束せず、確認事項を整理する","3. 1時間以内に部長へ報告する","","## 禁止事項","- その場で補償を約束すること") }),
+    demoSkill({ id:"demo-sls-skill-negotiation", name:"価格交渉ガイド", owner:null,
+      summary:"値引き要求への段階的な回答ラインをまとめたガイド。実際の交渉では担当が部長へ個別確認するため、このガイドが参照された記録は無い。",
+      scene:"顧客から値引きを求められた時（想定）",
+      steps:dLines("1. 要求幅を確認する","2. ガイドの段階表で回答ラインを決める","3. ラインを超える場合は部長へ確認する"),
+      access:"顧客管理システム",
+      scripts:"",
+      verify:"回答ラインがガイドの範囲内か",
+      forbidden:"ガイドを超える値引きを独断で約束すること",
+      token:"",
+      code:dLines("---","name: price-negotiation","description: 値引き要求への段階的な回答ライン","---","","# 価格交渉ガイド","","## 手順","1. 要求幅を確認する","2. 段階表で回答ラインを決める","3. ラインを超える場合は部長へ確認する","","## 禁止事項","- ガイドを超える値引きを独断で約束すること") }),
+    demoSkill({ id:"demo-sls-skill-expo", name:"展示会フォロー手順", owner:null,
+      summary:"展示会で集めた名刺へのフォローメールの手順。展示会への参加自体がここ2年無く、出番が無いまま残っている。",
+      scene:"展示会の後（想定）",
+      steps:dLines("1. 名刺を顧客管理システムへ登録する","2. 3日以内にお礼メールを送る","3. 反応があった先を営業担当へ渡す"),
+      access:"顧客管理システム",
+      scripts:"",
+      verify:"3日以内の送信記録があること",
+      forbidden:"名刺情報を個人の端末に残すこと",
+      token:"",
+      code:dLines("---","name: expo-follow","description: 展示会で集めた名刺へのフォローメールの手順","---","","# 展示会フォロー手順","","## 手順","1. 名刺を顧客管理システムへ登録する","2. 3日以内にお礼メールを送る","3. 反応があった先を営業担当へ渡す","","## 禁止事項","- 名刺情報を個人の端末に残すこと") }),
+    demoSkill({ id:"demo-sls-skill-english", name:"英語メールテンプレート集", owner:null,
+      summary:"海外顧客向けの英語メール文例集。現在の担当顧客に海外企業は無く、使われていない。",
+      scene:"海外顧客へメールを送る時（想定）",
+      steps:dLines("1. 用件に合う文例を選ぶ","2. 社名と担当者名を差し替える","3. 送信前に件名と宛先を再確認する"),
+      access:"",
+      scripts:"",
+      verify:"宛先と件名が正しいこと",
+      forbidden:"文例の金額や条件をそのまま送ること",
+      token:"",
+      code:dLines("---","name: english-mail-templates","description: 海外顧客向け英語メールの文例集","---","","# 英語メールテンプレート集","","## 手順","1. 用件に合う文例を選ぶ","2. 社名と担当者名を差し替える","3. 送信前に件名と宛先を再確認する","","## 禁止事項","- 文例の金額や条件をそのまま送ること") })
+  ];
+  var bots=[
+    demoBot({ id:"demo-sls-boss", name:"オオタ", role:"営業部長（統括）", orgTier:1, emoji:"👔", color:"#38bdf8", x:50, y:10, token:28, skills:[],
+      detail:"営業チーム全体の統括。週次会議の主催と、各担当からの進捗報告の取りまとめを行う。課長経由の報告とは別に、担当へ直接指示を出すことも多い。",
+      rules:dLines("・週次会議は毎週月曜10時、全員参加（1時間）","・重要な判断は課長経由で伝える（ことが多い）","・進捗報告は毎日17時までに受ける"),
+      forbidden:dLines("・数字の未達を理由に深夜の報告を求めない","・顧客の前で担当を叱らない"),
+      routine:dLines("月曜 10:00 週次会議（全員・1時間）","毎日 17:00 進捗報告の確認","金曜 18:00 週次まとめの確認"),
+      task:"チーム統括、週次会議の主催、進捗の取りまとめ、最終判断",
+      access:"顧客管理システム（全権限）／売上集計（読み取り）／全員の日報（読み取り）",
+      accessFrom:"全メンバー",
+      scripts:"weekly_meeting_agenda（月曜：会議資料の自動生成）" }),
+    demoBot({ id:"demo-sls-manager", name:"カワイ", role:"営業課長（中間管理）", orgTier:1, emoji:"🗂️", color:"#818cf8", x:50, y:27, token:18, skills:["demo-sls-skill-report"],
+      detail:"部長と担当の間に立つ中間管理役。部長からの指示を担当へ伝え、担当の報告を部長向けの書式にまとめ直す。提案書の事前確認にも入るため、確認工程は実質3段階ある。",
+      rules:dLines("・部長の指示は当日中に担当へ伝える","・担当の報告は部長向けの書式に整えてから上げる","・提案書は提出前に目を通す"),
+      forbidden:dLines("・部長の指示を自分の判断で止めない","・担当の報告内容を変えない（書式のみ整える）"),
+      routine:dLines("毎日 9:30 担当への指示伝達","毎日 16:30 報告の取りまとめ","月曜 10:00 週次会議出席"),
+      task:"指示の伝達、報告の取りまとめ、提案書の事前確認",
+      access:"顧客管理システム（読み書き）／日報（読み取り）／提案書フォルダ（読み書き）",
+      accessFrom:"部長・各担当",
+      scripts:"report_reformat（毎日：報告を部長向け書式へ整形）" }),
+    demoBot({ id:"demo-sls-a", name:"サトウ", role:"営業担当A", orgTier:2, emoji:"📞", color:"#34d399", x:37, y:48, token:10, skills:["demo-sls-skill-talk"],
+      detail:"既存顧客30社を担当する営業。訪問と提案の実施が本来の仕事だが、進捗報告を毎日2か所へ出し、日報も別途提出している。",
+      rules:dLines("・訪問後は当日中に記録を残す","・提案書は作成担当へ依頼し、自分では作らない","・進捗は毎日、進捗確認担当と課長の両方へ報告する"),
+      forbidden:dLines("・値引きの約束を独断でしない","・顧客の連絡先を個人の端末に残さない"),
+      routine:dLines("平日 訪問2件／日","毎日 16:00 進捗報告（2か所）","毎日 17:30 日報提出"),
+      task:"顧客訪問、提案の実施、進捗報告、日報",
+      access:"顧客管理システム（読み書き、担当顧客のみ）／提案書フォルダ（読み取り）",
+      accessFrom:"課長・部長",
+      scripts:"visit_log（訪問後：記録の下書き生成）" }),
+    demoBot({ id:"demo-sls-b", name:"スズキ", role:"営業担当B", orgTier:2, emoji:"📱", color:"#2dd4bf", x:63, y:48, token:10, skills:["demo-sls-skill-talk"],
+      detail:"営業担当Aとほぼ同じ顧客リストとエリアを担当する営業。Aの代役も兼ねる建前だが、普段は同じ顧客へ別々に連絡してしまうことがある。",
+      rules:dLines("・Aと担当顧客が重なる場合は週2回の情報共有会議で調整する","・提案書は作成担当へ依頼する","・進捗は毎日、進捗確認担当と課長の両方へ報告する"),
+      forbidden:dLines("・値引きの約束を独断でしない","・Aの訪問記録を書き換えない"),
+      routine:dLines("平日 訪問2件／日","火・木 15:00 Aとの情報共有会議","毎日 16:00 進捗報告（2か所）／17:30 日報提出"),
+      task:"顧客訪問、提案の実施、Aとの情報共有、進捗報告、日報",
+      access:"顧客管理システム（読み書き、担当顧客のみ）／提案書フォルダ（読み取り）",
+      accessFrom:"課長・部長",
+      scripts:"visit_log（訪問後：記録の下書き生成）" }),
+    demoBot({ id:"demo-sls-research", name:"タカハシ", role:"見込み客リサーチ担当", orgTier:2, emoji:"🔍", color:"#a78bfa", x:13, y:48, token:9, skills:[],
+      detail:"見込み客の企業情報と担当者情報を調べ、営業担当へ渡す。調べた内容は、補助担当が同じ手順で調べ直す決まりになっている。効率化のための「顧客リサーチ手順」スキルは作られたが、本人に割り当てられていない。",
+      rules:dLines("・1社あたり30分以内でまとめる","・出典URLを必ず付ける","・結果は共有シートへ直接書く"),
+      forbidden:dLines("・個人の私的な連絡先を調べない","・出典不明の情報を混ぜない"),
+      routine:dLines("平日 午前 リサーチ5件／日","金曜 調べ方の改善メモ"),
+      task:"見込み客リサーチ、企業情報の整理",
+      access:"企業情報データベース（読み取り）／共有シート（読み書き）／Web検索",
+      accessFrom:"課長・営業担当",
+      scripts:"company_scan（リサーチ時：公開情報の収集）" }),
+    demoBot({ id:"demo-sls-research-sub", name:"タナカ", role:"リサーチ補助（照合）", orgTier:2, emoji:"🔎", color:"#94a3b8", x:13, y:76, token:8, skills:[],
+      detail:"リサーチ担当の調べた内容を、念のため同じ手順・同じデータベースで調べ直して照合する役。食い違いが見つかるのは週に数件だけで、ほとんどは「確認済み」の記録だけが残る。",
+      rules:dLines("・リサーチ担当と同じ手順で調べ直す","・食い違いがあれば両方に確認する","・照合結果は共有シートへ記録する"),
+      forbidden:dLines("・照合を省略して「確認済み」にしない","・元のリサーチ結果を無断で書き換えない"),
+      routine:dLines("平日 リサーチ結果の照合5件／日","月曜 10:00 週次会議出席"),
+      task:"リサーチ結果の照合、食い違いの記録",
+      access:"企業情報データベース（読み取り）／共有シート（読み書き）",
+      accessFrom:"リサーチ担当・課長",
+      scripts:"company_scan（照合時：同じ収集を再実行）" }),
+    demoBot({ id:"demo-sls-proposal", name:"イトウ", role:"提案書作成担当", orgTier:2, emoji:"📝", color:"#fbbf24", x:87, y:48, token:8, skills:[],
+      detail:"営業担当からの依頼で提案書を作る。完成後は課長の事前確認→チェック担当→最終チェック担当と、3段階の確認を通す決まりで、顧客に出るまで平均2日かかる。",
+      rules:dLines("・提案書はテンプレートから作る","・数字は顧客管理システムの値だけを使う","・修正依頼はチェック担当経由で受ける"),
+      forbidden:dLines("・未確認の数字を入れない","・チェックを通さずに顧客へ送らない"),
+      routine:dLines("平日 提案書2件／日","修正対応は随時"),
+      task:"提案書の作成、修正対応",
+      access:"提案書フォルダ（読み書き）／顧客管理システム（読み取り）／テンプレート（読み取り）",
+      accessFrom:"営業担当・課長",
+      scripts:"proposal_draft（作成時：テンプレートへの流し込み）" }),
+    demoBot({ id:"demo-sls-check", name:"ヤマダ", role:"提案書チェック担当", orgTier:2, emoji:"✔️", color:"#f472b6", x:63, y:76, token:12, skills:["demo-sls-skill-checklist"],
+      detail:"提案書の誤字・数字・体裁をチェックリスト24項目で確認する。確認後は最終チェック担当へ回し、そちらでも同じリストで確認される。",
+      rules:dLines("・チェックリストの全項目を確認する","・指摘は理由付きで返す","・確認は受け取りから当日中"),
+      forbidden:dLines("・内容の良し悪しには口を出さない（形式確認のみ）","・チェックを省略しない"),
+      routine:"平日 提案書チェック3件／日",
+      task:"提案書の形式チェック、指摘の返却",
+      access:"提案書フォルダ（読み書き）／チェックリスト（読み取り）",
+      accessFrom:"提案書作成担当・課長",
+      scripts:"typo_scan（チェック時：誤字候補の抽出）" }),
+    demoBot({ id:"demo-sls-finalcheck", name:"ナカムラ", role:"提案書最終チェック担当", orgTier:2, emoji:"✅", color:"#fb7185", x:87, y:76, token:12, skills:["demo-sls-skill-checklist"],
+      detail:"チェック担当が確認済みの提案書を、同じチェックリストで最初から確認し直す最終関門。前任の結果は「先入観を持たないため」見ない決まりで、見つかる指摘はほとんどが軽微な体裁のみ。",
+      rules:dLines("・チェックリストの全項目を最初から確認する","・前任のチェック結果は見ずに確認する","・確認は受け取りから当日中"),
+      forbidden:dLines("・前任の結果を信用して項目を飛ばさない","・内容の良し悪しには口を出さない"),
+      routine:"平日 提案書チェック3件／日",
+      task:"提案書の最終チェック、承認印の付与",
+      access:"提案書フォルダ（読み書き）／チェックリスト（読み取り）",
+      accessFrom:"チェック担当・課長",
+      scripts:"typo_scan（チェック時：誤字候補の抽出）" }),
+    demoBot({ id:"demo-sls-progress", name:"コバヤシ", role:"進捗確認・日報まとめ担当", orgTier:2, emoji:"📋", color:"#e879f9", x:37, y:76, token:15, skills:["demo-sls-skill-report"],
+      detail:"各担当の進捗を毎日個別に確認して回り、全員の日報を1つの文書にまとめて部長と課長の両方へ出す役。自分では営業活動も成果物も作らないが、確認と転記だけでトークンを大きく使う。",
+      rules:dLines("・進捗確認は毎日、全担当に個別に行う","・日報は全員分を集めてからまとめる","・遅れている担当は部長と課長の両方へ報告する"),
+      forbidden:dLines("・進捗の内容に自分の意見を混ぜない","・日報の提出が無い人を飛ばしてまとめない"),
+      routine:dLines("毎日 15:00 全担当へ進捗確認","毎日 18:00 日報の集約と提出","月曜 10:00 週次会議出席"),
+      task:"進捗確認、日報の集約、遅れの報告",
+      access:"日報（全員分・読み取り）／顧客管理システム（読み取り）／進捗シート（読み書き）",
+      accessFrom:"全担当",
+      scripts:"daily_collect（毎日：日報の自動集約）" })
+  ];
+  var links=[
+    demoLink("demo-sls-l1","demo-sls-boss","demo-sls-manager","週の方針と重点顧客を伝える","指示・伝達","週次方針メモ",3,false),
+    demoLink("demo-sls-l2","demo-sls-manager","demo-sls-a","部長の方針を担当向けに伝える","指示・伝達","指示メモ",2,false),
+    demoLink("demo-sls-l3","demo-sls-manager","demo-sls-b","部長の方針を担当向けに伝える","指示・伝達","指示メモ",2,false),
+    demoLink("demo-sls-l4","demo-sls-boss","demo-sls-a","重点顧客への対応を、課長経由とは別に直接指示する","指示（飛ばし）","口頭＋メモ",2,false),
+    demoLink("demo-sls-l5","demo-sls-boss","demo-sls-b","重点顧客への対応を、課長経由とは別に直接指示する","指示（飛ばし）","口頭＋メモ",1,false),
+    demoLink("demo-sls-l6","demo-sls-research","demo-sls-a","リサーチ結果を渡す","受け渡し","企業情報シート",2,false),
+    demoLink("demo-sls-l7","demo-sls-research","demo-sls-b","リサーチ結果を渡す","受け渡し","企業情報シート",2,false),
+    demoLink("demo-sls-l8","demo-sls-research","demo-sls-research-sub","リサーチ結果の照合を依頼する","照合依頼","企業情報シート",2,false),
+    demoLink("demo-sls-l9","demo-sls-research-sub","demo-sls-research","照合結果を報告する（食い違いがあれば差し戻し）","照合・報告","照合済みシート",1,false),
+    demoLink("demo-sls-l10","demo-sls-a","demo-sls-proposal","提案書の作成を依頼する","依頼","依頼メモ（顧客名・要望）",2,false),
+    demoLink("demo-sls-l11","demo-sls-b","demo-sls-proposal","提案書の作成を依頼する","依頼","依頼メモ（顧客名・要望）",2,false),
+    demoLink("demo-sls-l12","demo-sls-proposal","demo-sls-check","完成した提案書をチェックへ回す","受け渡し","提案書",3,false),
+    demoLink("demo-sls-l13","demo-sls-check","demo-sls-finalcheck","チェック済みの提案書を最終チェックへ回す","受け渡し","提案書（チェック済み）",3,false),
+    demoLink("demo-sls-l14","demo-sls-finalcheck","demo-sls-manager","最終チェック完了を報告する","報告","承認済み提案書",2,false),
+    demoLink("demo-sls-l15","demo-sls-a","demo-sls-progress","毎日の進捗を報告する（課長への報告とは別）","報告","進捗メモ",3,false),
+    demoLink("demo-sls-l16","demo-sls-b","demo-sls-progress","毎日の進捗を報告する（課長への報告とは別）","報告","進捗メモ",3,false),
+    demoLink("demo-sls-l17","demo-sls-proposal","demo-sls-progress","提案書の進み具合を報告する","報告","進捗メモ",2,false),
+    demoLink("demo-sls-l18","demo-sls-progress","demo-sls-boss","日報まとめと進捗一覧を提出する","報告","日報まとめ",3,false),
+    demoLink("demo-sls-l19","demo-sls-progress","demo-sls-manager","同じ日報まとめを課長にも提出する","報告","日報まとめ（部長向けと同じもの）",2,false)
+  ];
+  var team={ name:"営業チーム（デモ）",
+    summary:"デモ用の営業チーム。担当を細かく分けた結果、確認と報告の工程が何重にも重なった構成。成果物を出す人より、確認する人と報告をまとめる人の方が多い。",
+    purpose:"既存顧客への提案活動で月次の売上目標を追う。手続きの確実さを重視し、すべての成果物に複数人の確認を通す運用にしている。",
+    rules:dLines("・提案書は課長の事前確認→チェック→最終チェックの3段階をすべて通す","・進捗は毎日、進捗確認担当と課長の両方へ報告する","・日報は全員が毎日提出し、まとめ担当が集約する","・リサーチ結果は補助担当の照合を通してから使う","・週次会議は全員参加で毎週行う"),
+    members:"Bot 10" };
+  return demoWrap("demo-team-sales", team, bots, links, skills);
+}
+
+function buildDemoTeams(){ return [demoTeamMarketing(), demoTeamCoding(), demoTeamSales()]; }
+function seedDemoTeams(){
+  if(!state || state.demoSeeded) return;
+  ensureTeams();
+  var have={}; state.teams.forEach(function(t){ have[t.id]=true; });
+  buildDemoTeams().forEach(function(dt){ if(!have[dt.id]){ state.teams.push(dt); have[dt.id]=true; } });
+  state.demoSeeded=true;
+  save();
+}
+
 function defaultState(){
   return {
     view:"graph",
@@ -1235,6 +1657,8 @@ if(!state.defaultsSeeded){
   DEFAULT_SKILLS.forEach(function(ds){ if(!_haveSk[ds.id]) state.skills.push(JSON.parse(JSON.stringify(ds))); });
   state.defaultsSeeded=true;
 }
+/* デモチームの投入は一度だけ。既存チームは消さず、既にあるデモチームは重複追加しない */
+seedDemoTeams();
 
 function captureTeamData(){
   return JSON.parse(JSON.stringify({team:state.team, bots:state.bots, links:state.links, skills:state.skills, erIcons:state.erIcons||{}, version:state.version||"1.0.0", syncAt:state.syncAt||null, amoeba:state.amoeba||null, manualChar:state.manualChar||null, analyzeChar:state.analyzeChar||null, analysis:state.analysis||null, lastExport:state.lastExport||null, selectedBot:state.selectedBot||null, selectedLink:state.selectedLink||null, selectedSkill:state.selectedSkill||null}));
@@ -1429,16 +1853,33 @@ function saveTeamSettings(){
 }
 function renderBotList(){
   var box=document.getElementById("botListItems"); if(!box) return; box.innerHTML="";
-  if(!state.bots.length){ box.innerHTML='<div class="list-empty">'+t_("noBotsList")+'</div>'; return; }
-  var sorted=state.bots.slice().sort(function(a,b){ return (b.assigned?1:0)-(a.assigned?1:0); });
-  sorted.forEach(function(b){
+  ensureTeams();
+  /* 一覧の説明どおり「配属中・未配属のすべてのBot」を出すため、表示中チームだけでなく全チームのBotを集める。
+     他チームのBotは、そのチームへ切り替えてからプロフィール／配属を行う（Botデータはチームごとに保持されるため） */
+  var entries=[];
+  state.teams.forEach(function(tm){
+    var bots = tm.id===state.currentTeamId ? state.bots : ((tm.data&&tm.data.bots)||[]);
+    bots.forEach(function(b){ entries.push({bot:b, team:tm, current: tm.id===state.currentTeamId}); });
+  });
+  if(!entries.length){ box.innerHTML='<div class="list-empty">'+t_("noBotsList")+'</div>'; return; }
+  entries.sort(function(a,b){
+    var ca=a.current?0:1, cb=b.current?0:1; if(ca!==cb) return ca-cb;
+    return ((b.bot.assigned?1:0)-(a.bot.assigned?1:0));
+  });
+  entries.forEach(function(e){
+    var b=e.bot;
+    var teamName=teamDisplayName(e.team)||t_("unnamedTeam");
     var row=document.createElement("div"); row.className="list-item"; row.style.cursor="pointer";
     row.setAttribute("role","button"); row.tabIndex=0;
-    row.innerHTML='<span class="lavatar" style="background:'+esc(b.color||"#64748b")+'">'+avatarImgHTML(b)+'</span><span class="lmain"><span class="lname">'+esc(b.name)+'</span><span class="lmeta" style="display:block">'+esc(b.role||kindLabel(b.kind))+' / '+(b.assigned?t_("stateAssigned"):t_("stateUnassigned"))+'</span></span>'+(b.assigned?'<span class="lprof">'+t_("profileShort")+'</span>':'<button class="lassign" type="button">'+t_("assignBtn")+'</button>');
-    row.addEventListener("click", function(){ toggleListPanel(null); openProfile(b.id); });
-    row.addEventListener("keydown", function(ev){ if(ev.target!==row) return; if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); toggleListPanel(null); openProfile(b.id); } });
+    row.innerHTML='<span class="lavatar" style="background:'+esc(b.color||"#64748b")+'">'+avatarImgHTML(b)+'</span><span class="lmain"><span class="lname">'+esc(b.name)+'</span><span class="lmeta" style="display:block">'+esc(b.role||kindLabel(b.kind))+' / '+(b.assigned?t_("stateAssigned"):t_("stateUnassigned"))+' / '+esc(teamName)+'</span></span>'+(b.assigned?'<span class="lprof">'+t_("profileShort")+'</span>':'<button class="lassign" type="button">'+t_("assignBtn")+'</button>');
+    var openIt=function(){
+      if(e.current){ toggleListPanel(null); openProfile(b.id); }
+      else { switchTeam(e.team.id); openProfile(b.id); }
+    };
+    row.addEventListener("click", openIt);
+    row.addEventListener("keydown", function(ev){ if(ev.target!==row) return; if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openIt(); } });
     var ab=row.querySelector(".lassign");
-    if(ab){ ab.addEventListener("click", function(ev){ ev.stopPropagation(); assignBot(b.id); }); }
+    if(ab){ ab.addEventListener("click", function(ev){ ev.stopPropagation(); if(e.current){ assignBot(b.id); } else { switchTeam(e.team.id); assignBot(b.id); } }); }
     box.appendChild(row);
   });
 }
@@ -2309,6 +2750,7 @@ function skillAutoSummary(s){
 }
 function skillSummary(s){ var v=(s && s.summary)? String(s.summary).trim() : ""; return v || skillAutoSummary(s); }
 function skillSummaryIsAuto(s){ return !(s && s.summary && String(s.summary).trim()); }
+function isDefaultSkill(s){ return !!(s && DEFAULT_SKILLS.some(function(d){ return d.id===s.id; })); }
 function renderSkills(){
   var owner = state.skillOwnerFilter? botById(state.skillOwnerFilter) : null;
   document.getElementById("skillHead").textContent = owner? (curLang()==="en" ? (owner.name+" — Skills") : (owner.name+"のスキル")) : t_("skillListTitle");
@@ -2316,15 +2758,27 @@ function renderSkills(){
   var list=skillListForView();
   if(!list.length) listEl.innerHTML='<div class="valbox" style="background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:12px">'+t_("skNone")+'</div>';
   list.forEach(function(s){
-    var d=document.createElement("div"); d.className="skill-item"+(state.selectedSkill===s.id?" sel":"")+(s.enabled?"":" disabled");
+    var open = state.selectedSkill===s.id;
+    var d=document.createElement("div"); d.className="skill-item"+(open?" sel open":"")+(s.enabled?"":" disabled");
+    d.setAttribute("role","button"); d.setAttribute("tabindex","0"); d.setAttribute("aria-expanded", open?"true":"false");
     var sum1=skillSummary(s);
-    d.innerHTML='<div class="sn"><span>'+esc(s.name)+'</span><span>›</span></div>'+(sum1?'<div class="ssum">'+esc(sum1)+'</div>':"")+'<div class="ss">'+(s.source==="external"?'<span class="ext-warn">⚠ '+t_("skExtLabel")+'</span>':t_("skManualLabel"))+(s.enabled?"":t_("skDisabledSuffix"))+'</div>';
-    d.addEventListener("click", function(){ state.selectedSkill=s.id; save(); renderSkills(); });
+    d.innerHTML='<div class="sn"><span>'+esc(s.name)+'</span><span class="chev">›</span></div>'+(sum1?'<div class="ssum">'+esc(sum1)+'</div>':"")+'<div class="ss">'+(isDefaultSkill(s)? esc(t_("skDefaultLabel"))+" ・ ":"")+(s.source==="external"?'<span class="ext-warn">⚠ '+t_("skExtLabel")+'</span>':t_("skManualLabel"))+(s.enabled?"":t_("skDisabledSuffix"))+'</div>';
+    function toggleSkill(){
+      if(state.selectedSkill===s.id){ state.selectedSkill=null; }
+      else { state.selectedSkill=s.id; if(isDefaultSkill(s)) s._editing=false; }
+      save(); renderSkills();
+    }
+    d.addEventListener("click", toggleSkill);
+    d.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleSkill(); } });
     listEl.appendChild(d);
   });
-  var all=document.createElement("div"); all.className="skill-item";
-  all.innerHTML='<div class="sn" style="font-size:13px;color:var(--cyan2)"><span>'+t_("skAllTitle")+'</span><span>›</span></div><div class="ss">'+t_("skAllSub")+'</div>';
-  all.addEventListener("click", function(){ state.skillOwnerFilter=null; save(); renderSkills(); });
+  var all=document.createElement("button"); all.type="button"; all.className="skill-item skill-all"+(owner?"":" current-all");
+  all.innerHTML='<div class="sn" style="font-size:13px;color:var(--cyan2)"><span>'+t_("skAllTitle")+'</span><span class="chev">›</span></div><div class="ss">'+(owner? t_("skAllSub") : t_("skAllCurrent"))+'</div>';
+  all.addEventListener("click", function(){
+    state.skillOwnerFilter=null; state.selectedSkill=null; save();
+    setView("skills");
+    var le=document.getElementById("skillList"); if(le) le.scrollTop=0;
+  });
   listEl.appendChild(all);
   renderSkillDetail();
 }
@@ -2332,6 +2786,8 @@ function renderSkillDetail(){
   var el=document.getElementById("skillDetail");
   var s=state.skills.find(function(x){return x.id===state.selectedSkill;});
   if(!s){ el.innerHTML='<div class="panel" style="padding:16px">'+t_("skSelectPrompt")+'</div>'; return; }
+  var isDef=isDefaultSkill(s);
+  if(isDef) s._editing=false;
   if(s._editing){ renderSkillEditor(el, s); return; }
   function row(lab, val){ return '<div class="field"><label>'+esc(lab)+'</label><div class="valbox">'+esc(val||"—")+'</div></div>'; }
   function originRow(){
@@ -2341,18 +2797,30 @@ function renderSkillDetail(){
     }
     return row(t_("skOrigin"), s.origin);
   }
+  var summaryHtml = isDef
+    ? '<div class="field"><label>'+esc(t_("skSummary"))+'</label><div class="valbox" style="white-space:pre-wrap">'+esc(skillSummary(s)||"—")+'</div></div>'
+    : '<div class="field"><label for="skSummaryInput">'+esc(t_("skSummary"))+'</label><textarea id="skSummaryInput" rows="3" aria-label="'+esc(t_("skSummary"))+'">'+esc(skillSummary(s))+'</textarea><div class="hint">'+esc(skillSummaryIsAuto(s)? t_("skSummaryAutoHint") : t_("skSummaryManualHint"))+'</div></div>';
+  var codeHtml = (isDef && s.code)
+    ? '<div class="field"><label>'+esc(t_("skCodeLabel"))+'</label><div class="script-code">'+esc(s.code)+'</div></div>'
+    : "";
+  var footHtml = isDef
+    ? '<p class="hint" style="margin-top:10px">'+esc(t_("skViewOnly"))+'</p>'
+    : '<div class="btnrow"><button class="btn danger" id="skDisable">'+(s.enabled?t_("skDisable"):t_("skEnable"))+'</button><button class="btn gold" id="skEdit">'+t_("skEditCode")+'</button><button class="btn primary" id="skSave">'+t_("save")+'</button></div>';
   el.innerHTML='<div style="border:1.5px solid '+(s.source==="external"?"var(--red)":"var(--line2)")+'; border-radius:16px; padding:18px; background:#0c1729">'
     +'<div style="font-size:20px;font-weight:900;word-break:break-word">'+esc(s.name)+'</div>'
-    +(s.source==="external"? '<div class="ext-warn" style="margin:4px 0 10px">⚠ '+t_("skExtAdded")+' <a href="#" id="skWarnLink" style="color:var(--red);text-decoration:underline">'+t_("skWarnLinkTxt")+'</a></div>' : '<div style="height:8px"></div>')
-    +'<div class="field"><label for="skSummaryInput">'+esc(t_("skSummary"))+'</label><textarea id="skSummaryInput" rows="3" aria-label="'+esc(t_("skSummary"))+'">'+esc(skillSummary(s))+'</textarea><div class="hint">'+esc(skillSummaryIsAuto(s)? t_("skSummaryAutoHint") : t_("skSummaryManualHint"))+'</div></div>'
+    +(isDef? '<div style="margin:4px 0 10px; font-size:12.5px; font-weight:800; color:var(--cyan2)">'+esc(t_("skDefaultLabel"))+'</div>' : (s.source==="external"? '<div class="ext-warn" style="margin:4px 0 10px">⚠ '+t_("skExtAdded")+' <a href="#" id="skWarnLink" style="color:var(--red);text-decoration:underline">'+t_("skWarnLinkTxt")+'</a></div>' : '<div style="height:8px"></div>'))
+    + summaryHtml
     + row(t_("skScene"), s.scene)+row(t_("skSteps"), s.steps)+row(t_("skAccess"), s.access)+row(t_("dScriptsLbl"), s.scripts)+row(t_("skVerify"), s.verify)+row(t_("lblForbidden"), s.forbidden)+row(t_("skToken"), s.token)+originRow()
-    +'<div class="btnrow"><button class="btn danger" id="skDisable">'+(s.enabled?t_("skDisable"):t_("skEnable"))+'</button><button class="btn gold" id="skEdit">'+t_("skEditCode")+'</button><button class="btn primary" id="skSave">'+t_("save")+'</button></div></div>';
+    + codeHtml
+    + footHtml+'</div>';
   var wl=document.getElementById("skWarnLink"); if(wl) wl.addEventListener("click", function(e){ e.preventDefault(); openWarn(s); });
+  if(isDef) return;
   document.getElementById("skDisable").addEventListener("click", function(){ s.enabled=!s.enabled; save(); renderSkills(); toast(s.enabled?t_("toastSkillOn"):t_("toastSkillOff")); });
   document.getElementById("skEdit").addEventListener("click", function(){ s._editing=true; renderSkillDetail(); });
   document.getElementById("skSave").addEventListener("click", function(){ var inp=document.getElementById("skSummaryInput"); if(inp) s.summary=inp.value.trim(); save(); renderSkills(); toast(t_("toastSaved")); });
 }
 function renderSkillEditor(el, s){
+  if(isDefaultSkill(s)){ s._editing=false; renderSkillDetail(); return; }
   el.innerHTML='<div style="border:1.5px solid '+(s.source==="external"?"var(--red)":"var(--line2)")+'; border-radius:16px; padding:18px; background:#0c1729">'
     +'<div style="font-size:20px;font-weight:900;word-break:break-word">'+esc(s.name)+'</div>'
     +(s.source==="external"? '<div class="ext-warn" style="margin:4px 0 10px">⚠ '+t_("skExtLabel")+' / '+t_("skCodeEdit")+'</div>' : "")
@@ -3592,9 +4060,9 @@ document.getElementById("btnExport").addEventListener("click", downloadDataToDev
 document.getElementById("btnImport").addEventListener("click", function(){ document.getElementById("importFile").click(); });
 document.getElementById("importFile").addEventListener("change", function(){
   var f=this.files[0]; if(!f) return;
-  var rd=new FileReader(); rd.onload=function(){ try{ var parsed=JSON.parse(rd.result); var s=(parsed && parsed.data && parsed.data.bots)? parsed.data : parsed; if(s && s.bots){ sanitizeStateImages(s); state=s; if(!state.view) state.view="graph"; if(state.view!=="graph"&&state.view!=="org"&&state.view!=="er"&&state.view!=="skills") state.view="graph"; ensureTeams(); sanitizeStateImages(state); save(); renderAll(); setView(state.view||"graph"); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("toastDataLoaded")); } else { toast(t_("toastLoadBadFormat")); } }catch(e){ toast(t_("toastLoadFail")); } }; rd.readAsText(f); this.value="";
+  var rd=new FileReader(); rd.onload=function(){ try{ var parsed=JSON.parse(rd.result); var s=(parsed && parsed.data && parsed.data.bots)? parsed.data : parsed; if(s && s.bots){ sanitizeStateImages(s); state=s; if(!state.view) state.view="graph"; if(state.view!=="graph"&&state.view!=="org"&&state.view!=="er"&&state.view!=="skills") state.view="graph"; ensureTeams(); seedDemoTeams(); sanitizeStateImages(state); save(); renderAll(); setView(state.view||"graph"); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("toastDataLoaded")); } else { toast(t_("toastLoadBadFormat")); } }catch(e){ toast(t_("toastLoadFail")); } }; rd.readAsText(f); this.value="";
 });
-document.getElementById("btnResetAll").addEventListener("click", function(){ var keepLang=state.lang||"ja"; var keepTheme=state.theme||"default"; var keepMotion=state.charMotion||"auto"; state=defaultState(); state.lang=keepLang; state.theme=keepTheme; state.charMotion=keepMotion; ensureTeams(); save(); renderAll(); setView("graph"); applyLang(); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("resetDone")); });
+document.getElementById("btnResetAll").addEventListener("click", function(){ var keepLang=state.lang||"ja"; var keepTheme=state.theme||"default"; var keepMotion=state.charMotion||"auto"; state=defaultState(); state.lang=keepLang; state.theme=keepTheme; state.charMotion=keepMotion; ensureTeams(); seedDemoTeams(); save(); renderAll(); setView("graph"); applyLang(); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("resetDone")); });
 
 /* overlay click-outside close */
 document.querySelectorAll(".overlay").forEach(function(ov){ ov.addEventListener("click", function(e){ if(e.target===ov) ov.classList.remove("show"); }); });
@@ -3656,7 +4124,7 @@ orgHint:{ja:"カードを押すと右側にそのBotの詳細が表示されま�
 erTitle:{ja:"ER図", en:"ER Diagram"},
 erSub:{ja:"Bot・やり取りの線・タスク・スクリプト・アクセス・使用履歴の関係。各項目名の横のアイコンは画像をアップロードして変更できます。", en:"Relationships between bots, links, tasks, scripts, access and usage history. Upload an image to change the icon next to each item name."},
 erHint:{ja:"アイコンをクリックすると、その項目のアイコン画像を変更できます。", en:"Click an icon to change the image for that item."},
-skillsSub:{ja:"スキルを選ぶと、右側に詳しい内容が表示されます。編集では、スキルの文章そのものを直接書き換えられます。", en:"Select a skill to see its details on the right. When editing, you rewrite the skill's text directly."},
+skillsSub:{ja:"スキルのカードを押すと詳細が開き、もう一度押すと閉じます。デフォルトスキルは見るだけです（無効化・編集・保存はできません）。", en:"Tap a skill card to open its details; tap it again to close. Default skills are view-only (they cannot be disabled, edited, or saved)."},
 backToGraph:{ja:"← 図に戻る", en:"← Back to diagram"},
 addSkillManual:{ja:"＋ 手動追加", en:"＋ Add manually"},
 addSkillExt:{ja:"↓ GitHubなどから追加", en:"↓ Add from GitHub etc."},
@@ -3886,8 +4354,8 @@ languageLabel:{ja:"言語 / Language", en:"Language"},
 languageHint:{ja:"画面に表示される言葉を切り替えます。入力したデータ（チーム名やBot名など）は翻訳されません。", en:"Switches the language used on screen. Data you entered (team names, bot names, etc.) is not translated."},
 dataSaveLabel:{ja:"データの保存", en:"Save data"},
 dataLoadLabel:{ja:"データの読み込み", en:"Load data"},
-saveDataDesc:{ja:"別の端末やブラウザ用に設定データを出力し保存します。", en:"Export and save your settings data to use on another device or browser."},
-loadDataDesc:{ja:"保存した設定データを読み込みます。", en:"Load settings data that you saved."},
+saveDataDesc:{ja:"別の端末やブラウザ用に本ツールの設定データを出力し保存します。", en:"Export and save this tool's settings data to use on another device or browser."},
+loadDataDesc:{ja:"保存した本ツールの設定データを読み込みます。", en:"Load this tool's settings data that you saved."},
 versionCheckTitle:{ja:"バージョン確認", en:"Version"},
 versionCurrentLabel:{ja:"現在のバージョン", en:"Current version"},
 versionCheckDesc:{ja:"このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。", en:"This is the version of this tool. You can check whether a newer version is available on the GitHub releases page. If you use the tool via its URL, reopening it gives you the latest version. If you downloaded the file, download the latest file and replace the old one."},
@@ -4023,6 +4491,10 @@ skManualLabel:{ja:"手動追加スキル", en:"Manually added skill"},
 skDisabledSuffix:{ja:" ・ 無効化中", en:" / Disabled"},
 skAllTitle:{ja:"すべてのスキルを見る", en:"View all skills"},
 skAllSub:{ja:"手動で作成 / GitHubから取り込み", en:"Created manually / imported from GitHub"},
+skAllCurrent:{ja:"いま全てのスキルを表示しています", en:"Showing all skills now"},
+skDefaultLabel:{ja:"デフォルトスキル", en:"Default skill"},
+skViewOnly:{ja:"このスキルはツール付属のデフォルトスキルです。見るだけで、無効化・編集・保存はできません。", en:"This is a built-in default skill. It is view-only: it cannot be disabled, edited, or saved."},
+skCodeLabel:{ja:"SKILL.mdの中身", en:"SKILL.md contents"},
 skSelectPrompt:{ja:"左の一覧からスキルを選んでください。", en:"Select a skill from the list on the left."},
 skExtAdded:{ja:"GitHubなど外部から追加されたスキル", en:"Skill added from an external source such as GitHub"},
 skWarnLinkTxt:{ja:"警告を見る", en:"View warning"},
