@@ -151,7 +151,7 @@ a{color:var(--cyan)}
 .notebox{border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:12px; font-size:13px}
 .notebox .t{font-weight:700; margin-bottom:4px}
 /* org chart */
-.org-wrap{overflow:hidden; padding:8px 4px 4px}
+.org-wrap{position:relative; overflow:hidden; padding:52px 4px 6px}
 .org-tree{display:flex; flex-direction:column; align-items:center; gap:0; width:100%}
 .org-level{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; width:100%}
 .org-conn{width:2px; height:26px; background:var(--yellow); flex:none}
@@ -163,6 +163,20 @@ a{color:var(--cyan)}
 .org-card .nname{font-weight:800; margin-top:4px; font-size:14px; word-break:break-word; line-height:1.4}
 .org-card .nrole{color:var(--muted); font-size:11.5px; word-break:break-word; line-height:1.45}
 .org-card .ndesc{color:var(--muted2); font-size:11px; word-break:break-word; line-height:1.45}
+/* ===== 人事移動モード（組織図） ===== */
+.org-move-btn{position:absolute; top:8px; right:8px; z-index:20; box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.org-move-hint{position:absolute; top:17px; left:10px; z-index:20; font-size:12px; font-weight:700; color:var(--cyan); display:none; max-width:52%; line-height:1.4}
+.org-wrap.moving .org-move-hint{display:block}
+.org-tier-label{font-size:11.5px; font-weight:800; color:var(--cyan); background:rgba(56,189,248,.10); border:1px solid var(--line2); border-radius:99px; padding:2px 12px; margin:8px auto 0}
+.org-tree.moving .org-card{animation:orgJiggle .24s ease-in-out infinite alternate; cursor:grab; touch-action:none}
+.org-tree.moving .org-level:nth-of-type(odd) .org-card{animation-delay:.12s}
+@keyframes orgJiggle{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+.org-card.dragging{position:fixed; z-index:80; margin:0; animation:none !important; pointer-events:none; box-shadow:0 18px 40px rgba(0,0,0,.55); opacity:.96}
+.org-level.drop-target{background:rgba(56,189,248,.13); border-radius:14px; box-shadow:inset 0 0 0 2px var(--cyan)}
+.org-dropzone{width:min(420px,92%); margin:4px auto; padding:16px 10px; border:2px dashed var(--line); border-radius:14px; color:var(--muted); font-size:12.5px; font-weight:700; text-align:center}
+.org-dropzone.drop-target{border-color:var(--cyan); color:var(--cyan); background:rgba(56,189,248,.13)}
+.org-drop-label{position:fixed; z-index:90; transform:translate(-50%,0); background:var(--cyan2); color:#fff; font-weight:800; font-size:12.5px; padding:5px 14px; border-radius:99px; pointer-events:none; display:none; box-shadow:0 8px 24px rgba(0,0,0,.5); white-space:nowrap}
+@media (prefers-reduced-motion: reduce){ .org-tree.moving .org-card{animation:none} }
 @media(max-width:600px){
   .org-card{flex-basis:calc(50% - 10px); max-width:calc(50% - 7px); min-width:0}
   .org-level{gap:10px}
@@ -623,9 +637,13 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
     <!-- Org view -->
     <div id="viewOrg" hidden>
       <h2 data-i18n="orgTitle">現在の組織図</h2>
-      <p class="sub" data-i18n="orgSub">確認した時点の参加者・役割・繋がりと、各Botの中身を反映します（<span id="orgStamp">未確認</span>時点）</p>
-      <div class="org-wrap"><div class="org-tree" id="orgTree"></div></div>
-      <p class="hint" data-i18n="orgHint">カードを押すと右側にそのBotの詳細が表示されます。組織図は相関図のやり取りの線（統括役を中心とする関係）から自動で組み立てます。</p>
+      <p class="sub" data-i18n="orgSub">確認した時点の参加者・役割・階層と、各Botの中身を反映します（<span id="orgStamp">未確認</span>時点）</p>
+      <div class="org-wrap" id="orgWrap">
+        <span class="org-move-hint" data-i18n="orgMoveHintText">ドラッグで階層を移動できます</span>
+        <button class="btn primary org-move-btn" id="btnOrgMove">人事移動</button>
+        <div class="org-tree" id="orgTree"></div>
+      </div>
+      <p class="hint" data-i18n="orgHint">カードを押すと右側にそのBotの詳細が表示されます。階層は種類と役割のキーワードから自動で振り分けられますが、『人事移動』ボタンでドラッグして自由に変えられます。手動で決めた階層は自動判定より優先され、保存されます。</p>
     </div>
 
     <!-- ER view -->
@@ -981,7 +999,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     </div>
     <!-- バージョン番号はスクリプト先頭の APP_VERSION が正本。ここは表示用で、開いた時に APP_VERSION で上書きされる -->
     <div class="field"><label data-i18n="versionCheckTitle">バージョン確認</label>
-      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.0.3</span></div>
+      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.1.0</span></div>
       <p class="hint" data-i18n="versionCheckDesc">このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。</p>
       <a class="btn app-version-link" id="appReleasesLink" href="https://github.com/avarice001/grok-bot-team-tsukuuru/releases" target="_blank" rel="noopener noreferrer" data-i18n="versionReleasesLink">GitHubのリリースページを開く ↗</a>
     </div>
@@ -1028,7 +1046,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     <div class="manual-sec"><h4 data-i18n="manSecH2">相関図</h4><p data-i18n="manSecP2">Bot同士の関係を表す図です。Botはドラッグで動かせます。Botを押すと、右側にそのBotの詳しい情報が出ます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH3">やり取りの線</h4><p data-i18n="manSecP3">誰が誰に指示・報告・受け渡しをするかを表す線です。Botをクリックして選び、『やり取りの線』ボタンから線の設定が開きます。線の色と太さは、やり取りの量を表します。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH4">チーム一覧・ボット一覧</h4><p data-i18n="manSecP4">図の左上の丸ボタンがチーム一覧、右上がボット一覧です。もう一度押すと閉じます。チーム名を押すと、そのチームの設計図に切り替わります。各チームの右にある歯車を押すと、そのチームの設定（名前・要約・目的・ルール）が開きます。ボット一覧では未配属のBotも見られて、プロフィールを開いたり配属したりできます。</p></div>
-    <div class="manual-sec"><h4 data-i18n="manSecH5">組織図・ER図</h4><p data-i18n="manSecP5">組織図は上下関係、ER図はデータ同士の関係を表す図です。どちらも相関図の内容から自動で組み立てられます。</p></div>
+    <div class="manual-sec"><h4 data-i18n="manSecH5">組織図・ER図</h4><p data-i18n="manSecP5">組織図は上下関係を表す図です。階層は種類と役割から自動で振り分けられますが、『人事移動』ボタンでカードをドラッグして階層を変えることもでき、手動で決めた階層が優先されます。ER図はデータ同士の関係を表す図で、相関図の内容から自動で組み立てられます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH6">スキル</h4><p data-i18n="manSecP6">Botの作業手順書です。選ぶと中身が見られて、文章を直接編集できます。外から追加したスキルには、追加の前に注意の確認が出ます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH7">実行中スクリプト</h4><p data-i18n="manSecP7">各Botが抱えているスクリプトの一覧です。選ぶと中身と要約が見られます。ここでは内容の確認ができます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH8">確認（黒い子）</h4><p data-i18n="manSecP8">図の中を動き回る黒い子です。押すと吹き出しが出て、ツールのバージョンと今のチームの要約（Botの数・線の数・スキル数・役割が未設定のBot・線が無いBot・最後に出力した設計図・トークン目安）と、ツールの更新の有無を知らせます。吹き出しは4秒で消えます。Botに触れると、プルプル／ふわふわ／モコモコの質感が変わります。</p></div>
@@ -1046,7 +1064,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 <script>
 "use strict";
 /* ================= App version (ツールのバージョンはここだけを変更する) ================= */
-var APP_VERSION = "1.0.3";
+var APP_VERSION = "1.1.0";
 var APP_RELEASES_URL = "https://github.com/avarice001/grok-bot-team-tsukuuru/releases";
 function applyAppVersion(){
   var v=document.getElementById("appVersionText"); if(v) v.textContent="v"+APP_VERSION;
@@ -1568,13 +1586,102 @@ function handleLinkGesture(id){
 }
 
 /* ================= Org chart ================= */
+/* 人事移動モード：ボタンで入り、カードが揺れてドラッグで階層を動かせる。
+   手動で決めた階層は bot.orgTier に保存し、自動判定より優先する。 */
+var orgMoveMode=false, orgMoveDirty=false;
+var ORG_TIER_COUNT=4;
+function orgAutoTier(b){
+  if(b.id==="master" || b.kind==="person") return 0;
+  if(b.id==="director" || /指示|統括|まとめ|監督|director|lead/i.test((b.role||"")+" "+(b.name||""))) return 1;
+  if(b.kind==="grok") return 2;
+  return 3;
+}
+function orgTierOf(b){
+  if(typeof b.orgTier==="number" && b.orgTier>=0 && b.orgTier<ORG_TIER_COUNT) return b.orgTier;
+  return orgAutoTier(b);
+}
+function updateOrgMoveUI(){
+  var btn=document.getElementById("btnOrgMove"); if(!btn) return;
+  var done = orgMoveMode && orgMoveDirty;
+  btn.textContent = done ? t_("orgMoveDone") : t_("orgMove");
+  btn.classList.toggle("gold", done);
+  btn.classList.toggle("primary", !done);
+  var wrap=document.getElementById("orgWrap"); if(wrap) wrap.classList.toggle("moving", orgMoveMode);
+}
+var orgDropLabelEl=null;
+function showOrgDropLabel(x, y, tier){
+  if(!orgDropLabelEl){ orgDropLabelEl=document.createElement("div"); orgDropLabelEl.className="org-drop-label"; document.body.appendChild(orgDropLabelEl); }
+  orgDropLabelEl.textContent=t_("orgDropTo")+t_("orgTier"+tier);
+  orgDropLabelEl.style.left=x+"px"; orgDropLabelEl.style.top=Math.max(6, y-46)+"px";
+  orgDropLabelEl.style.display="block";
+}
+function hideOrgDropLabel(){ if(orgDropLabelEl) orgDropLabelEl.style.display="none"; }
+function orgTierAtY(y, fallback){
+  var els=document.querySelectorAll("#orgTree [data-tier]");
+  var best=fallback, bestDist=Infinity;
+  els.forEach(function(el){
+    var r=el.getBoundingClientRect();
+    var d = y<r.top ? r.top-y : (y>r.bottom ? y-r.bottom : 0);
+    if(d<bestDist){ bestDist=d; best=parseInt(el.getAttribute("data-tier"),10); }
+  });
+  return best;
+}
+function hiOrgTier(t){
+  document.querySelectorAll("#orgTree [data-tier]").forEach(function(el){
+    el.classList.toggle("drop-target", parseInt(el.getAttribute("data-tier"),10)===t);
+  });
+}
+function clearOrgDropHi(){ document.querySelectorAll("#orgTree .drop-target").forEach(function(el){ el.classList.remove("drop-target"); }); }
+function attachOrgDrag(el, b){
+  el.addEventListener("pointerdown", function(ev){
+    if(!orgMoveMode) return;
+    if(typeof ev.button==="number" && ev.button>0) return;
+    ev.preventDefault();
+    var startX=ev.clientX, startY=ev.clientY, dragging=false;
+    var rect=el.getBoundingClientRect();
+    var curTier=orgTierOf(b), targetTier=curTier;
+    function move(e){
+      var dx=e.clientX-startX, dy=e.clientY-startY;
+      if(!dragging && Math.hypot(dx,dy)>6){
+        dragging=true;
+        el.classList.add("dragging");
+        el.style.width=rect.width+"px"; el.style.height=rect.height+"px";
+        el.style.left=rect.left+"px"; el.style.top=rect.top+"px";
+      }
+      if(!dragging) return;
+      el.style.left=(rect.left+dx)+"px"; el.style.top=(rect.top+dy)+"px";
+      targetTier=orgTierAtY(e.clientY, curTier);
+      hiOrgTier(targetTier);
+      showOrgDropLabel(e.clientX, e.clientY, targetTier);
+    }
+    function end(commit){
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+      document.removeEventListener("pointercancel", cancel);
+      hideOrgDropLabel(); clearOrgDropHi();
+      if(!dragging) return;
+      if(commit && targetTier!==curTier){
+        b.orgTier=targetTier; orgMoveDirty=true; save();
+        if(navigator.vibrate) navigator.vibrate(20);
+      }
+      renderOrg();
+    }
+    function up(){ end(true); }
+    function cancel(){ end(false); }
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up);
+    document.addEventListener("pointercancel", cancel);
+  });
+}
 function renderOrg(){
   document.getElementById("orgStamp").textContent = state.syncAt || t_("notSynced");
   var tree=document.getElementById("orgTree"); tree.innerHTML="";
+  tree.classList.toggle("moving", orgMoveMode);
   function card(b, desc){
     var d=document.createElement("div"); d.className="org-card";
     d.innerHTML='<div class="avatar" style="background:'+esc(b.color)+'">'+avatarImgHTML(b)+'</div><div class="nname">'+esc(b.name)+'</div><div class="nrole">'+esc(b.role)+'</div><div class="ndesc">'+esc(desc||b.detail||"")+'</div>';
-    d.addEventListener("click", function(){ state.selectedBot=b.id; state.selectedLink=null; save(); renderDetail(); document.querySelectorAll(".org-card").forEach(function(c){c.style.outline="";}); d.style.outline="2px solid var(--cyan)"; d.style.borderRadius="14px"; });
+    d.addEventListener("click", function(){ if(orgMoveMode) return; state.selectedBot=b.id; state.selectedLink=null; save(); renderDetail(); document.querySelectorAll(".org-card").forEach(function(c){c.style.outline="";}); d.style.outline="2px solid var(--cyan)"; d.style.borderRadius="14px"; });
+    attachOrgDrag(d, b);
     return d;
   }
   function level(bots, descs){
@@ -1583,21 +1690,21 @@ function renderOrg(){
     return lv;
   }
   function conn(short){ var c=document.createElement("div"); c.className="org-conn"+(short?" short":""); return c; }
-  /* 配属済みのBotだけを、階層ごとに集める（固定ID以外・他種別のBotも落とさない） */
+  /* 配属済みのBotだけを、階層ごとに集める（手動で決めた階層＝orgTier を自動判定より優先） */
   var assigned=state.bots.filter(function(b){return b.assigned;});
-  function isDirectorLike(b){ return b.id==="director" || /指示|統括|まとめ|監督|director|lead/i.test((b.role||"")+" "+(b.name||"")); }
-  var masters=assigned.filter(function(b){return b.id==="master" || b.kind==="person";});
-  var rest1=assigned.filter(function(b){return masters.indexOf(b)===-1;});
-  var directors=rest1.filter(isDirectorLike);
-  var rest2=rest1.filter(function(b){return directors.indexOf(b)===-1;});
-  var workers=rest2.filter(function(b){return b.kind==="grok";});
-  var others=rest2.filter(function(b){return b.kind!=="grok";});
+  var tiers=[[],[],[],[]];
+  assigned.forEach(function(b){ tiers[orgTierOf(b)].push(b); });
+  function descsFor(ti, bots){
+    if(ti===0) return bots.map(function(){return t_("orgDescMaster");});
+    if(ti===1) return bots.map(function(){return t_("orgDescDirector");});
+    return bots.map(function(b){return b.detail||"";});
+  }
   /* 1行に入れる数：スマホ幅では2、狭いタブレットでは3、それ以外は4。
      入り切らない分は行を分けるので、カード同士が重なったり潰れたりしない。 */
   var wrapEl=document.querySelector(".org-wrap");
   var wrapW=(wrapEl && wrapEl.clientWidth) || window.innerWidth || 800;
   var perRow= wrapW<560 ? 2 : (wrapW<900 ? 3 : 4);
-  function appendLevel(bots, descs, withBar){
+  function appendLevel(bots, descs, withBar, tier){
     if(!bots.length) return;
     for(var i=0;i<bots.length;i+=perRow){
       var chunk=bots.slice(i, i+perRow);
@@ -1607,17 +1714,31 @@ function renderOrg(){
       } else if(i>0){
         tree.appendChild(conn(true));
       }
-      tree.appendChild(level(chunk, chunkDescs));
+      var lvEl=level(chunk, chunkDescs);
+      lvEl.setAttribute("data-tier", tier);
+      tree.appendChild(lvEl);
     }
   }
   var shown=false;
-  if(masters.length){ appendLevel(masters, masters.map(function(){return t_("orgDescMaster");}), false); shown=true; }
-  if(directors.length){ if(shown) tree.appendChild(conn()); appendLevel(directors, directors.map(function(){return t_("orgDescDirector");}), false); shown=true; }
-  if(workers.length){ if(shown) tree.appendChild(conn()); appendLevel(workers, workers.map(function(b){return b.detail||"";}), true); shown=true; }
-  if(others.length){ if(shown) tree.appendChild(conn()); appendLevel(others, others.map(function(b){return b.detail||"";}), false); shown=true; }
-  if(!assigned.length){
+  tiers.forEach(function(tb, ti){
+    if(!tb.length && !orgMoveMode) return;
+    if(shown) tree.appendChild(conn());
+    shown=true;
+    if(orgMoveMode){
+      var lab=document.createElement("div"); lab.className="org-tier-label"; lab.textContent=t_("orgTier"+ti);
+      tree.appendChild(lab);
+    }
+    if(tb.length){
+      appendLevel(tb, descsFor(ti, tb), ti===2, ti);
+    } else {
+      var dz=document.createElement("div"); dz.className="org-dropzone"; dz.setAttribute("data-tier", ti); dz.textContent=t_("orgDropHere");
+      tree.appendChild(dz);
+    }
+  });
+  if(!assigned.length && !orgMoveMode){
     var empty=document.createElement("div"); empty.className="list-empty"; empty.style.textAlign="center"; empty.textContent=t_("noBotsList"); tree.appendChild(empty);
   }
+  updateOrgMoveUI();
 }
 
 /* ================= ER diagram ================= */
@@ -1772,6 +1893,7 @@ function bindDrows(root){ root.querySelectorAll(".drow").forEach(function(r){ r.
 /* ================= Views ================= */
 function setView(v){
   state.view=v; save();
+  if(v!=="org" && orgMoveMode){ orgMoveMode=false; orgMoveDirty=false; hideOrgDropLabel(); clearOrgDropHi(); }
   document.getElementById("viewGraph").hidden = v!=="graph";
   document.getElementById("viewOrg").hidden = v!=="org";
   document.getElementById("viewER").hidden = v!=="er";
@@ -1790,6 +1912,12 @@ function setView(v){
 }
 document.getElementById("btnGraph").addEventListener("click", function(){ setView("graph"); });
 document.getElementById("btnOrg").addEventListener("click", function(){ setView("org"); });
+/* 人事移動ボタン：押すと移動モード（揺れ＋ドラッグ）。Botを動かすと「人事移動完了」に変わり、押すとモードを終えて「人事移動」に戻る */
+document.getElementById("btnOrgMove").addEventListener("click", function(){
+  if(!orgMoveMode){ orgMoveMode=true; orgMoveDirty=false; }
+  else { orgMoveMode=false; orgMoveDirty=false; hideOrgDropLabel(); clearOrgDropHi(); }
+  renderOrg();
+});
 document.getElementById("btnER").addEventListener("click", function(){ setView("er"); });
 document.getElementById("btnSkillsNav").addEventListener("click", function(){ openSkills(state.selectedBot); });
 document.getElementById("btnBackFromSkills").addEventListener("click", function(){ setView("graph"); });
@@ -2589,7 +2717,7 @@ document.getElementById("btnScriptsClose").addEventListener("click", function(){
 function designSnapshot(){
   return JSON.stringify({
     team: state.team,
-    bots: state.bots.map(function(b){return {id:b.id,name:b.name,kind:b.kind,role:b.role,detail:b.detail,rules:b.rules,forbidden:b.forbidden,routine:b.routine,task:b.task,access:b.access,accessFrom:b.accessFrom,scripts:b.scripts,token:b.token,assigned:b.assigned,x:Math.round(b.x),y:Math.round(b.y),skills:b.skills};}),
+    bots: state.bots.map(function(b){return {id:b.id,name:b.name,kind:b.kind,role:b.role,detail:b.detail,rules:b.rules,forbidden:b.forbidden,routine:b.routine,task:b.task,access:b.access,accessFrom:b.accessFrom,scripts:b.scripts,token:b.token,assigned:b.assigned,orgTier:(typeof b.orgTier==="number"?b.orgTier:null),x:Math.round(b.x),y:Math.round(b.y),skills:b.skills};}),
     links: state.links,
     skills: state.skills.map(function(s){return {id:s.id,name:s.name,source:s.source,enabled:s.enabled,owner:s.owner,summary:skillSummary(s),scene:s.scene,steps:s.steps,access:s.access,scripts:s.scripts,verify:s.verify,forbidden:s.forbidden,token:s.token,origin:s.origin,code:s.code};})
   });
@@ -2611,6 +2739,7 @@ function evalVersionChange(){
     if(o.role!==b.role){ changes.push(b.name+"の役割を変更："+(o.role||"—")+" → "+(b.role||"—")); roleChanged=true; }
     if(o.name!==b.name){ changes.push("Bot名を変更："+o.name+" → "+b.name); roleChanged=true; }
     if(o.assigned!==b.assigned){ changes.push(b.name+"を"+(b.assigned?"チームに配属":"未配属へ移動")); roleChanged=true; }
+    if((o.orgTier==null?null:o.orgTier)!==(b.orgTier==null?null:b.orgTier)){ changes.push(b.name+"の組織図の階層を変更"); roleChanged=true; }
     if(o.rules!==b.rules||o.task!==b.task||o.scripts!==b.scripts||o.routine!==b.routine||o.forbidden!==b.forbidden) textChanged=true;
     if(o.x!==b.x||o.y!==b.y) textChanged=true;
   });
@@ -2932,8 +3061,8 @@ volMid:{ja:"<span class=\"sw\" style=\"background:var(--yellow)\"></span>中く�
 volHigh:{ja:"<span class=\"sw\" style=\"background:var(--red)\"></span>多い", en:"<span class=\"sw\" style=\"background:var(--red)\"></span>High"},
 connectHint:{ja:"やり取りの線の作成：Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。線をクリックしても同じ設定画面で編集できます", en:"To create a link: click a bot to select it, then press the Links button to open link settings. Clicking an existing line opens the same settings for editing."},
 orgTitle:{ja:"現在の組織図", en:"Current Org Chart"},
-orgSub:{ja:"確認した時点の参加者・役割・繋がりと、各Botの中身を反映します（<span id=\"orgStamp\">未確認</span>時点）", en:"Shows the members, roles, connections, and each bot's details as of the last check (as of <span id=\"orgStamp\">Not checked</span>)"},
-orgHint:{ja:"カードを押すと右側にそのBotの詳細が表示されます。組織図は相関図のやり取りの線（統括役を中心とする関係）から自動で組み立てます。", en:"Tap a card to see that bot's details on the right. The org chart is built automatically from the links in the diagram, centered on the coordinating role."},
+orgSub:{ja:"確認した時点の参加者・役割・階層と、各Botの中身を反映します（<span id=\"orgStamp\">未確認</span>時点）", en:"Shows the members, roles, levels, and each bot's details as of the last check (as of <span id=\"orgStamp\">Not checked</span>)"},
+orgHint:{ja:"カードを押すと右側にそのBotの詳細が表示されます。階層は種類と役割のキーワードから自動で振り分けられますが、『人事移動』ボタンでドラッグして自由に変えられます。手動で決めた階層は自動判定より優先され、保存されます。", en:"Tap a card to see that bot's details on the right. Levels are assigned automatically from each bot's type and role keywords, but you can rearrange them freely by dragging with the Personnel Move button. A level you set manually takes priority over the automatic assignment and is saved."},
 erTitle:{ja:"ER図", en:"ER Diagram"},
 erSub:{ja:"Bot・やり取りの線・タスク・スクリプト・アクセス・使用履歴の関係。各項目名の横のアイコンは画像をアップロードして変更できます。", en:"Relationships between bots, links, tasks, scripts, access and usage history. Upload an image to change the icon next to each item name."},
 erHint:{ja:"アイコンをクリックすると、その項目のアイコン画像を変更できます。", en:"Click an icon to change the image for that item."},
@@ -3104,7 +3233,7 @@ manSecP3:{ja:"誰が誰に指示・報告・受け渡しをするかを表す線
 manSecH4:{ja:"チーム一覧・ボット一覧", en:"Team list & bot list"},
 manSecP4:{ja:"図の左上の丸ボタンがチーム一覧、右上がボット一覧です。もう一度押すと閉じます。チーム名を押すと、そのチームの設計図に切り替わります。各チームの右にある歯車を押すと、そのチームの設定（名前・要約・目的・ルール）が開きます。ボット一覧では未配属のBotも見られて、プロフィールを開いたり配属したりできます。", en:"The round button at the top-left of the diagram opens the team list; top-right opens the bot list. Press again to close. Tap a team name to switch the diagram to that team. Tap the gear on the right of a team to open that team's settings (name, summary, purpose, rules). The bot list also shows unassigned bots; you can open their profiles or assign them."},
 manSecH5:{ja:"組織図・ER図", en:"Org chart & ER diagram"},
-manSecP5:{ja:"組織図は上下関係、ER図はデータ同士の関係を表す図です。どちらも相関図の内容から自動で組み立てられます。", en:"The org chart shows hierarchy; the ER diagram shows relationships between data. Both are built automatically from the diagram."},
+manSecP5:{ja:"組織図は上下関係を表す図です。階層は種類と役割から自動で振り分けられますが、『人事移動』ボタンでカードをドラッグして階層を変えることもでき、手動で決めた階層が優先されます。ER図はデータ同士の関係を表す図で、相関図の内容から自動で組み立てられます。", en:"The org chart shows hierarchy. Levels are assigned automatically from each bot's type and role, but you can also drag cards to a different level with the Personnel Move button; a level you set manually takes priority. The ER diagram shows relationships between data and is built automatically from the diagram."},
 manSecH6:{ja:"スキル", en:"Skills"},
 manSecP6:{ja:"Botの作業手順書です。選ぶと中身が見られて、文章を直接編集できます。外部のスキルは、URL・ファイル・貼り付け・一覧から追加できます。追加する前に、注意の確認が出ます。", en:"Work procedure documents for bots. Select one to view it and edit its text directly. External skills can be added from a URL, a file, pasted text, or the list. Before one is added, a confirmation about the risks appears."},
 manSecH7:{ja:"実行中スクリプト", en:"Running scripts"},
@@ -3282,6 +3411,15 @@ stateAssigned:{ja:"配属中", en:"Assigned"},
 stateUnassigned:{ja:"未配属", en:"Unassigned"},
 orgDescMaster:{ja:"方針・承認", en:"Direction and approval"},
 orgDescDirector:{ja:"工程・判定・報告", en:"Process, decisions, and reports"},
+orgMove:{ja:"人事移動", en:"Personnel Move"},
+orgMoveDone:{ja:"人事移動完了", en:"Finish Move"},
+orgMoveHintText:{ja:"ドラッグで階層を移動できます", en:"Drag cards to move them to another level"},
+orgTier0:{ja:"本人", en:"Person"},
+orgTier1:{ja:"統括", en:"Coordinators"},
+orgTier2:{ja:"Grok Bot", en:"Grok Bots"},
+orgTier3:{ja:"その他", en:"Others"},
+orgDropTo:{ja:"移動先：", en:"Move to: "},
+orgDropHere:{ja:"（この階層は空です）", en:"(This level is empty)"},
 scrNone:{ja:"スクリプトはまだ登録されていません。各Botのプロフィールにスクリプトを書くと、ここに集まります。", en:"No scripts registered yet. Write scripts in each bot's profile and they will be collected here."},
 scrRunning:{ja:"実行中", en:"Running"},
 scrOwner:{ja:"担当：", en:"Owner: "},
