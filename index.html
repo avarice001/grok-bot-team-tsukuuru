@@ -276,8 +276,8 @@ html.is-mac .modal-x{right:auto; left:12px}
   .org-tree{min-width:0}
 }
 /* ===== amoeba sync character (確認) ===== */
-.amoeba{position:absolute; width:104px; margin-left:-52px; margin-top:-46px; z-index:2; text-align:center; cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none}
-.amoeba .amoeba-body{width:84px; height:76px; margin:0 auto; position:relative; filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.amoeba{position:absolute; width:52px; margin-left:-26px; margin-top:-26px; z-index:2; text-align:center; cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none}
+.amoeba .amoeba-body{width:42px; height:38px; margin:0 auto; position:relative; filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .amoeba svg{width:100%; height:100%; display:block; overflow:visible}
 .amoeba .blob{fill:#0a0e15; stroke:#e8eef7; stroke-width:2.5; transition:fill .45s, stroke .45s}
 .amoeba .face-bar{fill:#fff}
@@ -292,8 +292,8 @@ html.is-mac .modal-x{right:auto; left:12px}
 .amoeba.changing .eyes-normal,.amoeba.sulk .eyes-normal{display:none}
 .amoeba.changing .eyes-squeeze{display:block}
 .amoeba.sulk .eyes-sulk{display:block}
-.amoeba .amoeba-label{font-size:11.5px; font-weight:800; color:#eaf3ff; text-shadow:0 2px 6px #000; margin-top:1px; white-space:nowrap; pointer-events:none}
-.amoeba .amoeba-sub{font-size:10.5px; color:#9fc3e8; text-shadow:0 2px 6px #000; white-space:normal; line-height:1.3; pointer-events:none}
+.amoeba .amoeba-label{font-size:10.5px; font-weight:800; color:#eaf3ff; text-shadow:0 2px 6px #000; margin-top:1px; white-space:nowrap; pointer-events:none}
+.amoeba .amoeba-sub{font-size:9.5px; color:#9fc3e8; text-shadow:0 2px 6px #000; white-space:normal; line-height:1.3; pointer-events:none}
 /* プルプル：弾んで伸び縮み */
 .amoeba.tex-puru .amoeba-body{animation:amoPuru 1.15s ease-in-out infinite}
 @keyframes amoPuru{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-7px) scale(.94,1.07)}55%{transform:translateY(1px) scale(1.08,.9)}75%{transform:translateY(-3px) scale(.98,1.03)}}
@@ -320,6 +320,9 @@ html.is-mac .modal-x{right:auto; left:12px}
 .amoeba.sulk .amoeba-body{animation:amoSulk 2.6s ease-in-out infinite}
 @keyframes amoSulk{0%,100%{transform:translateY(2px) scale(1.02,.92)}50%{transform:translateY(3.5px) scale(1.03,.9)}}
 .amoeba.sulk .amoeba-label,.amoeba.sulk .amoeba-sub{color:#8ea6c2}
+/* 「止める」を選んだ時は、歩行だけでなくプルプル等の質感アニメーションもすべて止める */
+html.stop-motion .amoeba .amoeba-body{animation:none !important}
+html.stop-motion .amoeba .ring{animation:none !important}
 @media (prefers-reduced-motion: reduce){
   html:not(.force-motion) .amoeba .amoeba-body{animation:none !important}
   .check-popup{animation:none !important}
@@ -571,10 +574,10 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
   .btn.primary.export-fab{background:transparent; border-color:transparent; box-shadow:none}
   .export-fab::before{content:""; position:absolute; left:50%; top:50%; width:30px; height:30px; transform:translate(-50%,-50%); border-radius:50%; background:var(--cyan2); border:1.5px solid #38bdf8; box-shadow:0 8px 20px rgba(0,0,0,.5), 0 0 12px rgba(56,189,248,.35)}
   .export-fab::after{content:"⤓"; font-size:15px; line-height:1; font-weight:900; color:#fff; position:relative}
-  /* --- 子たち（確認・説明書・分析）：スマホでも押せる大きさを保つ --- */
-  .amoeba{width:112px; margin-left:-56px; z-index:6}
-  .amoeba .amoeba-body{width:92px; height:84px}
-  .amoeba .amoeba-label{font-size:12.5px}
+  /* --- 子たち（確認・説明・分析）：見た目は半分でも、タップ領域は44px以上を保つ --- */
+  .amoeba{width:56px; margin-left:-28px; margin-top:-29px; z-index:6; min-height:48px}
+  .amoeba .amoeba-body{width:46px; height:42px}
+  .amoeba .amoeba-label{font-size:11px}
   /* --- ポップアップ：画面に収め、中身はウィンドウ内でスクロール --- */
   .overlay{z-index:90; padding:10px; align-items:center}
   .modal{max-height:calc(100dvh - 118px); width:100%; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
@@ -635,7 +638,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
     <!-- Graph view -->
     <div id="viewGraph">
       <h2 data-i18n="graphTitle">チーム相関図</h2>
-      <p class="sub" data-i18n="graphSub">線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明書」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます。触れるとすぐ消えます）、色の子を押すと説明書が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明書の子は色も変わります）。</p>
+      <p class="sub" data-i18n="graphSub">線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます。触れるとすぐ消えます）、色の子を押すと説明が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明の子は色も変わります）。</p>
       <div class="searchrow">
         <input id="searchBot" type="search" data-i18n-ph="searchPh" placeholder="Bot名で検索" aria-label="Bot名で検索" style="flex:1 1 160px">
         <select id="filterKind" aria-label="種類で絞り込み">
@@ -686,7 +689,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
           </div>
           <div class="amoeba-label" data-i18n="syncChar">確認</div>
         </div>
-        <div class="amoeba manual tex-puru color-0" id="manualChar" role="button" tabindex="0" aria-label="説明書（押すと説明書が開きます。ドラッグで動かせます）" title="説明書 — 押すと説明書が開き、ドラッグで移動" style="left:24%;top:74%">
+        <div class="amoeba manual tex-puru color-0" id="manualChar" role="button" tabindex="0" aria-label="説明（押すと説明が開きます。ドラッグで動かせます）" title="説明 — 押すと説明が開き、ドラッグで移動" style="left:24%;top:74%">
           <div class="amoeba-body">
             <span class="ring"></span>
             <svg viewBox="0 0 100 90" aria-hidden="true">
@@ -707,7 +710,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
               </g>
             </svg>
           </div>
-          <div class="amoeba-label" data-i18n="manualChar">説明書</div>
+          <div class="amoeba-label" data-i18n="manualChar">説明</div>
         </div>
         <div class="amoeba analyze tex-puru color-0" id="analyzeChar" role="button" tabindex="0" aria-label="分析（押すと分析のポップアップが開きます。ドラッグで動かせます）" title="分析 — 押すと分析のポップアップが開き、ドラッグで移動" style="left:76%;top:58%">
           <div class="amoeba-body">
@@ -1113,11 +1116,11 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     </div>
     <div class="field"><label data-i18n="charMotionLabel">子の動き</label>
       <div class="lang-switch" style="margin-top:0" role="group" aria-label="子の動き / Character motion"><button type="button" class="lang-btn" id="cmAuto" data-i18n="charMotionAuto">自動</button><button type="button" class="lang-btn" id="cmOn" data-i18n="charMotionOn">動かす</button><button type="button" class="lang-btn" id="cmOff" data-i18n="charMotionOff">止める</button></div>
-      <p class="hint" data-i18n="charMotionHint">相関図の中を動き回る子（確認・説明書・分析）の動きです。「自動」は端末の視差軽減（アニメーションを減らす）設定に従います。「動かす」を選ぶと、視差軽減が有効でも子が動きます。「止める」を選ぶと常に止まります。</p>
+      <p class="hint" data-i18n="charMotionHint">相関図の中を動き回る子（確認・説明・分析）の動きです。既定は「動かす」で、パソコンでもスマホでも、端末の視差軽減（アニメーションを減らす）設定が有効でも最初から子が歩いてプルプルします。「自動」は視差軽減設定に従います。「止める」を選ぶと、歩行もプルプルも含めて常に止まります。</p>
     </div>
     <!-- バージョン番号はスクリプト先頭の APP_VERSION が正本。ここは表示用で、開いた時に APP_VERSION で上書きされる -->
     <div class="field"><label data-i18n="versionCheckTitle">バージョン確認</label>
-      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.3.0</span></div>
+      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.3.1</span></div>
       <p class="hint" data-i18n="versionCheckDesc">このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。</p>
       <a class="btn app-version-link" id="appReleasesLink" href="https://github.com/avarice001/grok-bot-team-tsukuuru/releases" target="_blank" rel="noopener noreferrer" data-i18n="versionReleasesLink">GitHubのリリースページを開く ↗</a>
     </div>
@@ -1146,9 +1149,9 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 </div>
 
 <!-- ===== 説明書 ===== -->
-<div class="overlay" id="manualOverlay" role="dialog" aria-modal="true" aria-label="説明書">
+<div class="overlay" id="manualOverlay" role="dialog" aria-modal="true" aria-label="説明">
   <div class="modal">
-    <h2 data-i18n="manualTitle">説明書</h2>
+    <h2 data-i18n="manualTitle">説明</h2>
     <div class="msub" data-i18n="manualSub">このツールの使い方を、項目ごとに短くまとめています。</div>
     <div class="manual-warn">
       <h3 data-i18n="manualWarnTitle">とりあえずこれだけは注意</h3>
@@ -1168,12 +1171,12 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     <div class="manual-sec"><h4 data-i18n="manSecH6">スキル</h4><p data-i18n="manSecP6">Botの作業手順書です。選ぶと中身が見られて、文章を直接編集できます。外から追加したスキルには、追加の前に注意の確認が出ます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH7">実行中スクリプト</h4><p data-i18n="manSecP7">各Botが抱えているスクリプトの一覧です。選ぶと中身と要約が見られます。ここでは内容の確認ができます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH8">確認（黒い子）</h4><p data-i18n="manSecP8">図の中を動き回る黒い子です。押すと吹き出しが出て、ツールのバージョンと今のチームの要約（Botの数・線の数・スキル数・役割が未設定のBot・線が無いBot・最後に出力した設計図・トークン目安）と、ツールの更新の有無を知らせます。吹き出しは4秒で消えます。Botに触れると、プルプル／ふわふわ／モコモコの質感が変わります。</p></div>
-    <div class="manual-sec"><h4 data-i18n="manSecH9">説明書（色のついた子）</h4><p data-i18n="manSecP9">この説明書を開く子です。黒い子と同じように動き回り、ドラッグでも動かせます。Botに触れると質感と一緒に色も変わります。</p></div>
+    <div class="manual-sec"><h4 data-i18n="manSecH9">説明（色のついた子）</h4><p data-i18n="manSecP9">この説明を開く子です。黒い子と同じように動き回り、ドラッグでも動かせます。Botに触れると質感と一緒に色も変わります。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH10">設計図を出力する</h4><p data-i18n="manSecP10">図の中の右下のボタンです。今の設計をファイルとして書き出します。前回との変更点とバージョンが自動で付きます。出力された設計図はBotに渡してください。渡されたBotが内容を確認して、設計図通りのチームを組み立てます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH11">データの保存と読み込み</h4><p data-i18n="manSecP11">データは基本、このブラウザに保存されます。別の端末やブラウザへ移す時は「データを端末に保存」でファイルに書き出し、移し先で「データを読み込む」から読み戻してください。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH12">ツールの設定とチーム設定</h4><p data-i18n="manSecP12">上の「設定」はツールの設定だけです（言語・色・データの保存と読み込み・初期化）。チーム名・要約・目的・ルールは、チーム一覧の「チームの設定」ボタンから開く「チーム設定」で編集できます（表示中のチームが対象です）。ツールの設定にある「初期状態に戻す」を押すと、空の初期状態に戻ります。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH13">分析（色のついた子）</h4><p data-i18n="manSecP13">Grok Botに今のチームを調べてもらうための子です。押すと分析のポップアップが開きます。ポップアップから指示書ファイルを出力してGrok Botへ渡し、返ってきた返事ファイルを入れると、差分を確認してから図に反映できます。2回目からは変わった分だけを送るので、トークンの負担が小さくなります。このツールからGrok Botへ直接アクセスはできないので、受け渡しはファイルで行います。</p></div>
-    <div class="manual-sec"><h4 data-i18n="manSecH14">子の動きの設定</h4><p data-i18n="manSecP14">設定の「子の動き」で、図の中の子（確認・説明書・分析）の動きを切り替えられます。「自動」は端末の視差軽減設定に従い、「動かす」は視差軽減が有効でも動かし、「止める」は常に止めます。子が止まったまま動かない時は、「動かす」を選んでください。</p></div>
+    <div class="manual-sec"><h4 data-i18n="manSecH14">子の動きの設定</h4><p data-i18n="manSecP14">設定の「子の動き」で、図の中の子（確認・説明・分析）の動きを切り替えられます。既定は「動かす」で、端末の視差軽減設定が有効でも最初から動きます。「自動」は視差軽減設定に従い、「止める」は歩行もプルプルも含めて常に止めます。自分で「自動」や「止める」を選んだ場合は、その選択が優先されます。</p></div>
     <div class="btnrow"><button class="btn primary" id="btnManualClose" data-i18n="close">閉じる</button></div>
   </div>
 </div>
@@ -1215,7 +1218,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 <script>
 "use strict";
 /* ================= App version (ツールのバージョンはここだけを変更する) ================= */
-var APP_VERSION = "1.3.0";
+var APP_VERSION = "1.3.1";
 var APP_RELEASES_URL = "https://github.com/avarice001/grok-bot-team-tsukuuru/releases";
 function applyAppVersion(){
   var v=document.getElementById("appVersionText"); if(v) v.textContent="v"+APP_VERSION;
@@ -1699,7 +1702,8 @@ function defaultState(){
     manualChar:{x:24, y:74, tex:"puru", color:0},
     analyzeChar:{x:76, y:58, tex:"puru", color:0},
     analysis:null,
-    charMotion:"auto",
+    charMotion:"on",
+    charMotionSet:false,
     defaultsSeeded:true,
     team:{ name:"", summary:"", purpose:"", rules:"", members:"Bot 0" },
     bots:[],
@@ -1714,6 +1718,9 @@ var state;
 try{ var raw = localStorage.getItem(LS_KEY); state = raw ? JSON.parse(raw) : defaultState(); if(!state.bots) state = defaultState(); }
 catch(e){ state = defaultState(); }
 if(!state.lang) state.lang="ja";
+/* 子の動き：既定は「動かす」。自分で選んだことが無い保存データ（旧既定の「自動」を含む）は「動かす」に寄せる。
+   ただし旧版でも「止める」は既定では無かったので、明示的に選ばれたものとして尊重する。一度選べば charMotionSet が立ち、その選択が優先される */
+if(!state.charMotionSet && state.charMotion!=="off"){ state.charMotion="on"; }
 ensureTeams();
 /* 既存データへのデフォルトスキル投入は一度だけ（ユーザーが削除した場合は戻さない） */
 if(!state.defaultsSeeded){
@@ -3497,9 +3504,9 @@ var amo={ x:(state.amoeba&&state.amoeba.x)||58, y:(state.amoeba&&state.amoeba.y)
 var _rmq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 var reducedMotion = _rmq ? _rmq.matches : false;
 if(_rmq && _rmq.addEventListener) _rmq.addEventListener("change", function(e){ reducedMotion=e.matches; });
-/* 子の動き設定：auto＝端末の視差軽減設定に従う／on＝視差軽減が有効でも動かす／off＝常に止める */
+/* 子の動き設定：既定は on（動かす）／auto＝端末の視差軽減設定に従う／on＝視差軽減が有効でも動かす／off＝常に止める（プルプルも止まる） */
 function motionReduced(){
-  var m=(typeof state!=="undefined" && state && state.charMotion) || "auto";
+  var m=(typeof state!=="undefined" && state && state.charMotion) || "on";
   if(m==="on") return false;
   if(m==="off") return true;
   return reducedMotion;
@@ -4080,15 +4087,16 @@ document.getElementById("btnAnaApply").addEventListener("click", function(){
 
 /* ================= 子の動き設定（設定画面の切り替え） ================= */
 function applyCharMotion(){
-  var m=(typeof state!=="undefined" && state && state.charMotion) || "auto";
+  var m=(typeof state!=="undefined" && state && state.charMotion) || "on";
   document.documentElement.classList.toggle("force-motion", m==="on");
+  document.documentElement.classList.toggle("stop-motion", m==="off");
   [["cmAuto","auto"],["cmOn","on"],["cmOff","off"]].forEach(function(pair){
     var b=document.getElementById(pair[0]); if(b) b.classList.toggle("on", m===pair[1]);
   });
 }
 [["cmAuto","auto"],["cmOn","on"],["cmOff","off"]].forEach(function(pair){
   var b=document.getElementById(pair[0]);
-  if(b) b.addEventListener("click", function(){ state.charMotion=pair[1]; save(); applyCharMotion(); });
+  if(b) b.addEventListener("click", function(){ state.charMotion=pair[1]; state.charMotionSet=true; save(); applyCharMotion(); });
 });
 
 /* ================= Settings (ツールの設定のみ。チーム設定はチーム一覧の「チームの設定」ボタンから) ================= */
@@ -4107,7 +4115,7 @@ document.getElementById("importFile").addEventListener("change", function(){
   var f=this.files[0]; if(!f) return;
   var rd=new FileReader(); rd.onload=function(){ try{ var parsed=JSON.parse(rd.result); var s=(parsed && parsed.data && parsed.data.bots)? parsed.data : parsed; if(s && s.bots){ sanitizeStateImages(s); state=s; if(!state.view) state.view="graph"; if(state.view!=="graph"&&state.view!=="org"&&state.view!=="er"&&state.view!=="skills") state.view="graph"; ensureTeams(); seedDemoTeams(); sanitizeStateImages(state); save(); renderAll(); setView(state.view||"graph"); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("toastDataLoaded")); } else { toast(t_("toastLoadBadFormat")); } }catch(e){ toast(t_("toastLoadFail")); } }; rd.readAsText(f); this.value="";
 });
-document.getElementById("btnResetAll").addEventListener("click", function(){ var keepLang=state.lang||"ja"; var keepTheme=state.theme||"default"; var keepMotion=state.charMotion||"auto"; state=defaultState(); state.lang=keepLang; state.theme=keepTheme; state.charMotion=keepMotion; ensureTeams(); seedDemoTeams(); save(); renderAll(); setView("graph"); applyLang(); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("resetDone")); });
+document.getElementById("btnResetAll").addEventListener("click", function(){ var keepLang=state.lang||"ja"; var keepTheme=state.theme||"default"; var keepMotion=state.charMotion||"on"; var keepMotionSet=!!state.charMotionSet; state=defaultState(); state.lang=keepLang; state.theme=keepTheme; state.charMotion=keepMotion; state.charMotionSet=keepMotionSet; ensureTeams(); seedDemoTeams(); save(); renderAll(); setView("graph"); applyLang(); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("resetDone")); });
 
 /* overlay click-outside close */
 document.querySelectorAll(".overlay").forEach(function(ov){ ov.addEventListener("click", function(e){ if(e.target===ov) ov.classList.remove("show"); }); });
@@ -4144,7 +4152,7 @@ skills:{ja:"スキル", en:"Skills"},
 scripts:{ja:"実行中スクリプト", en:"Running Scripts"},
 settings:{ja:"設定", en:"Settings"},
 graphTitle:{ja:"チーム相関図", en:"Team Diagram"},
-graphSub:{ja:"線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明書」と「分析」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます。触れるとすぐ消えます。吹き出しが出ている時にもう一度押すと閉じます）、説明書の子を押すと説明書が開き、分析の子を押すと分析のポップアップが開きます。3体ともドラッグで動かせて、Botに触れると質感が変わります（説明書と分析の子は色も変わります）。", en:"Line color, intensity and thickness = interaction volume. Chevrons flow toward the receiver. Drag bots to move them. Lines show who instructs, reports to, or hands work to whom. Click a bot to select it, then press the Links button to add a line. Click an existing line to edit it. The black character wandering the diagram is Check; the colored ones are the Manual and Analysis. Tap the black one and a speech bubble shows the version and a summary of the current team (it disappears after 4 seconds, or as soon as you touch it; tap the character again while it is open to close it). Tap the manual character to open the manual, and the analysis character to open the analysis popup. All three can be dragged, and their texture changes when they touch a bot (the manual and analysis ones also change color)."},
+graphSub:{ja:"線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明」と「分析」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます。触れるとすぐ消えます。吹き出しが出ている時にもう一度押すと閉じます）、説明の子を押すと説明が開き、分析の子を押すと分析のポップアップが開きます。3体ともドラッグで動かせて、Botに触れると質感が変わります（説明と分析の子は色も変わります）。", en:"Line color, intensity and thickness = interaction volume. Chevrons flow toward the receiver. Drag bots to move them. Lines show who instructs, reports to, or hands work to whom. Click a bot to select it, then press the Links button to add a line. Click an existing line to edit it. The black character wandering the diagram is Check; the colored ones are the Manual and Analysis. Tap the black one and a speech bubble shows the version and a summary of the current team (it disappears after 4 seconds, or as soon as you touch it; tap the character again while it is open to close it). Tap the manual character to open the manual, and the analysis character to open the analysis popup. All three can be dragged, and their texture changes when they touch a bot (the manual and analysis ones also change color)."},
 searchPh:{ja:"Bot名で検索", en:"Search by bot name"},
 fAll:{ja:"すべて", en:"All"},
 fPerson:{ja:"本人", en:"Person"},
@@ -4158,7 +4166,7 @@ teamListSub:{ja:"チーム名を押すと、そのチームに切り替わりま
 botListSub:{ja:"配属中・未配属のすべてのBotです。Botを押すとプロフィールが開きます。未配属には配属ボタンがあります。", en:"All bots, assigned and unassigned. Tap a bot to open its profile. Unassigned bots have an Assign button."},
 exportDesign:{ja:"設計図を出力する", en:"Export Design"},
 syncChar:{ja:"確認", en:"Check"},
-manualChar:{ja:"説明書", en:"Manual"},
+manualChar:{ja:"説明", en:"Manual"},
 volLow:{ja:"<span class=\"sw\" style=\"background:var(--green)\"></span>少ない", en:"<span class=\"sw\" style=\"background:var(--green)\"></span>Low"},
 volMid:{ja:"<span class=\"sw\" style=\"background:var(--yellow)\"></span>中くらい", en:"<span class=\"sw\" style=\"background:var(--yellow)\"></span>Medium"},
 volHigh:{ja:"<span class=\"sw\" style=\"background:var(--red)\"></span>多い", en:"<span class=\"sw\" style=\"background:var(--red)\"></span>High"},
@@ -4320,7 +4328,7 @@ teamRules:{ja:"チームのルール", en:"Team rules"},
 saveDeviceJson:{ja:"データを端末に保存（JSON）", en:"Save data to device (JSON)"},
 loadDevice:{ja:"端末から読み込む", en:"Load from device"},
 resetAll:{ja:"初期状態に戻す", en:"Reset to initial state"},
-manualTitle:{ja:"説明書", en:"Manual"},
+manualTitle:{ja:"説明", en:"Manual"},
 manualSub:{ja:"このツールの使い方を、項目ごとに短くまとめています。", en:"A short guide to this tool, section by section."},
 manualWarnTitle:{ja:"とりあえずこれだけは注意", en:"Read this first"},
 manualWarn1:{ja:"パスワードやAPIキーなどの機密情報は、このツールに載せないでください。", en:"Never put secrets such as passwords or API keys into this tool."},
@@ -4344,8 +4352,8 @@ manSecH7:{ja:"実行中スクリプト", en:"Running scripts"},
 manSecP7:{ja:"各Botが抱えているスクリプトの一覧です。選ぶと中身と要約が見られます。ここでは内容の確認ができます。", en:"A list of scripts held by each bot. Select one to see its content and summary. You can review the contents here."},
 manSecH8:{ja:"確認（黒い子）", en:"Check (the black character)"},
 manSecP8:{ja:"図の中を動き回る黒い子です。押すと吹き出しが出て、ツールのバージョンと今のチームの要約（Botの数・線の数・スキル数・役割が未設定のBot・線が無いBot・最後に出力した設計図・トークン目安）と、ツールの更新の有無を知らせます。吹き出しは4秒で消えます。吹き出しが出ている時に黒い子をもう一度押すと、吹き出しが閉じます。Botに触れると、プルプル／ふわふわ／モコモコの質感が変わります。", en:"The black character wandering the diagram. Tap it and a speech bubble shows the tool version and a summary of the current team (bot count, link count, skill count, bots without a role, bots without links, the last exported design, and the token estimate), plus whether a tool update is available. The bubble disappears after 4 seconds; tap the black character again while it is open to close it. When it touches a bot, its texture changes (wobbly / fluffy / fuzzy)."},
-manSecH9:{ja:"説明書（色のついた子）", en:"Manual (the colored character)"},
-manSecP9:{ja:"この説明書を開く子です。黒い子と同じように動き回り、ドラッグでも動かせます。Botに触れると質感と一緒に色も変わります。", en:"This character opens the manual. It wanders like the black one and can be dragged. When it touches a bot, its color changes along with its texture."},
+manSecH9:{ja:"説明（色のついた子）", en:"Manual (the colored character)"},
+manSecP9:{ja:"この説明を開く子です。黒い子と同じように動き回り、ドラッグでも動かせます。Botに触れると質感と一緒に色も変わります。", en:"This character opens the manual. It wanders like the black one and can be dragged. When it touches a bot, its color changes along with its texture."},
 manSecH10:{ja:"設計図を出力する", en:"Exporting the design"},
 manSecP10:{ja:"図の中の右下のボタンです。今の設計をファイルとして書き出します。前回との変更点とバージョンが自動で付きます。出力された設計図はBotに渡してください。渡されたBotが内容を確認して、設計図通りのチームを組み立てます。", en:"The button at the bottom-right of the diagram. It writes the current design to a file, with changes from last time and a version attached automatically. Give the exported design to a bot. The bot that receives it checks the contents and builds the team exactly as designed."},
 manSecH11:{ja:"データの保存と読み込み", en:"Saving & loading data"},
@@ -4612,19 +4620,19 @@ charMotionLabel:{ja:"子の動き", en:"Character motion"},
 charMotionAuto:{ja:"自動", en:"Auto"},
 charMotionOn:{ja:"動かす", en:"Move"},
 charMotionOff:{ja:"止める", en:"Stop"},
-charMotionHint:{ja:"相関図の中を動き回る子（確認・説明書・分析）の動きです。「自動」は端末の視差軽減（アニメーションを減らす）設定に従います。「動かす」を選ぶと、視差軽減が有効でも子が動きます。「止める」を選ぶと常に止まります。", en:"Motion of the characters (Check, Manual, Analysis) that wander the diagram. Auto follows your device's reduce-motion setting. Move keeps them moving even when reduce-motion is on. Stop always stops them."},
+charMotionHint:{ja:"相関図の中を動き回る子（確認・説明・分析）の動きです。既定は「動かす」で、パソコンでもスマホでも、端末の視差軽減（アニメーションを減らす）設定が有効でも最初から子が歩いてプルプルします。「自動」は視差軽減設定に従います。「止める」を選ぶと、歩行もプルプルも含めて常に止まります。", en:"Motion of the characters (Check, Manual, Analysis) that wander the diagram. The default is Move: on desktop and mobile alike, they walk and wobble from the start even when your device's reduce-motion setting is on. Auto follows the reduce-motion setting. Stop always stops them, including the wobbling."},
 manSecH13:{ja:"分析（色のついた子）", en:"Analysis (a colored character)"},
 manSecP13:{ja:"Grok Botに今のチームを調べてもらうための子です。押すと分析のポップアップが開きます。ポップアップから指示書ファイルを出力してGrok Botへ渡し、返ってきた返事ファイルを入れると、差分を確認してから図に反映できます。2回目からは変わった分だけを送るので、トークンの負担が小さくなります。このツールからGrok Botへ直接アクセスはできないので、受け渡しはファイルで行います。", en:"This character has Grok Bot look into your current team. Tap it to open the analysis popup. Export the instruction file from the popup and give it to Grok Bot; load the reply file that comes back, review the changes, and apply them to the diagram. From the second time on, only the changes are sent, so the token cost stays small. This tool cannot access Grok Bot directly, so the handoff is done by file."},
 manSecH14:{ja:"子の動きの設定", en:"Character motion setting"},
-manSecP14:{ja:"設定の「子の動き」で、図の中の子（確認・説明書・分析）の動きを切り替えられます。「自動」は端末の視差軽減設定に従い、「動かす」は視差軽減が有効でも動かし、「止める」は常に止めます。子が止まったまま動かない時は、「動かす」を選んでください。", en:"Use Character motion in Settings to switch how the characters in the diagram (Check, Manual, Analysis) move. Auto follows your device's reduce-motion setting, Move keeps them moving even when reduce-motion is on, and Stop always stops them. If a character stays frozen, choose Move."},
+manSecP14:{ja:"設定の「子の動き」で、図の中の子（確認・説明・分析）の動きを切り替えられます。既定は「動かす」で、端末の視差軽減設定が有効でも最初から動きます。「自動」は視差軽減設定に従い、「止める」は歩行もプルプルも含めて常に止めます。自分で「自動」や「止める」を選んだ場合は、その選択が優先されます。", en:"Use Character motion in Settings to switch how the characters in the diagram (Check, Manual, Analysis) move. The default is Move, so they move from the start even when reduce-motion is on. Auto follows your device's reduce-motion setting, and Stop always stops them, including the wobbling. If you choose Auto or Stop yourself, that choice takes priority."},
 filterKindLbl:{ja:"種類で絞り込み", en:"Filter by type"},
 teamListToggle:{ja:"チーム一覧を開く・閉じる", en:"Open or close the team list"},
 botListToggle:{ja:"ボット一覧を開く・閉じる", en:"Open or close the bot list"},
 navMain:{ja:"主要操作", en:"Main actions"},
 checkCharLbl:{ja:"確認（ドラッグで動かせます）", en:"Check (drag to move)"},
 checkCharTitle:{ja:"確認 — 押すと確認の吹き出しが出て、ドラッグで移動", en:"Check — tap to show the check bubble; drag to move"},
-manualCharLbl:{ja:"説明書（押すと説明書が開きます。ドラッグで動かせます）", en:"Manual (tap to open the manual; drag to move)"},
-manualCharTitle:{ja:"説明書 — 押すと説明書が開き、ドラッグで移動", en:"Manual — tap to open; drag to move"},
+manualCharLbl:{ja:"説明（押すと説明が開きます。ドラッグで動かせます）", en:"Manual (tap to open the manual; drag to move)"},
+manualCharTitle:{ja:"説明 — 押すと説明が開き、ドラッグで移動", en:"Manual — tap to open; drag to move"},
 analyzeCharLbl:{ja:"分析（押すと分析のポップアップが開きます。ドラッグで動かせます）", en:"Analysis (tap to open the analysis popup; drag to move)"},
 analyzeCharTitle:{ja:"分析 — 押すと分析のポップアップが開き、ドラッグで移動", en:"Analysis — tap to open; drag to move"},
 botActionTitle:{ja:"このBotをどうするか", en:"What to do with this bot"}
