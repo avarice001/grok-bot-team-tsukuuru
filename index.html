@@ -34,22 +34,23 @@ a{color:var(--cyan)}
 /* ===== top token bar ===== */
 .topbar{
   margin:12px 12px 0; background:linear-gradient(180deg,#14233d,#101a2e);
-  border:1.5px solid #3b5f86; border-radius:16px; padding:14px 18px;
-  display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap;
+  border:1.5px solid #3b5f86; border-radius:16px; padding:14px 16px;
+  display:block; cursor:pointer;
 }
-.topbar h1{font-size:clamp(18px,2.4vw,26px); margin:0; font-weight:900; letter-spacing:.02em; white-space:nowrap}
-.topbar .viewname{color:var(--muted); font-size:13px; margin-top:2px}
-.token-area{flex:1 1 420px; min-width:min(100%,320px)}
+.token-area{width:100%; min-width:0}
 .token-area .tlabel{font-weight:700; font-size:14px; margin-bottom:6px}
-.segbar{display:flex; height:22px; border-radius:999px; overflow:hidden; background:#22314d; gap:2px}
+.segbar{display:flex; width:100%; height:22px; border-radius:999px; overflow:hidden; background:#22314d; gap:2px}
 .segbar .seg{height:100%; min-width:6px; transition:width .4s}
+.token-details{margin-top:8px}
+.topbar.token-collapsed .token-details{display:none !important}
 .seg-legend{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:5px; font-size:11.5px; color:var(--muted)}
 .seg-legend b{font-weight:600}
 .token-note{font-size:12.5px; color:#cbd8ea; margin-top:4px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center}
 .token-note .warn{color:var(--yellow); font-weight:700}
 .linklike{background:none;border:none;color:var(--cyan); text-decoration:underline; padding:6px 4px; min-height:36px; font-size:12.5px; font-weight:700}
-.token-pct{font-size:20px; font-weight:900; white-space:nowrap; align-self:center}
-.token-pct small{display:block; font-size:11px; color:var(--muted); font-weight:600; text-align:right}
+.token-pct{font-size:20px; font-weight:900; white-space:nowrap; display:flex; align-items:baseline; gap:10px; margin-top:8px}
+.token-pct small{display:block; font-size:11px; color:var(--muted); font-weight:600; text-align:left}
+.topbar .unofficial{margin-top:8px}
 /* ===== toolbar ===== */
 .toolbar{display:flex; gap:10px; flex-wrap:nowrap; padding:14px 16px 4px; align-items:flex-start; justify-content:space-between}
 .toolbtn{flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:5px; background:none; border:none; color:var(--muted); font-size:11.5px; font-weight:700; padding:2px 0; text-align:center; line-height:1.35}
@@ -66,8 +67,7 @@ a{color:var(--cyan)}
 #btnConnect{white-space:normal}
 .sync-info{display:flex; gap:4px 16px; flex-wrap:wrap; justify-content:flex-end; align-items:center; padding:2px 18px 0}
 .sync-info .st{font-size:11.5px; color:var(--muted)}
-/* 設計図を出力する：図の中の右下に固定配置（通常ボタンの一列には入れない） */
-.export-fab{position:absolute; right:14px; bottom:14px; z-index:24; padding:6px 13px; font-size:12px; border-radius:10px; box-shadow:0 6px 16px rgba(0,0,0,.5), 0 0 10px rgba(56,189,248,.35)}
+/* 設計図の出力は v1.5.0 から「設計図」の子（図の中を動き回る子）から行う。ダウンロードアイコンは廃止 */
 @media(max-width:760px){
   .toolbar{gap:4px; padding:12px 10px 2px}
   .toolbtn{font-size:9.5px; gap:4px; line-height:1.3}
@@ -82,7 +82,6 @@ a{color:var(--cyan)}
   .toolbtn .circ svg{width:17px; height:17px}
   .toolbtn.add .circ{font-size:20px}
   .sync-info{justify-content:flex-start; padding:4px 10px 0}
-  .export-fab{right:10px; bottom:10px; padding:10px 18px; font-size:13px}
 }
 .btn{border-radius:10px; border:1.5px solid #4a6d94; background:#1a2a46; color:var(--text); padding:8px 16px; font-weight:700; font-size:13.5px}
 .btn.primary{background:var(--cyan2); border-color:#38bdf8; color:#fff}
@@ -110,7 +109,10 @@ a{color:var(--cyan)}
    linear-gradient(rgba(56,189,248,.05) 1px, transparent 1px),
    linear-gradient(90deg, rgba(56,189,248,.05) 1px, transparent 1px);
   background-size:44px 44px; background-color:#0a1322; touch-action:none}
-@media(max-width:600px){ .graph-wrap{height:480px} }
+/* スマホでは図のウィンドウそのものを縦長の広い窓にする（v1.7.0）。
+   検索欄・説明文など図の外の要素に圧迫されないよう、画面の高さを基準に大きく取る。
+   JSの applyGraphFit() が Bot の数に合わせてさらに調整するので、ここは描画直後の目安 */
+@media(max-width:900px){ .graph-wrap{height:clamp(540px, calc(100dvh - 150px), 860px)} }
 .graph-wrap svg{position:absolute; inset:0; width:100%; height:100%; z-index:1}
 #nodeLayer{position:absolute; inset:0; z-index:5; pointer-events:none}
 .linkhit{stroke:transparent; stroke-width:18; fill:none; cursor:pointer; pointer-events:stroke}
@@ -185,16 +187,17 @@ a{color:var(--cyan)}
 .er-wrap{position:relative; height:560px; background:#0a1322; border-radius:12px; overflow:hidden;
   background-image:linear-gradient(rgba(56,189,248,.05) 1px, transparent 1px),linear-gradient(90deg, rgba(56,189,248,.05) 1px, transparent 1px); background-size:44px 44px}
 .er-wrap svg{position:absolute; inset:0; width:100%; height:100%}
-.er-card{position:absolute; width:172px; background:#0e1930; border:2px solid var(--line); border-radius:14px; overflow:hidden; z-index:2}
-.er-card .eh{display:flex; align-items:center; gap:8px; padding:8px 10px; font-weight:800; font-size:13.5px; color:#06121f}
-.er-card .eh .eicon{width:28px;height:28px;border-radius:50%; background:#0b1426; color:#fff; display:flex;align-items:center;justify-content:center; font-size:14px; overflow:hidden; flex:none; cursor:pointer}
+.er-card{position:absolute; width:86px; height:104px; display:flex; flex-direction:column; background:#0e1930; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; z-index:2}
+.er-card .eh{display:flex; align-items:center; gap:4px; padding:4px 5px; font-weight:800; font-size:10.5px; line-height:1.25; color:#06121f; flex:none; word-break:break-word; overflow-wrap:anywhere}
+.er-card .eh .eicon{width:18px;height:18px;border-radius:50%; background:#0b1426; color:#fff; display:flex;align-items:center;justify-content:center; font-size:10px; overflow:hidden; flex:none; cursor:pointer}
 .er-card .eh .eicon img{width:100%;height:100%;object-fit:cover}
-.er-card ul{margin:6px 0 10px; padding:0 12px 0 26px; font-size:12.5px; color:#c7d6ea; line-height:1.7}
-.er-rel{position:absolute; transform:translate(-50%,-50%); background:#0b1426; border:1px solid var(--line); border-radius:99px; padding:2px 10px; font-size:11px; font-weight:700; z-index:3; white-space:nowrap}
+.er-card .er-body{flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin}
+.er-card ul{margin:3px 0 5px; padding:0 6px 0 16px; font-size:10.5px; color:#c7d6ea; line-height:1.5; word-break:break-word}
+.er-rel{position:absolute; transform:translate(-50%,-50%); background:#0b1426; border:1px solid var(--line); border-radius:99px; padding:1px 7px; font-size:9.5px; font-weight:700; z-index:3; white-space:nowrap}
 /* ER: 狭い幅では重ねずに縦に積む（JSが付けるクラスと、画面幅の両方で切り替える） */
 .er-wrap.er-stacked{height:auto !important; padding:10px}
 .er-wrap.er-stacked svg{display:none}
-.er-wrap.er-stacked .er-card{position:static; width:100%; margin-bottom:10px}
+.er-wrap.er-stacked .er-card{position:static; width:100%; height:104px; margin-bottom:10px}
 .er-wrap.er-stacked .er-rel{position:static; display:inline-block; transform:none; margin:0 6px 10px 0}
 /* skills */
 .skills-grid{display:grid; grid-template-columns:280px minmax(0,1fr); gap:12px}
@@ -364,6 +367,16 @@ html[data-theme] .check-popup .cp-rows dt{color:var(--cyan2)}
 .amoeba.analyze.color-1.tex-fuwa .blob{fill:#fed7aa; stroke:#ea580c}
 .amoeba.analyze.color-2.tex-fuwa .blob{fill:#a5f3fc; stroke:#0891b2}
 .amoeba.analyze.color-3.tex-fuwa .blob{fill:#fecaca; stroke:#dc2626}
+/* ===== 設計図の子（確認・説明・分析と同じ属性、色違い） ===== */
+.amoeba.design .blob{transition:fill .6s, stroke .6s}
+.amoeba.design.color-0 .blob{fill:#0c2d5a; stroke:#38bdf8}
+.amoeba.design.color-1 .blob{fill:#312e81; stroke:#818cf8}
+.amoeba.design.color-2 .blob{fill:#164e63; stroke:#22d3ee}
+.amoeba.design.color-3 .blob{fill:#1e3a8a; stroke:#60a5fa}
+.amoeba.design.color-0.tex-fuwa .blob{fill:#bae6fd; stroke:#0284c7}
+.amoeba.design.color-1.tex-fuwa .blob{fill:#c7d2fe; stroke:#4f46e5}
+.amoeba.design.color-2.tex-fuwa .blob{fill:#a5f3fc; stroke:#0891b2}
+.amoeba.design.color-3.tex-fuwa .blob{fill:#bfdbfe; stroke:#2563eb}
 /* ===== 分析ポップアップの差分プレビュー ===== */
 .diff-sec{margin-top:12px}
 .diff-sec h4{margin:0 0 4px; font-size:14px; color:#7db4e8}
@@ -403,8 +416,26 @@ html[data-theme] .diff-sec h4{color:var(--cyan2)}
 .corner-btn.active .circ{background:var(--cyan2); border-color:#7dd3fc; box-shadow:0 0 0 4px rgba(56,189,248,.25), 0 0 16px rgba(56,189,248,.45); color:#fff}
 .corner-btn.left{left:8px}
 .corner-btn.right{right:8px}
-.list-panel{position:absolute; top:74px; z-index:21; width:min(292px, calc(100% - 20px)); max-height:min(380px, calc(100% - 92px)); overflow-y:auto; overflow-x:hidden; background:#0d1930; border:1.5px solid var(--line); border-radius:16px; padding:14px; padding-top:52px; box-shadow:0 16px 40px rgba(0,0,0,.5); -webkit-overflow-scrolling:touch}
+.list-panel{position:absolute; top:74px; z-index:21; width:min(380px, calc(100% - 20px)); height:calc(100% - 84px); max-height:calc(100% - 84px); overflow:hidden; background:#0d1930; border:1.5px solid var(--line); border-radius:16px; padding:16px; padding-top:52px; box-shadow:0 16px 40px rgba(0,0,0,.5); display:flex; flex-direction:column}
 .list-panel[hidden]{display:none}
+.list-panel>h3,.list-panel>.lsub{flex:none}
+.list-panel #teamListItems,.list-panel #botListItems{flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding-right:2px}
+.list-panel .list-panel-footer{flex:none; padding-top:10px; border-top:1px solid var(--line2); margin-top:10px; display:flex; flex-direction:column; gap:8px}
+.list-panel .list-panel-footer .btn{width:100%}
+.list-close-bottom{width:100%}
+.team-delete-zone{border:1.5px solid var(--red); background:#2b1418; border-radius:12px; padding:14px; margin-top:18px}
+html[data-theme] .team-delete-zone{background:var(--panel2)}
+.team-delete-zone h3{margin:0 0 4px; font-size:15px; color:#fca5a5}
+html[data-theme] .team-delete-zone h3{color:var(--red)}
+.team-delete-zone p{margin:0 0 10px; font-size:12.5px; color:var(--muted); line-height:1.6}
+.team-delete-zone .btn{width:100%}
+.bot-delete-zone{border:1.5px solid var(--red); background:#2b1418; border-radius:12px; padding:14px; margin-top:14px}
+.bot-delete-zone[hidden]{display:none}
+html[data-theme] .bot-delete-zone{background:var(--panel2)}
+.bot-delete-zone h3{margin:0 0 4px; font-size:15px; color:#fca5a5}
+html[data-theme] .bot-delete-zone h3{color:var(--red)}
+.bot-delete-zone p{margin:0 0 10px; font-size:12.5px; color:var(--muted); line-height:1.6}
+.bot-delete-zone .btn{width:100%}
 .list-panel.left{left:10px}
 .list-panel.right{right:10px}
 .list-panel h3{margin:0 0 4px; font-size:16px}
@@ -563,17 +594,6 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
   .detail-close:active{transform:scale(.93)}
   .detail h2{padding-right:44px}
   html.is-mac .detail h2{padding-right:0; padding-left:44px}
-  /* --- 設計図を出力する：図エリア内・右下の丸ボタン（画面固定にするとスクロール位置によって説明文の上に重なるため、図の中に置く） --- */
-  /* 見た目は半分（30pxの丸）にしつつ、タップ領域は44pxを確保する */
-  .export-fab{
-    position:absolute; right:12px; bottom:12px; z-index:24;
-    width:44px; height:44px; min-width:44px; min-height:44px; border-radius:50%;
-    padding:0; font-size:0; line-height:0; letter-spacing:0;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .btn.primary.export-fab{background:transparent; border-color:transparent; box-shadow:none}
-  .export-fab::before{content:""; position:absolute; left:50%; top:50%; width:30px; height:30px; transform:translate(-50%,-50%); border-radius:50%; background:var(--cyan2); border:1.5px solid #38bdf8; box-shadow:0 8px 20px rgba(0,0,0,.5), 0 0 12px rgba(56,189,248,.35)}
-  .export-fab::after{content:"⤓"; font-size:15px; line-height:1; font-weight:900; color:#fff; position:relative}
   /* --- 子たち（確認・説明・分析）：見た目は半分でも、タップ領域は44px以上を保つ --- */
   .amoeba{width:56px; margin-left:-28px; margin-top:-29px; z-index:6; min-height:48px}
   .amoeba .amoeba-body{width:46px; height:42px}
@@ -585,33 +605,84 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
   .prompt-box,.script-code,.code-editor{overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
   /* --- トーストはタスクバーの上に出す --- */
   .toast{z-index:130; bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
-  /* --- 図の中の一覧パネルはシート幅いっぱいに --- */
-  .list-panel{max-height:calc(100% - 84px)}
+  /* --- 一覧パネル：図の枠の高さに縛られず、画面基準の縦長で大きめの窓にする ---
+     （枠はタスクバー回避で高さが絞られるため、枠基準だと横長になってしまう） */
+  .list-panel{
+    position:fixed; top:10px; z-index:70;
+    bottom:calc(108px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    height:auto; max-height:none;
+    width:min(440px, calc(100vw - 20px));
+  }
   .footer-note{padding-bottom:8px}
 }
+
+/* ===== v1.4.0: 説明折り畳み / トークンバー折り畳み / スキル詳細ウィンドウ / ERドラッグ ===== */
+.graph-desc{margin:2px 0 8px}
+.desc-toggle{display:inline-flex;align-items:center;gap:7px;background:none;border:none;color:var(--muted);font-size:12.5px;font-weight:700;padding:6px 8px 6px 2px;min-height:36px;cursor:pointer}
+.desc-toggle .desc-tri{font-size:10px;line-height:1;transition:transform .2s;display:inline-block}
+.desc-toggle[aria-expanded="true"] .desc-tri{transform:rotate(180deg)}
+.graph-desc-body{margin-top:2px}
+.graph-desc-body[hidden]{display:none}
+/* ER cards: draggable + selectable — v1.5.2: half size, body scrolls, header drags */
+.er-wrap{touch-action:none}
+.er-card{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.er-card.selected{box-shadow:0 0 0 3px rgba(56,189,248,.65),0 0 18px rgba(56,189,248,.35)}
+.er-card .eh{cursor:grab;touch-action:none}
+.er-card .eh:active{cursor:grabbing}
+.er-card .eh .eicon{cursor:grab}
+.er-card .er-body{cursor:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+.er-card .er-body::-webkit-scrollbar{width:5px}
+.er-card .er-body::-webkit-scrollbar-thumb{background:#33507a;border-radius:99px}
+/* skill detail close buttons: hidden on desktop, shown on mobile */
+.skill-detail-x{display:none}
+.skill-detail-close-bottom{display:none}
+#detailPanel{overscroll-behavior:contain}
+@media(max-width:900px){
+  /* token bar: window-click toggle applies on all widths; keep a taller bar for touch */
+  .topbar{padding:12px 14px}
+  .topbar .segbar{min-height:26px}
+}
+@media(max-width:760px){
+  /* skills: detail is a window that appears only when a skill is tapped */
+  #skillDetail.is-empty{display:none !important}
+  #skillDetail.is-open{position:fixed;left:10px;right:10px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));top:auto;z-index:78;max-height:min(68dvh,560px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.62)}
+  .skill-detail-x{display:flex;align-items:center;justify-content:center;position:absolute;top:8px;right:8px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);color:var(--text);font-size:15px;line-height:1;z-index:6;cursor:pointer}
+  html.is-mac .skill-detail-x{right:auto;left:8px}
+  .skill-detail-close-bottom{display:block;width:100%;margin-top:14px}
+  #skillDetail.is-open .skill-detail-card{position:relative;padding-top:52px !important}
+  /* ER: keep absolute draggable cards on phones too (override earlier stacked rules) */
+  .er-wrap{height:560px !important;padding:0 !important;overflow:hidden}
+  .er-wrap svg{display:block !important}
+  .er-wrap .er-card{position:absolute !important;width:86px !important;height:104px !important;margin-bottom:0 !important}
+  .er-wrap .er-rel{position:absolute !important;display:block;transform:translate(-50%,-50%);margin:0 !important}
+  .er-wrap.er-stacked{height:560px !important;padding:0 !important}
+  .er-wrap.er-stacked svg{display:block !important}
+  .er-wrap.er-stacked .er-card{position:absolute !important;width:86px !important;height:104px !important;margin-bottom:0 !important}
+  .er-wrap.er-stacked .er-rel{position:absolute !important;display:block;transform:translate(-50%,-50%);margin:0 !important}
+}
+
+/* ===== v1.5.0: 設計図のダウンロードアイコンは廃止。「設計図」の子から出力する ===== */
+
 </style>
 </head>
 <body>
 
 <!-- ===== Top: weekly token bar ===== -->
-<header class="topbar">
-  <div>
-    <h1>Grok bot チームツクール</h1>
-    <div class="viewname" id="viewName">相関図 / 組織図</div>
-    <div class="unofficial" data-i18n="unofficial">非公式ツールです（Grok公式とは関係ありません）</div>
-    <div class="lang-switch" role="group" aria-label="Language / 言語"><button type="button" class="lang-btn" id="langJa">日本語</button><button type="button" class="lang-btn" id="langEn">English</button></div>
-  </div>
+<header class="topbar token-collapsed" id="topbar" tabindex="0" aria-expanded="false" aria-label="1週間のトークン総量（押すと詳細を開く・閉じる）">
   <div class="token-area">
     <div class="tlabel" data-i18n="tokenTitle">1週間のトークン総量</div>
     <div class="segbar" id="segBar" aria-label="週間トークン使用目安バー"></div>
-    <div class="seg-legend" id="segLegend"></div>
-    <div class="token-note">
-      <span data-i18n="tokenNote">各Botの1日あたり使用量目安を、週間総量＝100%の目盛りで反映</span>
-      <span class="warn" data-i18n="tokenWarn">※あくまで目安</span>
-      <button class="linklike" id="openEstimate" data-i18n="tokenHow">使用量目安の獲得方法</button>
+    <div class="token-details" id="tokenDetails">
+      <div class="seg-legend" id="segLegend"></div>
+      <div class="token-note">
+        <span data-i18n="tokenNote">各Botの1日あたり使用量目安を、週間総量＝100%の目盛りで反映</span>
+        <span class="warn" data-i18n="tokenWarn">※あくまで目安</span>
+        <button class="linklike" id="openEstimate" data-i18n="tokenHow">使用量目安の獲得方法</button>
+      </div>
+      <div class="token-pct"><span id="totalPct">44.2%</span><small data-i18n="tokenPctNote">1日あたり合計<br>（週間総量＝100%）</small></div>
+      <div class="unofficial" data-i18n="unofficial">非公式ツールです（Grok公式とは関係ありません）</div>
     </div>
   </div>
-  <div class="token-pct"><span id="totalPct">44.2%</span><small data-i18n="tokenPctNote">1日あたり合計<br>（週間総量＝100%）</small></div>
 </header>
 
 <!-- ===== Toolbar: round icon buttons, top-left ===== -->
@@ -638,11 +709,14 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
     <!-- Graph view -->
     <div id="viewGraph">
       <h2 data-i18n="graphTitle">チーム相関図</h2>
-      <p class="sub" data-i18n="graphSub">線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます。触れるとすぐ消えます）、色の子を押すと説明が開きます。どちらもドラッグで動かせて、Botに触れると質感が変わります（説明の子は色も変わります）。</p>
+      <div class="graph-desc">
+        <button type="button" class="desc-toggle" id="graphDescToggle" aria-expanded="false" aria-controls="graphDescBody"><span>チーム相関図の説明</span><span class="desc-tri" aria-hidden="true">▼</span></button>
+        <p class="sub graph-desc-body" id="graphDescBody" data-i18n="graphSub" hidden>線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明」「分析」「設計図」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます。触れるとすぐ消えます）、色の子を押すとそれぞれの窓が開きます。「設計図」の子を押すと、今のチームの情報をGrok Botに読ませるための形式で保存する窓が開きます。どの子もドラッグで動かせて、Botに触れると質感が変わります（色のついた子は色も変わります）。</p>
+      </div>
       <div class="searchrow">
         <input id="searchBot" type="search" data-i18n-ph="searchPh" placeholder="Bot名で検索" aria-label="Bot名で検索" style="flex:1 1 160px">
         <select id="filterKind" aria-label="種類で絞り込み">
-          <option value="" data-i18n="fAll">すべて</option><option value="person" data-i18n="fPerson">本人</option><option value="grok">Grok Bot</option><option value="llm" data-i18n="fLlm">ローカルLLM</option><option value="tool" data-i18n="fTool">設計ツール</option>
+          <option value="" data-i18n="fAll">すべて</option><option value="person" data-i18n="fPerson">マスター</option><option value="grok">Grok Bot</option><option value="llm" data-i18n="fLlm">ローカルLLM</option><option value="tool" data-i18n="fTool">設計ツール</option>
         </select>
         <button class="btn small" id="btnResetLayout" data-i18n="resetLayout">配置を初期化</button>
         <button class="btn small" id="btnSimAccess" data-i18n="simAccess">Botのアクセスを試す</button>
@@ -656,17 +730,22 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
           <h3 data-i18n="teamList">チーム一覧</h3>
           <p class="lsub" data-i18n="teamListSub">チーム名を押すと、そのチームに切り替わります。下の「チームの設定」は、表示中のチームの設定を開きます。別のチームの設定を変えるときは、先にそのチームに切り替えてください。</p>
           <div id="teamListItems"></div>
-          <button class="btn small" id="btnTeamSettingsPanel" style="width:100%; margin-bottom:8px">チームの設定</button>
-          <button class="btn small primary" id="btnAddTeam2" style="width:100%" data-i18n="addTeam2">＋ チームを追加</button>
+          <div class="list-panel-footer">
+            <button class="btn small" id="btnTeamSettingsPanel" style="width:100%">チームの設定</button>
+            <button class="btn small primary" id="btnAddTeam2" style="width:100%" data-i18n="addTeam2">＋ チームを追加</button>
+            <button class="btn small list-close-bottom" id="btnTeamListCloseBottom" style="width:100%" data-i18n="closeWindow">ウィンドウを閉じる</button>
+          </div>
         </div>
         <div class="list-panel right" id="botListPanel" hidden>
           <h3 data-i18n="botList">ボット一覧</h3>
           <p class="lsub" data-i18n="botListSub">配属中・未配属のすべてのBotです。Botを押すとプロフィールが開きます。未配属には配属ボタンがあります。</p>
           <div id="botListItems"></div>
-          <button class="btn small primary" id="btnAddBot2" style="width:100%" data-i18n="addBot2">＋ BOTを追加</button>
+          <div class="list-panel-footer">
+            <button class="btn small primary" id="btnAddBot2" style="width:100%" data-i18n="addBot2">＋ BOTを追加</button>
+            <button class="btn small list-close-bottom" id="btnBotListCloseBottom" style="width:100%" data-i18n="closeWindow">ウィンドウを閉じる</button>
+          </div>
         </div>
-        <button class="btn primary export-fab" id="btnExportDesign" data-i18n="exportDesign">設計図を出力する</button>
-        <div class="amoeba tex-puru" id="amoeba" role="button" tabindex="0" aria-label="確認（ドラッグで動かせます）" title="確認 — 押すと確認の吹き出しが出て、ドラッグで移動" style="left:58%;top:78%">
+        <div class="amoeba tex-puru" id="amoeba" role="button" tabindex="0" aria-label="確認（ドラッグで動かせます）" title="確認 — 押すと確認の吹き出しが出て、ドラッグで移動" style="left:58%;top:38%">
           <div class="amoeba-body">
             <span class="ring"></span>
             <svg viewBox="0 0 100 90" aria-hidden="true">
@@ -689,7 +768,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
           </div>
           <div class="amoeba-label" data-i18n="syncChar">確認</div>
         </div>
-        <div class="amoeba manual tex-puru color-0" id="manualChar" role="button" tabindex="0" aria-label="説明（押すと説明が開きます。ドラッグで動かせます）" title="説明 — 押すと説明が開き、ドラッグで移動" style="left:24%;top:74%">
+        <div class="amoeba manual tex-puru color-0" id="manualChar" role="button" tabindex="0" aria-label="説明（押すと説明が開きます。ドラッグで動かせます）" title="説明 — 押すと説明が開き、ドラッグで移動" style="left:24%;top:30%">
           <div class="amoeba-body">
             <span class="ring"></span>
             <svg viewBox="0 0 100 90" aria-hidden="true">
@@ -712,7 +791,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
           </div>
           <div class="amoeba-label" data-i18n="manualChar">説明</div>
         </div>
-        <div class="amoeba analyze tex-puru color-0" id="analyzeChar" role="button" tabindex="0" aria-label="分析（押すと分析のポップアップが開きます。ドラッグで動かせます）" title="分析 — 押すと分析のポップアップが開き、ドラッグで移動" style="left:76%;top:58%">
+        <div class="amoeba analyze tex-puru color-0" id="analyzeChar" role="button" tabindex="0" aria-label="分析（押すと分析のポップアップが開きます。ドラッグで動かせます）" title="分析 — 押すと分析のポップアップが開き、ドラッグで移動" style="left:76%;top:34%">
           <div class="amoeba-body">
             <span class="ring"></span>
             <svg viewBox="0 0 100 90" aria-hidden="true">
@@ -734,6 +813,29 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
             </svg>
           </div>
           <div class="amoeba-label" data-i18n="analyzeChar">分析</div>
+        </div>
+        <div class="amoeba design tex-puru color-0" id="designChar" role="button" tabindex="0" aria-label="設計図（押すと設計図のポップアップが開きます。ドラッグで動かせます）" title="設計図 — 押すと設計図のポップアップが開き、ドラッグで移動" style="left:42%;top:46%">
+          <div class="amoeba-body">
+            <span class="ring"></span>
+            <svg viewBox="0 0 100 90" aria-hidden="true">
+              <path class="blob" d="M50 6 C66 5 80 14 84 30 C88 45 85 62 74 72 C62 83 38 84 26 73 C14 62 11 46 16 31 C21 15 34 7 50 6 Z"/>
+              <g class="eyes-normal">
+                <rect class="face-bar" x="32" y="32" width="7.5" height="20" rx="3.75"/>
+                <rect class="face-bar" x="60.5" y="32" width="7.5" height="20" rx="3.75"/>
+                <path class="face-mouth" d="M38 58 Q50 68.5 62 58" fill="none" stroke-width="4.2" stroke-linecap="round"/>
+              </g>
+              <g class="eyes-squeeze" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+                <path class="face-squeeze" d="M25 36 L38 45 L25 54"/><path class="face-squeeze" d="M75 36 L62 45 L75 54"/>
+                <path class="face-mouth" d="M38 58 Q50 68.5 62 58" fill="none" stroke-width="4.2" stroke-linecap="round"/>
+              </g>
+              <g class="eyes-sulk">
+                <path class="face-sulkline" d="M27 40 Q36 46 45 40" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+                <path class="face-sulkline" d="M55 40 Q64 46 73 40" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+                <path class="face-mouth" d="M42 62 Q50 59 58 62" fill="none" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+              </g>
+            </svg>
+          </div>
+          <div class="amoeba-label" data-i18n="designChar">設計図</div>
         </div>
         <div class="check-popup" id="checkPopup" hidden role="status" aria-live="polite">
           <span class="cp-tail" id="checkPopupTail"></span>
@@ -766,18 +868,17 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
     <!-- ER view -->
     <div id="viewER" hidden>
       <h2 data-i18n="erTitle">ER図</h2>
-      <p class="sub" data-i18n="erSub">Bot・やり取りの線・タスク・スクリプト・アクセス・使用履歴の関係。各項目名の横のアイコンは画像をアップロードして変更できます。</p>
+      <p class="sub" data-i18n="erSub">相関図で表示されているチームの状態をそのまま反映した図です。源泉のマスターから、チーム・Bot・線・スキル・スクリプト・アクセス・トークンがカードになっています。</p>
       <div class="er-wrap" id="erWrap"><svg id="erSvg"></svg><div id="erLayer"></div></div>
-      <p class="hint" data-i18n="erHint">アイコンをクリックすると、その項目のアイコン画像を変更できます。</p>
+      <p class="hint" data-i18n="erHint">カードはドラッグで自由に動かせます。カードを押すと、右の詳細にその説明が出ます。</p>
     </div>
 
     <!-- Skills view -->
     <div id="viewSkills" hidden>
       <h2 id="skillHead">スキル</h2>
-      <p class="sub" data-i18n="skillsSub">スキルのカードを押すと詳細が開き、もう一度押すと閉じます。デフォルトスキルは見るだけです（無効化・編集・保存はできません）。</p>
       <div class="searchrow">
         <button class="btn small" id="btnBackFromSkills" data-i18n="backToGraph">← 図に戻る</button>
-        <button class="btn small primary" id="btnAddSkillManual" data-i18n="addSkillManual">＋ 手動追加</button>
+        <button class="btn small primary" id="btnAddSkillManual" data-i18n="addSkillManual">スキル一覧</button>
         <button class="btn small" id="btnAddSkillExt" data-i18n="addSkillExt">↓ GitHubなどから追加</button>
       </div>
       <div class="skills-grid">
@@ -830,7 +931,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
     </div>
     <div class="field"><label for="fName" data-i18n="lblName">名前</label><input id="fName" data-i18n-ph="phName" placeholder="例：新しいBot"></div>
     <div class="field"><label for="fKind" data-i18n="lblKind">種類</label>
-      <select id="fKind"><option value="grok">Grok Bot</option><option value="llm" data-i18n="fLlm">ローカルLLM</option><option value="person" data-i18n="fPerson">本人</option><option value="tool" data-i18n="fTool">設計ツール</option></select></div>
+      <select id="fKind"><option value="grok">Grok Bot</option><option value="llm" data-i18n="fLlm">ローカルLLM</option><option value="person" data-i18n="fPerson">マスター</option><option value="tool" data-i18n="fTool">設計ツール</option></select></div>
     <div class="field"><label for="fRole" data-i18n="lblRole">役割（役職など）</label><input id="fRole" data-i18n-ph="phRole" placeholder="例：検証担当"></div>
     <div class="field"><label for="fRules" data-i18n="lblRules">ルール</label><textarea id="fRules" data-i18n-ph="phRules" placeholder="例：証拠を残して報告する"></textarea></div>
     <div class="field"><label for="fForbidden" data-i18n="lblForbidden">禁止事項</label><textarea id="fForbidden" data-i18n-ph="phForbidden" placeholder="例：購入資産を変更しない"></textarea></div>
@@ -850,6 +951,12 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
       <button class="btn gold" id="btnProfileDraft" data-i18n="draft">下書き</button>
       <button class="btn primary" id="btnProfileCreate">作成</button>
     </div>
+    <div class="bot-delete-zone" id="botDeleteZone" hidden>
+      <h3 data-i18n="botDeleteTitle">Botを削除</h3>
+      <p data-i18n="botDeleteDesc">このBotを削除します。このBotにつながるやり取りの線も一緒に消えます。元に戻せません。</p>
+      <button class="btn danger" id="btnDeleteBotProfile" type="button"><span id="botDeleteProfileBtnLabel" data-i18n="botDeleteBtn">このBotを削除</span></button>
+    </div>
+    <button class="btn" id="btnProfileCloseWin" style="width:100%; margin-top:10px" data-i18n="closeWindow">ウィンドウを閉じる</button>
   </div>
 </div>
 
@@ -1116,11 +1223,11 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     </div>
     <div class="field"><label data-i18n="charMotionLabel">子の動き</label>
       <div class="lang-switch" style="margin-top:0" role="group" aria-label="子の動き / Character motion"><button type="button" class="lang-btn" id="cmAuto" data-i18n="charMotionAuto">自動</button><button type="button" class="lang-btn" id="cmOn" data-i18n="charMotionOn">動かす</button><button type="button" class="lang-btn" id="cmOff" data-i18n="charMotionOff">止める</button></div>
-      <p class="hint" data-i18n="charMotionHint">相関図の中を動き回る子（確認・説明・分析）の動きです。既定は「動かす」で、パソコンでもスマホでも、端末の視差軽減（アニメーションを減らす）設定が有効でも最初から子が歩いてプルプルします。「自動」は視差軽減設定に従います。「止める」を選ぶと、歩行もプルプルも含めて常に止まります。</p>
+      <p class="hint" data-i18n="charMotionHint">相関図の中を動き回る子（確認・説明・分析・設計図）の動きです。既定は「動かす」で、パソコンでもスマホでも、端末の視差軽減（アニメーションを減らす）設定が有効でも最初から子が歩いてプルプルします。「自動」は視差軽減設定に従います。「止める」を選ぶと、歩行もプルプルも含めて常に止まります。</p>
     </div>
     <!-- バージョン番号はスクリプト先頭の APP_VERSION が正本。ここは表示用で、開いた時に APP_VERSION で上書きされる -->
     <div class="field"><label data-i18n="versionCheckTitle">バージョン確認</label>
-      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.3.1</span></div>
+      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v1.9.0</span></div>
       <p class="hint" data-i18n="versionCheckDesc">このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。</p>
       <a class="btn app-version-link" id="appReleasesLink" href="https://github.com/avarice001/grok-bot-team-tsukuuru/releases" target="_blank" rel="noopener noreferrer" data-i18n="versionReleasesLink">GitHubのリリースページを開く ↗</a>
     </div>
@@ -1141,6 +1248,12 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     <div class="field"><label for="tsSummary" data-i18n="teamSummary">チーム要約</label><input id="tsSummary"></div>
     <div class="field"><label for="tsPurpose" data-i18n="teamPurpose">チームの目的</label><input id="tsPurpose"></div>
     <div class="field"><label for="tsRules" data-i18n="teamRules">チームのルール</label><textarea id="tsRules"></textarea></div>
+    <div class="team-delete-zone" id="teamDeleteZone">
+      <h3 data-i18n="teamDeleteTitle">チームを削除</h3>
+      <p id="teamDeleteDesc" data-i18n="teamDeleteDesc">選択中のチームを削除します。チームの中のBot・線・スキルも一緒に消えます。元に戻せません。</p>
+      <p id="teamDeleteLastNote" style="display:none" data-i18n="teamDeleteLastNote">最後の1チームは削除できません。先に別のチームを追加してください。</p>
+      <button class="btn danger" id="btnDeleteTeam" type="button"><span id="teamDeleteBtnLabel" data-i18n="teamDeleteBtn">このチームを削除</span></button>
+    </div>
     <div class="btnrow">
       <button class="btn" id="btnTeamSettingsClose" data-i18n="close">閉じる</button>
       <button class="btn primary" id="btnTeamSettingsSave" data-i18n="save">保存</button>
@@ -1166,18 +1279,37 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     <div class="manual-sec"><h4 data-i18n="manSecH1">Botとチームの追加</h4><p data-i18n="manSecP1">上の「BOTを追加」「チームを追加」から増やせます。作ったBotはまず未配属になり、ボット一覧から配属できます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH2">相関図</h4><p data-i18n="manSecP2">Bot同士の関係を表す図です。Botはドラッグで動かせます。Botを押すと、右側にそのBotの詳しい情報が出ます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH3">やり取りの線</h4><p data-i18n="manSecP3">誰が誰に指示・報告・受け渡しをするかを表す線です。Botをクリックして選び、『やり取りの線』ボタンから線の設定が開きます。線の色と太さは、やり取りの量を表します。</p></div>
-    <div class="manual-sec"><h4 data-i18n="manSecH4">チーム一覧・ボット一覧</h4><p data-i18n="manSecP4">図の左上の丸ボタンがチーム一覧、右上がボット一覧です。もう一度押すと閉じます。チーム名を押すと、そのチームの設計図に切り替わります。一覧の下にある「チームの設定」ボタンを押すと、表示中のチームの設定（名前・要約・目的・ルール）が開きます。別のチームの設定を変えるときは、先にそのチームに切り替えてから開いてください。ボット一覧では未配属のBotも見られて、プロフィールを開いたり配属したりできます。一覧の下のボタンからBotを追加することもできます。</p></div>
+    <div class="manual-sec"><h4 data-i18n="manSecH4">チーム一覧・ボット一覧</h4><p data-i18n="manSecP4">図の左上の丸ボタンがチーム一覧、右上がボット一覧です。もう一度押すか、一覧の下の「ウィンドウを閉じる」ボタンを押すと閉じます。チーム名を押すと、そのチームの設計図に切り替わります。一覧の下にある「チームの設定」ボタンを押すと、表示中のチームの設定（名前・要約・目的・ルール）が開きます。別のチームの設定を変えるときは、先にそのチームに切り替えてから開いてください。チーム設定からは、選択中のチームを削除できます（最後の1チームは削除できません）。ボット一覧では未配属のBotも見られて、プロフィールを開いたり配属したりできます。一覧の下のボタンからBotを追加することもできます。各Botのプロフィール（右側の詳細とプロフィール設定）からは、そのBotを削除できます。削除すると、そのBotにつながるやり取りの線も一緒に消えます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH5">組織図・ER図</h4><p data-i18n="manSecP5">組織図は上下関係を表す図です。階層は種類と役割から自動で振り分けられますが、『人事移動』ボタンでカードをドラッグして階層を変えることもでき、手動で決めた階層が優先されます。ER図はデータ同士の関係を表す図で、相関図の内容から自動で組み立てられます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH6">スキル</h4><p data-i18n="manSecP6">Botの作業手順書です。選ぶと中身が見られて、文章を直接編集できます。外から追加したスキルには、追加の前に注意の確認が出ます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH7">実行中スクリプト</h4><p data-i18n="manSecP7">各Botが抱えているスクリプトの一覧です。選ぶと中身と要約が見られます。ここでは内容の確認ができます。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH8">確認（黒い子）</h4><p data-i18n="manSecP8">図の中を動き回る黒い子です。押すと吹き出しが出て、ツールのバージョンと今のチームの要約（Botの数・線の数・スキル数・役割が未設定のBot・線が無いBot・最後に出力した設計図・トークン目安）と、ツールの更新の有無を知らせます。吹き出しは4秒で消えます。Botに触れると、プルプル／ふわふわ／モコモコの質感が変わります。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH9">説明（色のついた子）</h4><p data-i18n="manSecP9">この説明を開く子です。黒い子と同じように動き回り、ドラッグでも動かせます。Botに触れると質感と一緒に色も変わります。</p></div>
-    <div class="manual-sec"><h4 data-i18n="manSecH10">設計図を出力する</h4><p data-i18n="manSecP10">図の中の右下のボタンです。今の設計をファイルとして書き出します。前回との変更点とバージョンが自動で付きます。出力された設計図はBotに渡してください。渡されたBotが内容を確認して、設計図通りのチームを組み立てます。</p></div>
+    <div class="manual-sec"><h4 data-i18n="manSecH10">設計図（色のついた子）</h4><p data-i18n="manSecP10">今のチームの情報を、Grok Botに読ませるための形式で保存するための子です。押すと設計図のポップアップが開き、保存される内容の説明と、出力のボタンが出ます。ボタンから確認画面を開くと、前回との変更点とバージョンの自動評価を確認してから、今の設計をファイルとして書き出せます。出力された設計図はBotに渡してください。渡されたBotが内容を確認して、設計図通りのチームを組み立てます。他の子と同じように動き回り、ドラッグでも動かせます。Botに触れると質感と一緒に色も変わります。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH11">データの保存と読み込み</h4><p data-i18n="manSecP11">データは基本、このブラウザに保存されます。別の端末やブラウザへ移す時は「データを端末に保存」でファイルに書き出し、移し先で「データを読み込む」から読み戻してください。</p></div>
-    <div class="manual-sec"><h4 data-i18n="manSecH12">ツールの設定とチーム設定</h4><p data-i18n="manSecP12">上の「設定」はツールの設定だけです（言語・色・データの保存と読み込み・初期化）。チーム名・要約・目的・ルールは、チーム一覧の「チームの設定」ボタンから開く「チーム設定」で編集できます（表示中のチームが対象です）。ツールの設定にある「初期状態に戻す」を押すと、空の初期状態に戻ります。</p></div>
+    <div class="manual-sec"><h4 data-i18n="manSecH12">ツールの設定とチーム設定</h4><p data-i18n="manSecP12">上の「設定」はツールの設定だけです（言語・色・データの保存と読み込み・初期化）。チーム名・要約・目的・ルールは、チーム一覧の「チームの設定」ボタンから開く「チーム設定」で編集できます（表示中のチームが対象です）。ツールの設定にある「初期状態に戻す」を押すと、デモチームだけの初期状態に戻ります。</p></div>
     <div class="manual-sec"><h4 data-i18n="manSecH13">分析（色のついた子）</h4><p data-i18n="manSecP13">Grok Botに今のチームを調べてもらうための子です。押すと分析のポップアップが開きます。ポップアップから指示書ファイルを出力してGrok Botへ渡し、返ってきた返事ファイルを入れると、差分を確認してから図に反映できます。2回目からは変わった分だけを送るので、トークンの負担が小さくなります。このツールからGrok Botへ直接アクセスはできないので、受け渡しはファイルで行います。</p></div>
-    <div class="manual-sec"><h4 data-i18n="manSecH14">子の動きの設定</h4><p data-i18n="manSecP14">設定の「子の動き」で、図の中の子（確認・説明・分析）の動きを切り替えられます。既定は「動かす」で、端末の視差軽減設定が有効でも最初から動きます。「自動」は視差軽減設定に従い、「止める」は歩行もプルプルも含めて常に止めます。自分で「自動」や「止める」を選んだ場合は、その選択が優先されます。</p></div>
+    <div class="manual-sec"><h4 data-i18n="manSecH14">子の動きの設定</h4><p data-i18n="manSecP14">設定の「子の動き」で、図の中の子（確認・説明・分析・設計図）の動きを切り替えられます。既定は「動かす」で、端末の視差軽減設定が有効でも最初から動きます。「自動」は視差軽減設定に従い、「止める」は歩行もプルプルも含めて常に止めます。自分で「自動」や「止める」を選んだ場合は、その選択が優先されます。</p></div>
     <div class="btnrow"><button class="btn primary" id="btnManualClose" data-i18n="close">閉じる</button></div>
+  </div>
+</div>
+
+<!-- ===== 設計図ポップアップ（「設計図」の子から開く。今のチームをGrok Botに読ませる形式で保存する説明と、その実行ボタン） ===== -->
+<div class="overlay" id="designOverlay" role="dialog" aria-modal="true" aria-label="設計図">
+  <div class="modal">
+    <h2 data-i18n="designTitle">設計図</h2>
+    <div class="msub" data-i18n="designIntro">今のチームの情報が、Grok Botに読ませるための形式でファイルに保存されます。</div>
+    <p style="font-size:14px; line-height:1.8; margin:0 0 10px" data-i18n="designDesc">保存されるのは、今表示しているチームの情報です。チームの目的とルール、各Botの名前・役割・ルール・禁止事項・ルーティン・担当タスク・アクセス範囲・スクリプト・スキル、Bot同士のやり取りの線が、Grok Botがそのまま読み取ってチームを組み立てられる形式（JSONの設計図ファイル）で書き出されます。ダウンロードしたファイルをGrok Botへ渡して下さい。</p>
+    <p style="font-size:13.5px; color:var(--muted); line-height:1.7; margin:0 0 6px" data-i18n="designDesc2">下のボタンを押すと、出力の確認画面が開きます。前回の出力との変更点と、バージョンの自動評価を確認してから保存できます。</p>
+    <dl class="kv">
+      <dt data-i18n="designCurTeam">今のチーム</dt><dd id="designCurTeam">—</dd>
+      <dt data-i18n="designCurVer">設計図バージョン</dt><dd id="designCurVer">—</dd>
+      <dt data-i18n="designLastExport">最後の出力</dt><dd id="designLastExport">—</dd>
+    </dl>
+    <div class="btnrow">
+      <button class="btn" id="btnDesignClose" data-i18n="close">閉じる</button>
+      <button class="btn primary" id="btnDesignExport" data-i18n="exportDesign">設計図を出力する</button>
+    </div>
   </div>
 </div>
 
@@ -1218,7 +1350,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
 <script>
 "use strict";
 /* ================= App version (ツールのバージョンはここだけを変更する) ================= */
-var APP_VERSION = "1.3.1";
+var APP_VERSION = "1.9.0";
 var APP_RELEASES_URL = "https://github.com/avarice001/grok-bot-team-tsukuuru/releases";
 function applyAppVersion(){
   var v=document.getElementById("appVersionText"); if(v) v.textContent="v"+APP_VERSION;
@@ -1291,8 +1423,8 @@ function demoBot(o){ return Object.assign({kind:"grok", role:"", detail:"", rule
 function demoLink(id, from, to, instruction, relation, handover, volume, bidir){ return {id:id, from:from, to:to, instruction:instruction, relation:relation, handover:handover, volume:volume, bidir:!!bidir}; }
 function demoSkill(o){ return Object.assign({source:"manual", enabled:true, owner:null, summary:"", scene:"", steps:"", access:"", scripts:"", verify:"", forbidden:"", token:"", origin:"チーム内で作成（手動追加）", code:""}, o); }
 function demoWrap(id, team, bots, links, skills){
-  return { id:id, name:team.name, data:{ team:team, bots:bots, links:links, skills:skills, erIcons:{}, version:"1.0.0", syncAt:null,
-    amoeba:{x:58, y:78, tex:"puru"}, manualChar:{x:24, y:74, tex:"puru", color:0}, analyzeChar:{x:76, y:58, tex:"puru", color:0},
+  return { id:id, name:team.name, data:{ team:team, bots:bots, links:links, skills:skills, erIcons:{}, erPos:{}, version:"1.0.0", syncAt:null,
+    amoeba:{x:58, y:38, tex:"puru"}, manualChar:{x:24, y:30, tex:"puru", color:0}, analyzeChar:{x:76, y:34, tex:"puru", color:0}, designChar:{x:42, y:46, tex:"puru", color:0},
     analysis:null, lastExport:null, selectedBot:null, selectedLink:null, selectedSkill:null } };
 }
 
@@ -1332,7 +1464,7 @@ function demoTeamMarketing(){
   var bots=[
     demoBot({ id:"demo-mkt-leader", name:"ソラ", role:"まとめ役（進行・最終確認）", orgTier:1, emoji:"🧭", color:"#38bdf8", x:50, y:15, token:6, skills:["demo-mkt-skill-post"],
       detail:"チーム全体の進行役。週の投稿テーマを決め、各担当への依頼と公開前の最終確認を行う。公開前の最後の関門。",
-      rules:dLines("・依頼は「目的・締切・完成の形」をセットで出す","・確認は受け取りから24時間以内に返す","・判断に迷う案件は公開を止めて本人へ上げる"),
+      rules:dLines("・依頼は「目的・締切・完成の形」をセットで出す","・確認は受け取りから24時間以内に返す","・判断に迷う案件は公開を止めてマスターへ上げる"),
       forbidden:dLines("・下書きを見ずに公開を許可しない","・数字の目標を理由に誇張表現を認めない","・担当の成果物を無断で書き換えない（修正は理由を付けて差し戻す）"),
       routine:dLines("月曜 9:00 週のテーマ決定と依頼出し","水・金 15:00 下書きと画像の確認","金曜 17:00 分析担当と週次まとめを作成"),
       task:"投稿カレンダーの管理、依頼出し、最終確認、週次まとめ",
@@ -1599,7 +1731,7 @@ function demoTeamSales(){
       accessFrom:"課長・部長",
       scripts:"visit_log（訪問後：記録の下書き生成）" }),
     demoBot({ id:"demo-sls-research", name:"タカハシ", role:"見込み客リサーチ担当", orgTier:2, emoji:"🔍", color:"#a78bfa", x:13, y:48, token:9, skills:[],
-      detail:"見込み客の企業情報と担当者情報を調べ、営業担当へ渡す。調べた内容は、補助担当が同じ手順で調べ直す決まりになっている。効率化のための「顧客リサーチ手順」スキルは作られたが、本人に割り当てられていない。",
+      detail:"見込み客の企業情報と担当者情報を調べ、営業担当へ渡す。調べた内容は、補助担当が同じ手順で調べ直す決まりになっている。効率化のための「顧客リサーチ手順」スキルは作られたが、マスターに割り当てられていない。",
       rules:dLines("・1社あたり30分以内でまとめる","・出典URLを必ず付ける","・結果は共有シートへ直接書く"),
       forbidden:dLines("・個人の私的な連絡先を調べない","・出典不明の情報を混ぜない"),
       routine:dLines("平日 午前 リサーチ5件／日","金曜 調べ方の改善メモ"),
@@ -1692,15 +1824,51 @@ function seedDemoTeams(){
   save();
 }
 
+/* ===== 配属Botゼロのチームの除去（v1.7.1） =====
+   v1.7.0 の除去は「名前がフォールバックの『チーム』のまま」「要約・目的などが
+   すべて空」「確認・出力・ER編集などの記録が無い」など条件が多すぎて、
+   「チームを追加」で作られた無名の空チーム（保存名は "" で、一覧では
+   『チーム』と表示される）を取りこぼしていた。
+   今回は条件を「Botが1体もいないこと」だけにする：デモチーム以外の、
+   Botが1体もいないチームは、起動時・読み込み時・初期化時に取り除く。
+   Botがいるチーム（未配属のBotだけのチームも含む）はデータ保護のため残す。
+   実行は読み込み系のタイミングだけなので、「チームを追加」した直後の
+   空チームはその場では消えず、Botを配属すればそのまま残る。 */
+function teamBotCount(tm){
+  if(tm && tm.id===state.currentTeamId && Array.isArray(state.bots)) return state.bots.length;
+  return ((tm && tm.data && tm.data.bots) || []).length;
+}
+function isUntouchedEmptyTeam(tm){
+  if(!tm) return false;
+  if(String(tm.id||"").indexOf("demo-team-")===0) return false;
+  return teamBotCount(tm)===0;
+}
+function pruneUntouchedEmptyTeams(){
+  if(!state.teams || state.teams.length<=1) return false;
+  var removedCurrent=false, changed=false;
+  var kept=state.teams.filter(function(tm){
+    if(isUntouchedEmptyTeam(tm)){ changed=true; if(tm.id===state.currentTeamId) removedCurrent=true; return false; }
+    return true;
+  });
+  if(!changed || !kept.length) return false;
+  state.teams=kept;
+  if(removedCurrent || !state.teams.some(function(x){return x.id===state.currentTeamId;})){
+    state.currentTeamId=state.teams[0].id;
+    applyTeamData(JSON.parse(JSON.stringify(state.teams[0].data)));
+  }
+  return true;
+}
+
 function defaultState(){
   return {
     view:"graph",
     syncAt:null,
     version:"1.0.0",
     lastExport:null,
-    amoeba:{x:58, y:78, tex:"puru"},
-    manualChar:{x:24, y:74, tex:"puru", color:0},
-    analyzeChar:{x:76, y:58, tex:"puru", color:0},
+    amoeba:{x:58, y:38, tex:"puru"},
+    manualChar:{x:24, y:30, tex:"puru", color:0},
+    analyzeChar:{x:76, y:34, tex:"puru", color:0},
+    designChar:{x:42, y:46, tex:"puru", color:0},
     analysis:null,
     charMotion:"on",
     charMotionSet:false,
@@ -1710,6 +1878,7 @@ function defaultState(){
     links:[],
     skills:defaultSkillsCopy(),
     erIcons:{},
+    erPos:{},
     selectedBot:null, selectedLink:null, selectedSkill:null, skillOwnerFilter:null
   };
 }
@@ -1730,14 +1899,16 @@ if(!state.defaultsSeeded){
 }
 /* デモチームの投入は一度だけ。既存チームは消さず、既にあるデモチームは重複追加しない */
 seedDemoTeams();
+/* 配属Botゼロのチームが残っていたら取り除く（既定はデモチームだけにする） */
+if(pruneUntouchedEmptyTeams()) save();
 
 function captureTeamData(){
-  return JSON.parse(JSON.stringify({team:state.team, bots:state.bots, links:state.links, skills:state.skills, erIcons:state.erIcons||{}, version:state.version||"1.0.0", syncAt:state.syncAt||null, amoeba:state.amoeba||null, manualChar:state.manualChar||null, analyzeChar:state.analyzeChar||null, analysis:state.analysis||null, lastExport:state.lastExport||null, selectedBot:state.selectedBot||null, selectedLink:state.selectedLink||null, selectedSkill:state.selectedSkill||null}));
+  return JSON.parse(JSON.stringify({team:state.team, bots:state.bots, links:state.links, skills:state.skills, erIcons:state.erIcons||{}, erPos:state.erPos||{}, version:state.version||"1.0.0", syncAt:state.syncAt||null, amoeba:state.amoeba||null, manualChar:state.manualChar||null, analyzeChar:state.analyzeChar||null, designChar:state.designChar||null, analysis:state.analysis||null, lastExport:state.lastExport||null, selectedBot:state.selectedBot||null, selectedLink:state.selectedLink||null, selectedSkill:state.selectedSkill||null}));
 }
 function applyTeamData(d){
   if(!d) return;
-  state.team=d.team||state.team; state.bots=d.bots||[]; state.links=d.links||[]; state.skills=d.skills||[]; state.erIcons=d.erIcons||{};
-  state.version=d.version||"1.0.0"; state.syncAt=d.syncAt||null; state.amoeba=d.amoeba||state.amoeba; state.manualChar=d.manualChar||state.manualChar; state.analyzeChar=d.analyzeChar||state.analyzeChar; state.analysis=d.analysis||null; state.lastExport=d.lastExport||null;
+  state.team=d.team||state.team; state.bots=d.bots||[]; state.links=d.links||[]; state.skills=d.skills||[]; state.erIcons=d.erIcons||{}; state.erPos=d.erPos||{};
+  state.version=d.version||"1.0.0"; state.syncAt=d.syncAt||null; state.amoeba=d.amoeba||state.amoeba; state.manualChar=d.manualChar||state.manualChar; state.analyzeChar=d.analyzeChar||state.analyzeChar; state.designChar=d.designChar||state.designChar; state.analysis=d.analysis||null; state.lastExport=d.lastExport||null;
   state.selectedBot=d.selectedBot||null; state.selectedLink=d.selectedLink||null; state.selectedSkill=d.selectedSkill||state.selectedSkill;
 }
 function ensureTeams(){
@@ -1772,12 +1943,14 @@ function switchTeam(id){
   if(state.amoeba){ amo.x=state.amoeba.x||amo.x; amo.y=state.amoeba.y||amo.y; amo.tex=state.amoeba.tex||amo.tex; amoApplyPos(); amoSetTexClass(); amoUpdateSub(); }
   if(state.manualChar && typeof man!=="undefined"){ man.x=state.manualChar.x||man.x; man.y=state.manualChar.y||man.y; man.tex=state.manualChar.tex||man.tex; man.color=state.manualChar.color||0; manApplyPos(); manSetClass(); manUpdateSub(); }
   if(state.analyzeChar && typeof ana!=="undefined"){ ana.x=state.analyzeChar.x||ana.x; ana.y=state.analyzeChar.y||ana.y; ana.tex=state.analyzeChar.tex||ana.tex; ana.color=state.analyzeChar.color||0; anaApplyPos(); anaSetClass(); anaUpdateSub(); }
+  if(state.designChar && typeof des!=="undefined"){ des.x=state.designChar.x||des.x; des.y=state.designChar.y||des.y; des.tex=state.designChar.tex||des.tex; des.color=state.designChar.color||0; desApplyPos(); desSetClass(); desUpdateSub(); }
+  if(typeof clampCharsToVisible==="function") clampCharsToVisible();
   toast(t_("teamSwitched")+((state.team&&state.team.name)||e.name||t_("unnamedTeam")));
 }
 function createTeam(){
   syncCurrentTeam();
   var id=uid("team-");
-  var data={team:{name:"", summary:"", purpose:"", rules:"", members:"Bot 0"}, bots:[], links:[], skills:defaultSkillsCopy(), erIcons:{}, version:"1.0.0", syncAt:null, amoeba:{x:58,y:78,tex:"puru"}, manualChar:{x:24,y:74,tex:"puru",color:0}, analyzeChar:{x:76,y:58,tex:"puru",color:0}, analysis:null, lastExport:null, selectedBot:null, selectedLink:null, selectedSkill:null};
+  var data={team:{name:"", summary:"", purpose:"", rules:"", members:"Bot 0"}, bots:[], links:[], skills:defaultSkillsCopy(), erIcons:{}, erPos:{}, version:"1.0.0", syncAt:null, amoeba:{x:58,y:38,tex:"puru"}, manualChar:{x:24,y:30,tex:"puru",color:0}, analyzeChar:{x:76,y:34,tex:"puru",color:0}, designChar:{x:42,y:46,tex:"puru",color:0}, analysis:null, lastExport:null, selectedBot:null, selectedLink:null, selectedSkill:null};
   state.teams.push({id:id, name:"", data:data});
   state.currentTeamId=id; applyTeamData(JSON.parse(JSON.stringify(data)));
   save(); toggleListPanel(null); renderAll(); setView("graph");
@@ -1824,7 +1997,7 @@ function sanitizeStateImages(st){
 }
 sanitizeStateImages(state);
 function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){t.classList.remove("show");},2600); }
-function kindLabel(k){ var m = curLang()==="en" ? {person:"Person", grok:"Grok Bot", llm:"Local LLM", tool:"Design Tool"} : {person:"本人", grok:"Grok Bot", llm:"ローカルLLM", tool:"設計ツール"}; return m[k]||k; }
+function kindLabel(k){ var m = curLang()==="en" ? {person:"Master", grok:"Grok Bot", llm:"Local LLM", tool:"Design Tool"} : {person:"マスター", grok:"Grok Bot", llm:"ローカルLLM", tool:"設計ツール"}; return m[k]||k; }
 function avatarHTML(b, size){ var inner = avatarImgHTML(b); return '<div class="avatar" style="background:'+esc(b.color||"#64748b")+'">'+inner+'</div>'; }
 
 /* ================= Token bar ================= */
@@ -1846,6 +2019,41 @@ function renderTokenBar(){
   });
   var rest=document.createElement("span"); rest.textContent=t_("tokenRest")+(Math.round((100-totalR)*10)/10)+t_("tokenRestSuffix"); legend.appendChild(rest);
 }
+/* v1.4.1: トークン総量ウィンドウは普段「1週間のトークン総量」とバーだけ（端から端まで）。
+   詳細の開閉はウィンドウ全体のクリックだけ（パソコン・スマホ共通）。バー単体の開閉機能は廃止。 */
+(function(){
+  var topbar=document.getElementById("topbar");
+  if(topbar){
+    function syncTokenAria(){ var exp=!topbar.classList.contains("token-collapsed"); topbar.setAttribute("aria-expanded", String(exp)); topbar.setAttribute("aria-label", exp? "1週間のトークン総量（押すと畳む）" : "1週間のトークン総量（押すと詳細を開く）"); }
+    function toggleToken(force){
+      if(typeof force==="boolean"){ topbar.classList.toggle("token-collapsed", !force); }
+      else { topbar.classList.toggle("token-collapsed"); }
+      syncTokenAria();
+      /* 開閉でレイアウトが変わったら、図の窓の高さを合わせ直す */
+      if(typeof applyGraphFit==="function"){ applyGraphFit(); if(typeof state!=="undefined" && state.view==="graph" && typeof renderGraph==="function") renderGraph(); }
+    }
+    topbar.addEventListener("click", function(e){
+      if(e.target && e.target.closest && e.target.closest("button, a, input, select, textarea")) return;
+      toggleToken();
+    });
+    topbar.addEventListener("keydown", function(e){
+      if(e.target!==topbar) return;
+      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleToken(); }
+    });
+    syncTokenAria();
+  }
+  var gt=document.getElementById("graphDescToggle");
+  var gb=document.getElementById("graphDescBody");
+  if(gt && gb){
+    gt.addEventListener("click", function(){
+      var open = gb.hidden;
+      gb.hidden = !open;
+      gt.setAttribute("aria-expanded", String(open));
+      /* 説明の開閉でレイアウトが変わったら、図の窓の高さを合わせ直す */
+      if(typeof applyGraphFit==="function"){ applyGraphFit(); if(typeof state!=="undefined" && state.view==="graph" && typeof renderGraph==="function") renderGraph(); }
+    });
+  }
+})();
 
 /* ================= Staging ================= */
 function toggleListPanel(which){
@@ -1890,21 +2098,71 @@ function renderTeamList(){
 }
 /* ===== Team settings (チーム一覧の「チームの設定」ボタンから開く。対象は表示中のチーム) ===== */
 var editingTeamId=null;
+var teamDeleteConfirm=false;
+function updateTeamDeleteUI(){
+  var btn=document.getElementById("btnDeleteTeam");
+  var label=document.getElementById("teamDeleteBtnLabel");
+  var lastNote=document.getElementById("teamDeleteLastNote");
+  var isLast = !state.teams || state.teams.length<=1;
+  if(lastNote) lastNote.style.display=isLast?"block":"none";
+  if(btn){
+    btn.disabled=isLast;
+    if(label) label.textContent = isLast ? t_("teamDeleteBtn") : (teamDeleteConfirm ? t_("teamDeleteConfirmBtn") : t_("teamDeleteBtn"));
+    else btn.textContent = isLast ? t_("teamDeleteBtn") : (teamDeleteConfirm ? t_("teamDeleteConfirmBtn") : t_("teamDeleteBtn"));
+  }
+}
 function openTeamSettings(id){
   ensureTeams();
   var tm=state.teams.find(function(x){return x.id===id;}); if(!tm) return;
   editingTeamId=id;
+  teamDeleteConfirm=false;
   var td=teamDataOf(tm);
   document.getElementById("tsName").value=td.name||"";
   document.getElementById("tsSummary").value=td.summary||"";
   document.getElementById("tsPurpose").value=td.purpose||"";
   document.getElementById("tsRules").value=td.rules||"";
   var tgt=document.getElementById("teamSettingsTarget"); if(tgt) tgt.textContent=teamDisplayName(tm)||t_("unnamedTeam");
+  updateTeamDeleteUI();
   toggleListPanel(null);
   document.getElementById("teamSettingsOverlay").classList.add("show");
   applyLang();
+  /* applyLang rewrites data-i18n spans, so re-apply the confirm / disabled state after it */
+  updateTeamDeleteUI();
 }
-function closeTeamSettings(){ document.getElementById("teamSettingsOverlay").classList.remove("show"); editingTeamId=null; }
+function closeTeamSettings(){ document.getElementById("teamSettingsOverlay").classList.remove("show"); editingTeamId=null; teamDeleteConfirm=false; }
+function deleteSelectedTeam(){
+  if(!editingTeamId) return;
+  ensureTeams();
+  if(!state.teams || state.teams.length<=1){ toast(t_("teamDeleteLastToast")); updateTeamDeleteUI(); return; }
+  var tm=state.teams.find(function(x){return x.id===editingTeamId;}); if(!tm){ closeTeamSettings(); return; }
+  if(!teamDeleteConfirm){
+    teamDeleteConfirm=true;
+    updateTeamDeleteUI();
+    toast(t_("teamDeleteConfirmToast"));
+    return;
+  }
+  var targetId=editingTeamId;
+  var targetName=teamDisplayName(tm)||t_("unnamedTeam");
+  var wasCurrent = targetId===state.currentTeamId;
+  teamDeleteConfirm=false;
+  state.teams=state.teams.filter(function(x){return x.id!==targetId;});
+  if(!state.teams.length){ closeTeamSettings(); return; }
+  /* 削除したのが表示中チームなら、残った最初のチームへ切り替える */
+  if(wasCurrent || !state.teams.some(function(x){return x.id===state.currentTeamId;})){
+    state.currentTeamId=state.teams[0].id;
+    applyTeamData(JSON.parse(JSON.stringify(state.teams[0].data)));
+    state.selectedLink=null;
+  }
+  closeTeamSettings();
+  save(); renderAll(); setView(state.view==="skills"?"graph":(state.view||"graph"));
+  if(state.amoeba && typeof amo!=="undefined"){ amo.x=state.amoeba.x||amo.x; amo.y=state.amoeba.y||amo.y; amo.tex=state.amoeba.tex||amo.tex; if(typeof amoApplyPos==="function") amoApplyPos(); if(typeof amoSetTexClass==="function") amoSetTexClass(); if(typeof amoUpdateSub==="function") amoUpdateSub(); }
+  if(state.manualChar && typeof man!=="undefined"){ man.x=state.manualChar.x||man.x; man.y=state.manualChar.y||man.y; man.tex=state.manualChar.tex||man.tex; man.color=state.manualChar.color||0; if(typeof manApplyPos==="function") manApplyPos(); if(typeof manSetClass==="function") manSetClass(); if(typeof manUpdateSub==="function") manUpdateSub(); }
+  if(state.analyzeChar && typeof ana!=="undefined"){ ana.x=state.analyzeChar.x||ana.x; ana.y=state.analyzeChar.y||ana.y; ana.tex=state.analyzeChar.tex||ana.tex; ana.color=state.analyzeChar.color||0; if(typeof anaApplyPos==="function") anaApplyPos(); if(typeof anaSetClass==="function") anaSetClass(); if(typeof anaUpdateSub==="function") anaUpdateSub(); }
+  if(state.designChar && typeof des!=="undefined"){ des.x=state.designChar.x||des.x; des.y=state.designChar.y||des.y; des.tex=state.designChar.tex||des.tex; des.color=state.designChar.color||0; if(typeof desApplyPos==="function") desApplyPos(); if(typeof desSetClass==="function") desSetClass(); if(typeof desUpdateSub==="function") desUpdateSub(); }
+  if(typeof clampCharsToVisible==="function") clampCharsToVisible();
+  var nextName=(state.team&&state.team.name)||(state.teams[0]&&teamDisplayName(state.teams[0]))||t_("unnamedTeam");
+  toast(targetName+t_("teamDeletedSuffix")+nextName);
+}
 function saveTeamSettings(){
   if(!editingTeamId) return;
   var tm=state.teams.find(function(x){return x.id===editingTeamId;}); if(!tm){ closeTeamSettings(); return; }
@@ -1980,6 +2238,33 @@ function graphSize(){
   if(H<200) H=560;
   return {W:W, H:H};
 }
+/* スマホ（幅900px以下）では、相関図のウィンドウそのものを縦長の広い窓にする（v1.7.0）。
+   以前は「枠の下端が下部タスクバーより上で終わる」よう高さを絞っていたため、
+   検索欄の折り返しなど図の外の要素に圧迫されて図が狭くなり、Botや子たちが重なっていた。
+   今は画面の高さを基準に大きく取り、ページのスクロールで全体を見られるようにする。
+   graphFitCap() は伸ばしすぎ防止の上限だけを返し、実際の高さは applyGraphFit() が
+   「縦長の最低高さ」と「Botが重ならない必要高さ」の大きい方で決める。
+   図の外の要素（検索欄・フィルター・説明文）の高さには依存しない。広い画面では 0（制限なし）。 */
+function graphFitCap(){
+  if(!window.matchMedia || !window.matchMedia("(max-width: 900px)").matches) return 0;
+  var vh=window.innerHeight||700;
+  return Math.max(680, Math.min(1500, Math.round(vh*1.5)));
+}
+/* スマホでの図ウィンドウの最低高さ：縦長の広い窓として、画面高さの約8割を確保する */
+function graphMobileMinH(){
+  var vh=window.innerHeight||700;
+  return Math.round(Math.min(860, Math.max(540, vh*0.82)));
+}
+function applyGraphFit(){
+  var cap=graphFitCap(); if(!cap) return;
+  var wrap=graphWrapEl(); if(!wrap) return;
+  var count=0;
+  if(typeof state!=="undefined" && state && state.bots) count=state.bots.filter(function(b){return b.assigned;}).length;
+  var sz=graphSize();
+  var h=Math.max(graphMobileMinH(), graphNeededHeight(Math.max(count,1), sz.W));
+  h=Math.min(h, cap);
+  if(wrap.style.height!==h+"px") wrap.style.height=h+"px";
+}
 function clampBotPx(px, py, W, H){
   var fp=nodeFootprint(W);
   var minX=fp.w/2+4, maxX=Math.max(minX, W-fp.w/2-4);
@@ -1995,10 +2280,13 @@ function pxToBotPos(px, py, W, H){
   return { x:Math.round(px/W*1000)/10, y:Math.round(py/H*1000)/10 };
 }
 function inReservedZone(px, py, W, H){
-  /* 左上・右上の丸ボタンと、右下の「設計図を出力する」ボタンの上には置かない */
+  /* 左上・右上の丸ボタンの上には置かない */
   if(px<96 && py<104) return true;
   if(px>W-96 && py<104) return true;
-  if(px>W-196 && py>H-76) return true;
+  /* スマホでは右下の「設計図を出力する」丸ボタンの上にも置かない */
+  if(window.matchMedia && window.matchMedia("(max-width: 900px)").matches){
+    if(px>W-88 && py>H-96) return true;
+  }
   return false;
 }
 function overlapsPlaced(px, py, placed, W){
@@ -2043,7 +2331,11 @@ function graphNeededHeight(count, W){
   var usableW=Math.max(fp.w, W-16);
   var cols=Math.max(1, Math.floor((usableW+10)/(fp.w)));
   var rows=Math.max(1, Math.ceil(count/cols));
-  return Math.max(W<=600?480:560, rows*fp.h + 118);
+  var h=Math.max(W<=600?480:560, rows*fp.h + 118);
+  /* スマホでも上限（graphFitCap）を超えては伸ばさない */
+  var cap=graphFitCap();
+  if(cap) h=Math.min(h, cap);
+  return h;
 }
 function ensureGraphHeight(count){
   /* 必要な時だけ伸ばす（縮めると既存Botのピクセル位置がずれるため） */
@@ -2061,6 +2353,9 @@ function growGraphHeight(newH){
   /* 図を縦に伸ばす。既存Botはピクセル位置を保ったまま％を換算し直すので、
      伸ばしたことで配置が崩れることはない */
   var sz=graphSize(), W=sz.W, H=sz.H;
+  /* スマホでも上限（graphFitCap）を超えては伸ばさない */
+  var cap=graphFitCap();
+  if(cap) newH=Math.min(newH, cap);
   if(newH<=H) return;
   state.bots.forEach(function(b){
     if(!b.assigned) return;
@@ -2393,90 +2688,232 @@ function renderOrg(){
   updateOrgMoveUI();
 }
 
-/* ================= ER diagram ================= */
-var ER_ENTITIES=[
-  {key:"person", name:"本人", nameEn:"Person", fieldsEn:["id","Name","Permissions"], color:"#f1f5f9", icon:"👤", x:3, y:30, fields:["id","名前","権限"]},
-  {key:"bot", name:"Bot / ローカルLLM", nameEn:"Bot / Local LLM", fieldsEn:["id","Name","Type","Role","Rules","Routine","Skills"], color:"#38bdf8", icon:"🤖", x:33, y:16, fields:["id","名前","種類","役割","ルール","ルーティン","スキル"]},
-  {key:"link", name:"やり取りの線", nameEn:"Link", fieldsEn:["id","Relationship","Handover details","Volume"], color:"#f59e0b", icon:"↗", x:64, y:16, fields:["id","関係","受け渡し内容","やり取り量"]},
-  {key:"task", name:"タスク", nameEn:"Task", fieldsEn:["id","Details","Status","Assigned bot"], color:"#a78bfa", icon:"✓", x:85, y:30, fields:["id","中身","状態","担当Bot"]},
-  {key:"script", name:"スクリプト", nameEn:"Script", fieldsEn:["id","Name","Description","Owner bot"], color:"#34d399", icon:"</>", x:16, y:66, fields:["id","名前","説明","所有Bot"]},
-  {key:"access", name:"アクセス", nameEn:"Access", fieldsEn:["id","Target","Scope","Source","Count"], color:"#f472b6", icon:"◎", x:42, y:70, fields:["id","アクセス先","範囲","アクセス元","回数"]},
-  {key:"usage", name:"使用履歴 / トークン", nameEn:"Usage history / Tokens", fieldsEn:["id","Work","Usage estimate","Daily %","Weekly total %"], color:"#2dd4bf", icon:"%", x:70, y:68, fields:["id","作業","使用量目安","1日あたり％","週間総量％"]}
-];
+/* ================= ER diagram (v1.4.0: 相関図のチーム状態を反映するだけの画面) ================= */
+var erSelectedKey = null;
+var currentEREntities = [];
+var currentERMap = {};
 var ER_RELS=[
-  {a:"person", b:"bot", label:"1：N 管理", labelEn:"1:N Manages", lx:24, ly:32},
-  {a:"bot", b:"link", label:"N：N やり取り", labelEn:"N:N Interacts", lx:57, ly:30},
-  {a:"link", b:"task", label:"N：N 関係", labelEn:"N:N Related", lx:80, ly:32},
-  {a:"bot", b:"script", label:"1：N 所有", labelEn:"1:N Owns", lx:28, ly:58},
-  {a:"bot", b:"access", label:"1：N 利用", labelEn:"1:N Uses", lx:44, ly:58},
-  {a:"bot", b:"usage", label:"1：N 記録", labelEn:"1:N Records", lx:60, ly:58}
+  {a:"master", b:"team", label:"1：N 作る", labelEn:"1:N Creates"},
+  {a:"team", b:"bot", label:"1：N 所属", labelEn:"1:N Belongs"},
+  {a:"bot", b:"link", label:"N：N やり取り", labelEn:"N:N Interacts"},
+  {a:"bot", b:"skill", label:"N：N 使用", labelEn:"N:N Uses"},
+  {a:"bot", b:"script", label:"1：N 所有", labelEn:"1:N Owns"},
+  {a:"bot", b:"access", label:"1：N 利用", labelEn:"1:N Accesses"},
+  {a:"bot", b:"usage", label:"1：N 記録", labelEn:"1:N Recorded"}
 ];
-var erIconTarget=null;
+function erAssignedBots(){ return (state.bots||[]).filter(function(b){return b.assigned;}); }
+function erTruncList(items, max){
+  var list = items.filter(function(x){ return x && String(x).trim(); });
+  if(!list.length) return ["（なし）"];
+  if(list.length<=max) return list;
+  var out=list.slice(0,max); out.push("ほか "+(list.length-max)+"件"); return out;
+}
+function buildEREntities(){
+  var bots = erAssignedBots();
+  var team = state.team || {name:"", summary:"", purpose:"", rules:""};
+  var teamName = team.name || "チーム";
+  var skillNames = (state.skills||[]).map(function(sk){ return sk.name; });
+  var botSkillNames = [];
+  bots.forEach(function(b){ (b.skills||[]).forEach(function(id){ var sk=(state.skills||[]).find(function(x){return x.id===id;}); if(sk && botSkillNames.indexOf(sk.name)===-1) botSkillNames.push(sk.name); }); });
+  var linkLabels = (state.links||[]).map(function(l){ var a=botById(l.from), b=botById(l.to); return (a?a.name:"?")+" → "+(b?b.name:"?"); });
+  var scriptItems = [];
+  bots.forEach(function(b){ String(b.scripts||"").split(/\r?\n/).forEach(function(line){ var v=line.trim(); if(v) scriptItems.push(b.name+"："+v); }); });
+  var accessItems = [];
+  bots.forEach(function(b){ if(b.access && String(b.access).trim() && accessItems.indexOf(b.access)===-1) accessItems.push(b.access); });
+  var usageItems = bots.map(function(b){ return b.name+" "+(b.token||0)+"%"; });
+  var totalToken = bots.reduce(function(sum,b){ return sum+(+b.token||0); },0);
+  var isEn = (typeof curLang==="function" && curLang()==="en");
+  var masterName = isEn ? "Master" : "マスター";
+  var masterRole = isEn ? "The person who sets the goal, lets the bots handle the work between themselves, and approves only the critical points" : "目的を決め、Bot同士に任せ、要所だけ承認する人";
+  var masterPoints = isEn ? [
+    "The human decides the purpose and what counts as done",
+    "Leave task breakdown, execution, and handovers to the bots — the human does not act as a relay",
+    "The human approves only irreversible actions such as sending, publishing, purchasing, or deleting",
+    "Save successful approaches as skills, and turn repeated work into routines"
+  ] : [
+    "目的と「何をもって完了か」を決めるのは人間",
+    "作業の分解・実行・引き継ぎはBot同士に任せ、人間が中継役にならない",
+    "送信・公開・購入・削除みたいな取り返しのつかない操作だけ、人間が承認する",
+    "成功したやり方をスキルとして残し、繰り返しはルーチンにする"
+  ];
+  var masterRoleLabel = isEn ? "Role" : "役割";
+  var masterHowLabels = isEn ? ["How to work 1","How to work 2","How to work 3","How to work 4"] : ["関わり方 1","関わり方 2","関わり方 3","関わり方 4"];
+  var masterFields = [masterRole].concat(masterPoints);
+  var masterDetail = [[masterRoleLabel, masterRole]].concat(masterPoints.map(function(pt,i){ return [masterHowLabels[i], pt]; }));
+  var entities = [
+    {key:"master", name: masterName, icon:"👤", color:"#fbbf24",
+      fields: masterFields,
+      desc: masterRole,
+      detail: masterDetail},
+    {key:"team", name: teamName, icon:"👥", color:"#38bdf8",
+      fields: erTruncList([teamName, "Bot "+bots.length, "線 "+(state.links||[]).length, "スキル "+(state.skills||[]).length], 6),
+      desc: "相関図で表示されているチームそのものです。",
+      detail: [ ["要約", team.summary||"—"], ["目的", team.purpose||"—"], ["ルール", team.rules||"—"], ["メンバー", "Bot "+bots.length] ]},
+    {key:"bot", name:"Bot / ローカルLLM", icon:"🤖", color:"#38bdf8",
+      fields: erTruncList(bots.map(function(b){return b.name;}), 6),
+      desc: "相関図に配属されているBotの一覧です。各Botの役割は相関図のBotと同じです。",
+      detail: bots.length? bots.map(function(b){ return [b.name, (b.role||"役割未設定")+"／"+(b.detail||"")]; }) : [["Bot","配属されているBotはいません"]]},
+    {key:"link", name:"やり取りの線", icon:"↗", color:"#f59e0b",
+      fields: erTruncList(linkLabels, 6),
+      desc: "相関図のBot同士をつなぐ、やり取りの線です。指示・報告・受け渡しの関係を表します。",
+      detail: (state.links||[]).length? (state.links||[]).map(function(l){ var a=botById(l.from), b=botById(l.to); return [(a?a.name:"?")+" → "+(b?b.name:"?"), (l.relation||l.instruction||"")+" "+(l.handover||"")]; }) : [["線","線はまだありません"]]},
+    {key:"skill", name:"スキル", icon:"📖", color:"#a78bfa",
+      fields: erTruncList(botSkillNames.length?botSkillNames:skillNames, 6),
+      desc: "今のチームで使われているスキルです。スキル画面の内容と連動しています。",
+      detail: (state.skills||[]).length? (state.skills||[]).map(function(sk){ return [sk.name, skillSummary(sk)||sk.scene||""]; }) : [["スキル","スキルはありません"]]},
+    {key:"script", name:"スクリプト", icon:"</>", color:"#34d399",
+      fields: erTruncList(scriptItems, 6),
+      desc: "各Botが抱えているスクリプトです。Botのプロフィールに書かれた内容を反映しています。",
+      detail: scriptItems.length? scriptItems.map(function(v){ return ["スクリプト", v]; }) : [["スクリプト","スクリプトは登録されていません"]]},
+    {key:"access", name:"アクセス", icon:"◎", color:"#f472b6",
+      fields: erTruncList(accessItems, 6),
+      desc: "各Botのアクセス先・アクセス範囲です。Botのプロフィールに書かれた内容を反映しています。",
+      detail: bots.length? bots.map(function(b){ return [b.name, b.access||"—"]; }) : [["アクセス","Botがいません"]]},
+    {key:"usage", name:"使用履歴 / トークン", icon:"%", color:"#2dd4bf",
+      fields: erTruncList(usageItems, 6),
+      desc: "各Botの1日あたりトークン使用量の目安です。相関図の上のトークンバーと同じ数字です。",
+      detail: bots.length? bots.map(function(b){ return [b.name, "1日あたり "+(b.token||0)+"%"]; }).concat([["合計", "1日あたり "+(Math.round(totalToken*10)/10)+"%"]]) : [["トークン","Botがいません"]]}
+  ];
+  return entities;
+}
+function erPosMap(){ if(!state.erPos || typeof state.erPos!=="object") state.erPos={}; return state.erPos; }
 function renderER(){
   var wrap=document.getElementById("erWrap"), layer=document.getElementById("erLayer"), svg=document.getElementById("erSvg");
+  if(!wrap||!layer||!svg) return;
   var W=wrap.clientWidth||800;
-  var CARD_W=172, GAP=20, PAD=14;
-  /* 狭い幅（スマホ・詳細パネル併置で主パネルが狭い場合）は重ねず縦に積む */
-  var stacked = W < 620;
-  wrap.classList.toggle("er-stacked", stacked);
+  var CARD_W=Math.min(86, Math.max(68, W-24)), CARD_H=104, GAP=12, PAD=10;
+  wrap.classList.remove("er-stacked");
   layer.innerHTML=""; svg.innerHTML="";
+  var entities=buildEREntities();
+  currentEREntities=entities; currentERMap={};
+  entities.forEach(function(e){ currentERMap[e.key]=e; });
   var cardEls={};
-  ER_ENTITIES.forEach(function(e){
-    var d=document.createElement("div"); d.className="er-card"; d.style.borderColor=e.color;
-    var icon = imgHTML(state.erIcons[e.key]) || esc(e.icon);
-    d.innerHTML='<div class="eh" style="background:'+e.color+'"><span class="eicon" data-ericon="'+e.key+'" title="アイコンを変更">'+icon+'</span>'+esc(curLang()==="en"&&e.nameEn?e.nameEn:e.name)+'</div><ul>'+(curLang()==="en"&&e.fieldsEn?e.fieldsEn:e.fields).map(function(f){return "<li>"+esc(f)+"</li>";}).join("")+"</ul>";
+  entities.forEach(function(e){
+    var d=document.createElement("div"); d.className="er-card"+(erSelectedKey===e.key?" selected":""); d.setAttribute("data-erkey", e.key); d.style.borderColor=e.color; d.style.width=CARD_W+"px"; d.style.height=CARD_H+"px";
+    var icon = imgHTML(state.erIcons && state.erIcons[e.key]) || esc(e.icon);
+    d.innerHTML='<div class="eh" style="background:'+e.color+'"><span class="eicon">'+icon+'</span><span class="ename">'+esc(e.name)+'</span></div><div class="er-body"><ul>'+e.fields.map(function(f){return "<li>"+esc(f)+"</li>";}).join("")+"</ul></div>";
     layer.appendChild(d); cardEls[e.key]=d;
   });
-  if(stacked){
-    wrap.style.height="";
-    ER_RELS.forEach(function(r){
-      var s=document.createElement("div"); s.className="er-rel"; s.textContent=(curLang()==="en"&&r.labelEn?r.labelEn:r.label)+"： "+(curLang()==="en"?(ER_ENTITIES.filter(function(e){return e.key===r.a;})[0].nameEn):(ER_ENTITIES.filter(function(e){return e.key===r.a;})[0].name))+" → "+(curLang()==="en"?(ER_ENTITIES.filter(function(e){return e.key===r.b;})[0].nameEn):(ER_ENTITIES.filter(function(e){return e.key===r.b;})[0].name)); layer.appendChild(s);
-    });
-  } else {
-    /* 格子配置：列数は幅から決め、行の高さは実測の最大値に合わせるので
-       項目数が違うカード同士でも絶対に重ならない */
-    var cols=Math.max(2, Math.min(ER_ENTITIES.length, Math.floor((W-PAD*2+GAP)/(CARD_W+GAP))));
-    var rows=Math.ceil(ER_ENTITIES.length/cols);
-    /* まず置いて高さを実測する */
-    ER_ENTITIES.forEach(function(e, i){
-      var d=cardEls[e.key];
+  var cols=Math.max(1, Math.min(entities.length, Math.floor((W-PAD*2+GAP)/(CARD_W+GAP)) || 1));
+  var rows=Math.ceil(entities.length/cols);
+  var pos=erPosMap();
+  entities.forEach(function(e, i){
+    var d=cardEls[e.key];
+    if(pos[e.key] && typeof pos[e.key].x==="number" && typeof pos[e.key].y==="number"){
+      d.style.left=pos[e.key].x+"px"; d.style.top=pos[e.key].y+"px";
+    } else {
       var col=i%cols, row=Math.floor(i/cols);
       d.style.left=(PAD+col*(CARD_W+GAP))+"px";
-      d.style.top=(PAD+row*(200+GAP))+"px";
-    });
-    var rowH=[];
-    ER_ENTITIES.forEach(function(e, i){
-      var row=Math.floor(i/cols);
-      var h=cardEls[e.key].offsetHeight||180;
-      rowH[row]=Math.max(rowH[row]||0, h);
-    });
-    var rowTop=[], acc=PAD;
-    for(var r2=0;r2<rows;r2++){ rowTop[r2]=acc; acc+=(rowH[r2]||180)+GAP; }
-    var totalH=acc-GAP+PAD;
-    wrap.style.height=totalH+"px";
-    ER_ENTITIES.forEach(function(e, i){
-      var row=Math.floor(i/cols);
-      cardEls[e.key].style.top=rowTop[row]+"px";
-    });
-    svg.setAttribute("viewBox","0 0 "+W+" "+totalH);
-    function centerOf(key){
-      var d=cardEls[key];
-      return { x:(parseFloat(d.style.left)||0)+(d.offsetWidth||CARD_W)/2, y:(parseFloat(d.style.top)||0)+(d.offsetHeight||180)/2 };
+      d.style.top=(PAD+row*(CARD_H+GAP))+"px";
     }
-    var lines="";
-    ER_RELS.forEach(function(r){ var a=centerOf(r.a), b=centerOf(r.b); lines+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#5b87b5" stroke-width="2"/>'; });
-    svg.innerHTML=lines;
-    ER_RELS.forEach(function(r){
-      var a=centerOf(r.a), b=centerOf(r.b);
-      var s=document.createElement("div"); s.className="er-rel";
-      s.style.left=((a.x+b.x)/2)+"px"; s.style.top=((a.y+b.y)/2)+"px";
-      s.textContent=curLang()==="en"&&r.labelEn?r.labelEn:r.label; layer.appendChild(s);
-    });
+  });
+  var rowH=[];
+  entities.forEach(function(e, i){
+    if(pos[e.key]) return;
+    var row=Math.floor(i/cols);
+    var h=cardEls[e.key].offsetHeight||CARD_H;
+    rowH[row]=Math.max(rowH[row]||0, h);
+  });
+  var rowTop=[], acc=PAD;
+  for(var r2=0;r2<rows;r2++){ rowTop[r2]=acc; acc+=(rowH[r2]||CARD_H)+GAP; }
+  entities.forEach(function(e, i){
+    if(pos[e.key]) return;
+    var row=Math.floor(i/cols);
+    cardEls[e.key].style.top=rowTop[row]+"px";
+  });
+  function computeHeight(){
+    var maxB=560;
+    entities.forEach(function(e){ var d=cardEls[e.key]; var b=(parseFloat(d.style.top)||0)+(d.offsetHeight||CARD_H)+PAD; if(b>maxB) maxB=b; });
+    return maxB;
   }
-  layer.querySelectorAll("[data-ericon]").forEach(function(el){
-    el.addEventListener("click", function(){ erIconTarget=el.getAttribute("data-ericon"); document.getElementById("erIconFile").click(); });
+  var totalH=computeHeight();
+  wrap.style.height=totalH+"px";
+  svg.setAttribute("viewBox","0 0 "+W+" "+totalH);
+  function centerOf(key){
+    var d=cardEls[key]; if(!d) return {x:0,y:0};
+    return { x:(parseFloat(d.style.left)||0)+(d.offsetWidth||CARD_W)/2, y:(parseFloat(d.style.top)||0)+(d.offsetHeight||CARD_H)/2 };
+  }
+  var relEls=[];
+  function drawLines(){
+    var lines="";
+    ER_RELS.forEach(function(r){ if(!cardEls[r.a]||!cardEls[r.b]) return; var a=centerOf(r.a), b=centerOf(r.b); lines+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#5b87b5" stroke-width="2"/>'; });
+    svg.innerHTML=lines;
+    // reposition rel labels
+    relEls.forEach(function(item){
+      var a=centerOf(item.r.a), b=centerOf(item.r.b);
+      item.el.style.left=((a.x+b.x)/2)+"px"; item.el.style.top=((a.y+b.y)/2)+"px";
+    });
+    var h=computeHeight();
+    if(Math.abs(h-totalH)>2){ totalH=h; wrap.style.height=h+"px"; svg.setAttribute("viewBox","0 0 "+W+" "+h); }
+  }
+  ER_RELS.forEach(function(r){
+    if(!cardEls[r.a]||!cardEls[r.b]) return;
+    var s=document.createElement("div"); s.className="er-rel"; s.textContent=(typeof curLang==="function" && curLang()==="en" && r.labelEn) ? r.labelEn : r.label; layer.appendChild(s);
+    relEls.push({r:r, el:s});
+  });
+  drawLines();
+  // drag (header) + scroll (body) + click to select — v1.5.2
+  function selectERCard(key){
+    erSelectedKey=key;
+    entities.forEach(function(x){ var el2=cardEls[x.key]; if(el2) el2.classList.toggle("selected", x.key===key); });
+    renderDetail();
+    if(window.__mobileUI && window.__mobileUI.showDetailSheet) { try{ window.__mobileUI.showDetailSheet(true); }catch(_){} }
+  }
+  entities.forEach(function(e){
+    var d=cardEls[e.key];
+    var head=d.querySelector(".eh");
+    var bodyEl=d.querySelector(".er-body");
+    // Header: drag to move freely inside the diagram; a tap (no move) selects
+    if(head){
+      head.addEventListener("pointerdown", function(ev){
+        if(ev.button!==undefined && ev.button!==0) return;
+        var startX=ev.clientX, startY=ev.clientY;
+        var origL=parseFloat(d.style.left)||0, origT=parseFloat(d.style.top)||0;
+        var moved=false;
+        try{ head.setPointerCapture(ev.pointerId); }catch(_){}
+        function onMove(me){
+          var dx=me.clientX-startX, dy=me.clientY-startY;
+          if(!moved && Math.hypot(dx,dy)<6) return;
+          moved=true;
+          var wrapW=wrap.clientWidth||W;
+          var nl=Math.min(Math.max(0, origL+dx), Math.max(0, wrapW-(d.offsetWidth||CARD_W)));
+          var nt=Math.max(0, origT+dy);
+          d.style.left=nl+"px"; d.style.top=nt+"px";
+          drawLines();
+        }
+        function onUp(){
+          head.removeEventListener("pointermove", onMove);
+          head.removeEventListener("pointerup", onUp);
+          head.removeEventListener("pointercancel", onUp);
+          if(moved){
+            erPosMap()[e.key]={x:parseFloat(d.style.left)||0, y:parseFloat(d.style.top)||0};
+            save();
+          } else {
+            selectERCard(e.key);
+          }
+        }
+        head.addEventListener("pointermove", onMove);
+        head.addEventListener("pointerup", onUp);
+        head.addEventListener("pointercancel", onUp);
+      });
+    }
+    // Body: native scroll (wheel / touch pan). A simple tap still selects the card.
+    if(bodyEl){
+      var tapX=0, tapY=0, tapScroll=0;
+      bodyEl.addEventListener("pointerdown", function(ev){
+        tapX=ev.clientX; tapY=ev.clientY; tapScroll=bodyEl.scrollTop;
+      });
+      bodyEl.addEventListener("pointerup", function(ev){
+        if(Math.hypot(ev.clientX-tapX, ev.clientY-tapY)<6 && Math.abs(bodyEl.scrollTop-tapScroll)<2){
+          selectERCard(e.key);
+        }
+      });
+      // Keep wheel scrolling inside the card from scrolling the page/diagram
+      bodyEl.addEventListener("wheel", function(ev){ ev.stopPropagation(); }, {passive:true});
+    }
   });
 }
+var erIconTarget=null;
 document.getElementById("erIconFile").addEventListener("change", function(){
   var f=this.files[0]; if(!f||!erIconTarget) return;
   if(f.type && f.type.indexOf("image/")!==0){ this.value=""; return; }
@@ -2487,8 +2924,36 @@ document.getElementById("erIconFile").addEventListener("change", function(){
 function drow(label, value, body){
   return '<div class="drow"><div class="dh"><span class="dk">'+esc(label)+'</span><span class="dv">'+esc(value||"—")+'</span><span class="chev">›</span></div>'+(body?'<div class="dbody">'+esc(body)+'</div>':"")+"</div>";
 }
+function renderERDetail(p){
+  var e = erSelectedKey ? currentERMap[erSelectedKey] : null;
+  if(!e && erSelectedKey){
+    var built=buildEREntities(); built.forEach(function(x){ if(x.key===erSelectedKey) e=x; });
+  }
+  if(!e){
+    var bots=erAssignedBots();
+    var isEnD = (typeof curLang==="function" && curLang()==="en");
+    p.innerHTML='<h2>'+(isEnD?"ER Diagram":"ER図")+'</h2><div class="kind">'+(isEnD?"A screen reflecting the team in the diagram, starting from the Master":"相関図のチーム状態を反映する画面")+'</div>'
+      + drow(isEnD?"About this diagram":"ER図の説明", isEnD?"Shows the same team as the diagram, starting from the Master":"相関図と同じチームを表示", isEnD?"This diagram reflects the team shown in the correlation diagram. The Master is the source: Master → Team → Bot. When bots, links, or skills change in the diagram, the cards here change too. Team contents are not edited here.":"この図は、相関図で表示されているチームの状態をそのまま反映するだけの画面です。源泉はマスターで、マスター → チーム → Bot の流れでつながっています。相関図でBot・線・スキルなどが変われば、この図のカードの中身も変わります。ここでチームの内容を編集することはありません。")
+      + drow(isEnD?"How to use":"操作方法", isEnD?"Drag · Scroll · Click":"ドラッグ・スクロール・クリック", isEnD?"Drag a card by its header to move it freely in the diagram (touch-drag on phones). Scroll inside a card to read it. Click a card to see its description here on the right. When nothing is selected, this ER explanation is shown.":"図の中にあるそれぞれのカード（ウィンドウ）は、見出し部分をドラッグすると図の中で自由に動かせます（スマホはタッチでドラッグ）。カードの中身はスクロールして読めます。カードをクリックすると、この右の詳細にそのカードの説明が出ます。何も押していなければ、普段はこのER図の説明が表示されます。")
+      + drow(isEnD?"Current team":"今のチーム", "Bot "+bots.length+"／"+(isEnD?"Links ":"線 ")+(state.links||[]).length, (isEnD?"Team: ":"チーム名：")+((state.team&&state.team.name)||(isEnD?"Team":"チーム"))+"\nBot "+bots.length+"／"+(isEnD?"Links ":"線 ")+(state.links||[]).length+"／"+(isEnD?"Skills ":"スキル ")+(state.skills||[]).length)
+      + '<div class="notebox"><div class="t">'+(isEnD?"About the cards":"カードについて")+'</div>'+(isEnD?"There are 8 cards: Master, Team, Bot, Links, Skills, Scripts, Access, and Usage / Tokens. The Master is the source, and the rest are built from the current diagram.":"マスター・チーム・Bot・やり取りの線・スキル・スクリプト・アクセス・使用履歴／トークンの8つのカードがあります。マスターが源泉で、それ以外は相関図の今の内容から作られています。")+'</div>';
+    bindDrows(p); return;
+  }
+  var html='<h2>'+esc(e.name)+'</h2><div class="kind">'+esc(e.desc)+'</div>';
+  (e.detail||[]).forEach(function(pair){ html+=drow(pair[0], pair[1], pair[1]); });
+  if(e.key==="master"){
+    var isEnM = (typeof curLang==="function" && curLang()==="en");
+    html+='<div class="notebox"><div class="t">'+(isEnM?"About this card":"このカードについて")+'</div>'+esc(e.desc)+(isEnM?" The Master is the source of the whole diagram: Master → Team → Bot. The card can be moved by dragging its header, and its contents can be scrolled.":" このカードは図全体の源泉で、マスター → チーム → Bot の流れの起点です。カードは見出しをドラッグで自由に動かせ、中身はスクロールできます。")+'</div>';
+  } else {
+    html+='<div class="notebox"><div class="t">このカードについて</div>'+esc(e.desc)+' カードは見出しをドラッグで自由に動かせ、中身はスクロールできます。</div>';
+  }
+  p.innerHTML=html;
+  bindDrows(p);
+}
+var detailDeleteBotId=null, detailDeleteConfirm=false;
 function renderDetail(){
   var p=document.getElementById("detailPanel");
+  if(typeof state!=="undefined" && state && state.view==="er"){ renderERDetail(p); return; }
   var link = state.selectedLink ? state.links.find(function(l){return l.id===state.selectedLink;}) : null;
   if(link){
     var a=botById(link.from), b=botById(link.to);
@@ -2516,6 +2981,7 @@ function renderDetail(){
       + '<div class="notebox"><div class="t">'+t_("dPickBotT")+'</div>'+t_("dPickBotBody")+'</div>';
     bindDrows(p); return;
   }
+  if(detailDeleteBotId!==bot.id){ detailDeleteConfirm=false; detailDeleteBotId=bot.id; }
   var botSkills = state.skills.filter(function(s){return bot.skills && bot.skills.indexOf(s.id)>-1;});
   var skillText = botSkills.length? botSkills.map(function(s){return s.name;}).join(" / ") : "—";
   var skillBody = botSkills.map(function(s){ return s.name+"："+s.scene+(s.source==="external"?t_("dExtSkillSuffix"):""); }).join("\n") || t_("dNoSkills");
@@ -2532,13 +2998,27 @@ function renderDetail(){
     + drow(t_("dScriptsLbl"), bot.scripts, bot.scripts)
     + drow(t_("dAccessFrom"), bot.accessFrom, t_("dAccessFromBody"))
     + '<div class="btnrow"><button class="btn" id="dEditBot">'+t_("dEditProfile")+'</button><button class="btn" id="dAddLink">'+t_("dAddLink")+'</button><button class="btn primary" id="dOpenSkills">'+t_("dOpenSkills")+'</button></div>'
-    + (botSkills.some(function(s){return s.source==="external";}) ? '<div class="btnrow"><button class="btn danger" id="dWarn">'+t_("dWarnView")+'</button></div>' : "");
+    + (botSkills.some(function(s){return s.source==="external";}) ? '<div class="btnrow"><button class="btn danger" id="dWarn">'+t_("dWarnView")+'</button></div>' : "")
+    + '<div class="btnrow"><button class="btn danger" id="dDeleteBot">'+(detailDeleteConfirm? t_("botDeleteConfirmBtn") : t_("botDeleteBtn"))+'</button></div>';
   bindDrows(p);
   document.getElementById("dProfileLink").addEventListener("click", function(e){ e.preventDefault(); openProfile(bot.id); });
   document.getElementById("dEditBot").addEventListener("click", function(){ openProfile(bot.id); });
   document.getElementById("dAddLink").addEventListener("click", function(){ openLinkSettings(bot.id); });
   document.getElementById("dOpenSkills").addEventListener("click", function(){ openSkills(bot.id); });
   var w=document.getElementById("dWarn"); if(w) w.addEventListener("click", function(){ openWarn(botSkills.find(function(s){return s.source==="external";})); });
+  var delBtn=document.getElementById("dDeleteBot");
+  if(delBtn) delBtn.addEventListener("click", function(){
+    if(!detailDeleteConfirm){
+      detailDeleteConfirm=true;
+      delBtn.textContent=t_("botDeleteConfirmBtn");
+      toast(t_("botDeleteConfirmToast"));
+      return;
+    }
+    var name=deleteBotById(bot.id);
+    detailDeleteConfirm=false; detailDeleteBotId=null;
+    save(); renderAll();
+    toast((name||"")+t_("toastDeletedSuffix"));
+  });
 }
 function bindDrows(root){ root.querySelectorAll(".drow").forEach(function(r){ r.addEventListener("click", function(){ r.classList.toggle("open"); }); }); }
 
@@ -2550,16 +3030,14 @@ function setView(v){
   document.getElementById("viewOrg").hidden = v!=="org";
   document.getElementById("viewER").hidden = v!=="er";
   document.getElementById("viewSkills").hidden = v!=="skills";
-  var names={graph:t_("viewGraphName"), org:t_("viewOrgName"), er:t_("viewErName"), skills:t_("viewSkillsName")};
-  document.getElementById("viewName").textContent = names[v]||"";
   ["btnGraph","btnOrg","btnER","btnSkillsNav"].forEach(function(id){ document.getElementById(id).classList.remove("active"); });
   if(v==="graph") document.getElementById("btnGraph").classList.add("active");
   if(v==="org") document.getElementById("btnOrg").classList.add("active");
   if(v==="er") document.getElementById("btnER").classList.add("active");
   if(v==="skills") document.getElementById("btnSkillsNav").classList.add("active");
-  if(v==="graph") renderGraph();
+  if(v==="graph"){ applyGraphFit(); renderGraph(); }
   if(v==="org") renderOrg();
-  if(v==="er") renderER();
+  if(v==="er"){ erSelectedKey=null; renderER(); renderDetail(); }
   if(v==="skills") renderSkills();
 }
 document.getElementById("btnGraph").addEventListener("click", function(){ setView("graph"); });
@@ -2586,6 +3064,21 @@ document.getElementById("btnConnect").addEventListener("click", function(){
   document.getElementById("linkHelpOverlay").classList.add("show");
 });
 document.getElementById("btnLinkHelpClose").addEventListener("click", function(){ document.getElementById("linkHelpOverlay").classList.remove("show"); });
+
+/* ================= Bot削除（共通処理） =================
+   Bot本体と、そのBotにつながるやり取りの線を一緒に消し、関連する参照（選択中Bot・選択中の線・スキルの担当）を掃除する。
+   未配属Botの操作ウィンドウ／プロフィール設定／右側の詳細パネルの、どこから消しても同じ結果になる。 */
+function deleteBotById(id){
+  var b=botById(id); if(!b) return null;
+  var name=b.name;
+  state.bots=state.bots.filter(function(x){return x.id!==id;});
+  state.links=state.links.filter(function(l){return l.from!==id && l.to!==id;});
+  state.skills.forEach(function(s){ if(s.owner===id) s.owner=null; });
+  if(state.selectedBot===id) state.selectedBot=null;
+  if(state.selectedLink && !state.links.some(function(l){return l.id===state.selectedLink;})) state.selectedLink=null;
+  if(state.skillOwnerFilter===id) state.skillOwnerFilter=null;
+  return name;
+}
 
 /* ================= Staged bot action window ================= */
 var actionBotId=null, deleteConfirm=false;
@@ -2620,23 +3113,25 @@ document.getElementById("btnBotDelete").addEventListener("click", function(){
     document.getElementById("botDeleteLabel").innerHTML=t_("deleteBotConfirm");
     return;
   }
-  var name=b.name, id=b.id;
-  state.bots=state.bots.filter(function(x){return x.id!==id;});
-  state.links=state.links.filter(function(l){return l.from!==id && l.to!==id;});
-  state.skills.forEach(function(s){ if(s.owner===id) s.owner=null; });
-  if(state.selectedBot===id) state.selectedBot=null;
-  if(state.skillOwnerFilter===id) state.skillOwnerFilter=null;
+  var name=deleteBotById(b.id);
   save(); closeBotAction(); renderAll();
-  toast(name+t_("toastDeletedSuffix"));
+  toast((name||"")+t_("toastDeletedSuffix"));
 });
 
 /* ================= Profile ================= */
-var editingBotId=null, profileImg=null;
+var editingBotId=null, profileImg=null, profileDeleteConfirm=false;
+function updateBotDeleteUI(){
+  var zone=document.getElementById("botDeleteZone");
+  var label=document.getElementById("botDeleteProfileBtnLabel");
+  var show=!!(editingBotId && botById(editingBotId));
+  if(zone) zone.hidden=!show;
+  if(label) label.textContent= profileDeleteConfirm ? t_("botDeleteConfirmBtn") : t_("botDeleteBtn");
+}
 function openProfile(id){
   var b = id? botById(id) : null;
   editingBotId = id||null; profileImg = b? (sanitizeImageUrl(b.img||"")||null) : null;
   document.getElementById("profileSub").textContent = b? b.name : t_("newBot");
-  document.getElementById("btnProfileCreate").textContent = b? t_("save") : t_("create");
+  document.getElementById("btnProfileCreate").textContent = b? t_("placeBot") : t_("create");
   document.getElementById("fName").value = b? b.name : t_("newBot");
   document.getElementById("fKind").value = b? b.kind : "grok";
   document.getElementById("fRole").value = b? b.role : "";
@@ -2650,6 +3145,8 @@ function openProfile(id){
   document.getElementById("fAssign").value = b? (b.assigned?"team":"staging") : "staging";
   renderProfileAvatar(b);
   renderProfileSkills(b);
+  profileDeleteConfirm=false;
+  updateBotDeleteUI();
   document.getElementById("profileOverlay").classList.add("show");
 }
 function renderProfileAvatar(b){
@@ -2676,8 +3173,22 @@ document.getElementById("avatarFile").addEventListener("change", function(){
   var rd=new FileReader(); rd.onload=function(){ var safe=sanitizeImageUrl(rd.result); if(!safe) return; profileImg=safe; renderProfileAvatar(editingBotId?botById(editingBotId):null); }; rd.readAsDataURL(f); this.value="";
 });
 document.getElementById("btnProfileSkills").addEventListener("click", function(){ document.getElementById("profileOverlay").classList.remove("show"); openSkills(editingBotId); });
-function closeProfile(){ document.getElementById("profileOverlay").classList.remove("show"); }
+function closeProfile(){ profileDeleteConfirm=false; document.getElementById("profileOverlay").classList.remove("show"); }
 document.getElementById("btnProfileCancel").addEventListener("click", closeProfile);
+var _bdbp=document.getElementById("btnDeleteBotProfile");
+if(_bdbp) _bdbp.addEventListener("click", function(){
+  var b=editingBotId? botById(editingBotId) : null; if(!b) return;
+  if(!profileDeleteConfirm){
+    profileDeleteConfirm=true;
+    updateBotDeleteUI();
+    toast(t_("botDeleteConfirmToast"));
+    return;
+  }
+  var name=deleteBotById(b.id);
+  save(); closeProfile(); renderAll();
+  toast((name||"")+t_("toastDeletedSuffix"));
+});
+var _bpcw=document.getElementById("btnProfileCloseWin"); if(_bpcw) _bpcw.addEventListener("click", closeProfile);
 function collectProfile(){
   return { name: document.getElementById("fName").value.trim()||t_("newBot"), kind: document.getElementById("fKind").value,
     role: document.getElementById("fRole").value.trim(), rules: document.getElementById("fRules").value, forbidden: document.getElementById("fForbidden").value,
@@ -2702,6 +3213,8 @@ var _bbl=document.getElementById("btnBotList"); if(_bbl) _bbl.addEventListener("
 var _bat=document.getElementById("btnAddTeam"); if(_bat) _bat.addEventListener("click", createTeam);
 var _bat2=document.getElementById("btnAddTeam2"); if(_bat2) _bat2.addEventListener("click", createTeam);
 var _btsp=document.getElementById("btnTeamSettingsPanel"); if(_btsp) _btsp.addEventListener("click", function(){ ensureTeams(); if(state.currentTeamId) openTeamSettings(state.currentTeamId); });
+var _btlc=document.getElementById("btnTeamListCloseBottom"); if(_btlc) _btlc.addEventListener("click", function(){ toggleListPanel(null); });
+var _bblc=document.getElementById("btnBotListCloseBottom"); if(_bblc) _bblc.addEventListener("click", function(){ toggleListPanel(null); });
 function downloadDataToDevice(){
   save();
   var payload={tool:"Grok bot チームツクール", kind:"all-data", exportedAt:new Date().toISOString(), data:state};
@@ -2793,7 +3306,10 @@ document.getElementById("btnLinkDelete").addEventListener("click", function(){
 });
 
 /* ================= Skills ================= */
-function openSkills(botId){ state.skillOwnerFilter=botId||state.selectedBot||null; setView("skills"); }
+/* 「スキル一覧」表示中か（全チーム・全Bot・デフォルトスキルを横断して並べる）と、他チームのスキルの選択（見るだけ） */
+var skillAllMode=false;
+var skillForeignSel=null;
+function openSkills(botId){ skillAllMode=false; skillForeignSel=null; state.skillOwnerFilter=botId||state.selectedBot||null; setView("skills"); }
 function skillListForView(){
   if(state.skillOwnerFilter){ var b=botById(state.skillOwnerFilter); if(b) return state.skills.filter(function(s){return (b.skills||[]).indexOf(s.id)>-1;}); }
   return state.skills;
@@ -2823,9 +3339,10 @@ function skillSummary(s){ var v=(s && s.summary)? String(s.summary).trim() : "";
 function skillSummaryIsAuto(s){ return !(s && s.summary && String(s.summary).trim()); }
 function isDefaultSkill(s){ return !!(s && DEFAULT_SKILLS.some(function(d){ return d.id===s.id; })); }
 function renderSkills(){
-  var owner = state.skillOwnerFilter? botById(state.skillOwnerFilter) : null;
-  document.getElementById("skillHead").textContent = owner? (curLang()==="en" ? (owner.name+" — Skills") : (owner.name+"のスキル")) : t_("skillListTitle");
+  var owner = (!skillAllMode && state.skillOwnerFilter)? botById(state.skillOwnerFilter) : null;
+  document.getElementById("skillHead").textContent = skillAllMode? t_("skillListTitle") : (owner? (curLang()==="en" ? (owner.name+" — Skills") : (owner.name+"のスキル")) : t_("skillListTitle"));
   var listEl=document.getElementById("skillList"); listEl.innerHTML="";
+  if(skillAllMode){ renderSkillAllList(listEl); renderSkillDetail(); return; }
   var list=skillListForView();
   if(!list.length) listEl.innerHTML='<div class="valbox" style="background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:12px">'+t_("skNone")+'</div>';
   list.forEach(function(s){
@@ -2835,6 +3352,7 @@ function renderSkills(){
     var sum1=skillSummary(s);
     d.innerHTML='<div class="sn"><span>'+esc(s.name)+'</span><span class="chev">›</span></div>'+(sum1?'<div class="ssum">'+esc(sum1)+'</div>':"")+'<div class="ss">'+(isDefaultSkill(s)? esc(t_("skDefaultLabel"))+" ・ ":"")+(s.source==="external"?'<span class="ext-warn">⚠ '+t_("skExtLabel")+'</span>':t_("skManualLabel"))+(s.enabled?"":t_("skDisabledSuffix"))+'</div>';
     function toggleSkill(){
+      skillForeignSel=null;
       if(state.selectedSkill===s.id){ state.selectedSkill=null; }
       else { state.selectedSkill=s.id; if(isDefaultSkill(s)) s._editing=false; }
       save(); renderSkills();
@@ -2843,20 +3361,58 @@ function renderSkills(){
     d.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleSkill(); } });
     listEl.appendChild(d);
   });
-  var all=document.createElement("button"); all.type="button"; all.className="skill-item skill-all"+(owner?"":" current-all");
-  all.innerHTML='<div class="sn" style="font-size:13px;color:var(--cyan2)"><span>'+t_("skAllTitle")+'</span><span class="chev">›</span></div><div class="ss">'+(owner? t_("skAllSub") : t_("skAllCurrent"))+'</div>';
-  all.addEventListener("click", function(){
-    state.skillOwnerFilter=null; state.selectedSkill=null; save();
-    setView("skills");
-    var le=document.getElementById("skillList"); if(le) le.scrollTop=0;
-  });
-  listEl.appendChild(all);
   renderSkillDetail();
+}
+/* 「スキル一覧」：ツールに保存されている全スキル（全チーム・全Bot・デフォルトスキル）を左の一覧に並べる */
+function renderSkillAllList(listEl){
+  var entries=collectRegisteredSkills();
+  if(!entries.length){ listEl.innerHTML='<div class="valbox" style="background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:12px">'+t_("skNone")+'</div>'; return; }
+  entries.forEach(function(en){
+    var s=en.skill;
+    var open = en.isCurrent ? (!skillForeignSel && state.selectedSkill===s.id) : !!(skillForeignSel && skillForeignSel.skill===s);
+    var d=document.createElement("div"); d.className="skill-item"+(open?" sel open":"")+(s.enabled?"":" disabled");
+    d.setAttribute("role","button"); d.setAttribute("tabindex","0"); d.setAttribute("aria-expanded", open?"true":"false");
+    var sum1=skillSummary(s);
+    var ownerName=""; (en.bots||[]).forEach(function(b){ if((b.skills||[]).indexOf(s.id)>-1) ownerName=b.name; });
+    d.innerHTML='<div class="sn"><span>'+esc(s.name)+'</span><span class="chev">›</span></div>'+(sum1?'<div class="ssum">'+esc(sum1)+'</div>':"")+'<div class="ss">'+(isDefaultSkill(s)? esc(t_("skDefaultLabel"))+" ・ ":"")+(s.source==="external"?'<span class="ext-warn">⚠ '+t_("skExtLabel")+'</span>':t_("skManualLabel"))+(s.enabled?"":t_("skDisabledSuffix"))+'<br>'+esc(en.teamName)+(ownerName? ' / '+esc(ownerName):"")+'</div>';
+    function pickSkill(){
+      if(en.isCurrent){
+        if(!skillForeignSel && state.selectedSkill===s.id){ state.selectedSkill=null; }
+        else { skillForeignSel=null; state.selectedSkill=s.id; if(isDefaultSkill(s)) s._editing=false; }
+        save();
+      } else {
+        if(skillForeignSel && skillForeignSel.skill===s){ skillForeignSel=null; }
+        else { skillForeignSel={skill:s, teamName:en.teamName}; }
+      }
+      renderSkills();
+    }
+    d.addEventListener("click", pickSkill);
+    d.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pickSkill(); } });
+    listEl.appendChild(d);
+  });
+}
+function skillDetailCloseHTML(){
+  return '<button type="button" class="skill-detail-x" aria-label="閉じる">✕</button>';
+}
+function skillDetailBottomHTML(){
+  return '<button type="button" class="btn skill-detail-close-bottom">ウィンドウを閉じる</button>';
+}
+function closeSkillDetailWindow(cur){
+  if(cur) cur._editing=false;
+  state.selectedSkill=null; skillForeignSel=null; save(); renderSkills();
+}
+function bindSkillDetailClose(el, cur){
+  if(!el) return;
+  el.querySelectorAll(".skill-detail-x, .skill-detail-close-bottom").forEach(function(b){
+    b.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); closeSkillDetailWindow(cur); });
+  });
 }
 function renderSkillDetail(){
   var el=document.getElementById("skillDetail");
+  if(skillForeignSel){ renderForeignSkillDetail(el, skillForeignSel.skill, skillForeignSel.teamName); return; }
   var s=state.skills.find(function(x){return x.id===state.selectedSkill;});
-  if(!s){ el.innerHTML='<div class="panel" style="padding:16px">'+t_("skSelectPrompt")+'</div>'; return; }
+  if(!s){ el.classList.add("is-empty"); el.classList.remove("is-open"); el.innerHTML='<div class="panel" style="padding:16px">'+t_("skSelectPrompt")+'</div>'; return; }
+  el.classList.remove("is-empty"); el.classList.add("is-open");
   var isDef=isDefaultSkill(s);
   if(isDef) s._editing=false;
   if(s._editing){ renderSkillEditor(el, s); return; }
@@ -2875,31 +3431,59 @@ function renderSkillDetail(){
     ? '<div class="field"><label>'+esc(t_("skCodeLabel"))+'</label><div class="script-code">'+esc(s.code)+'</div></div>'
     : "";
   var footHtml = isDef
-    ? '<p class="hint" style="margin-top:10px">'+esc(t_("skViewOnly"))+'</p>'
+    ? ''
     : '<div class="btnrow"><button class="btn danger" id="skDisable">'+(s.enabled?t_("skDisable"):t_("skEnable"))+'</button><button class="btn gold" id="skEdit">'+t_("skEditCode")+'</button><button class="btn primary" id="skSave">'+t_("save")+'</button></div>';
-  el.innerHTML='<div style="border:1.5px solid '+(s.source==="external"?"var(--red)":"var(--line2)")+'; border-radius:16px; padding:18px; background:#0c1729">'
+  el.innerHTML='<div class="skill-detail-card" style="border:1.5px solid '+(s.source==="external"?"var(--red)":"var(--line2)")+'; border-radius:16px; padding:18px; background:#0c1729">'
+    + skillDetailCloseHTML()
     +'<div style="font-size:20px;font-weight:900;word-break:break-word">'+esc(s.name)+'</div>'
     +(isDef? '<div style="margin:4px 0 10px; font-size:12.5px; font-weight:800; color:var(--cyan2)">'+esc(t_("skDefaultLabel"))+'</div>' : (s.source==="external"? '<div class="ext-warn" style="margin:4px 0 10px">⚠ '+t_("skExtAdded")+' <a href="#" id="skWarnLink" style="color:var(--red);text-decoration:underline">'+t_("skWarnLinkTxt")+'</a></div>' : '<div style="height:8px"></div>'))
     + summaryHtml
     + row(t_("skScene"), s.scene)+row(t_("skSteps"), s.steps)+row(t_("skAccess"), s.access)+row(t_("dScriptsLbl"), s.scripts)+row(t_("skVerify"), s.verify)+row(t_("lblForbidden"), s.forbidden)+row(t_("skToken"), s.token)+originRow()
     + codeHtml
-    + footHtml+'</div>';
+    + footHtml + skillDetailBottomHTML() +'</div>';
+  bindSkillDetailClose(el, s);
   var wl=document.getElementById("skWarnLink"); if(wl) wl.addEventListener("click", function(e){ e.preventDefault(); openWarn(s); });
   if(isDef) return;
   document.getElementById("skDisable").addEventListener("click", function(){ s.enabled=!s.enabled; save(); renderSkills(); toast(s.enabled?t_("toastSkillOn"):t_("toastSkillOff")); });
   document.getElementById("skEdit").addEventListener("click", function(){ s._editing=true; renderSkillDetail(); });
   document.getElementById("skSave").addEventListener("click", function(){ var inp=document.getElementById("skSummaryInput"); if(inp) s.summary=inp.value.trim(); save(); renderSkills(); toast(t_("toastSaved")); });
 }
+/* 他チームのスキルの詳細（見るだけ：そのチームのデータはここからは変更しない） */
+function renderForeignSkillDetail(el, s, teamName){
+  function row(lab, val){ return '<div class="field"><label>'+esc(lab)+'</label><div class="valbox">'+esc(val||"—")+'</div></div>'; }
+  function originRowF(){
+    var o=String(s.origin||"").trim();
+    if(/^https?:\/\/\S+$/i.test(o)){
+      return '<div class="field"><label>'+esc(t_("skOrigin"))+'</label><div class="valbox" style="word-break:break-all">'+esc(o)+'<div style="margin-top:6px"><a href="'+esc(o)+'" target="_blank" rel="noopener noreferrer">'+esc(t_("extOpenOrigin"))+' ↗</a></div></div></div>';
+    }
+    return row(t_("skOrigin"), s.origin);
+  }
+  var isDef=isDefaultSkill(s);
+  el.classList.remove("is-empty"); el.classList.add("is-open");
+  el.innerHTML='<div class="skill-detail-card" style="border:1.5px solid '+(s.source==="external"?"var(--red)":"var(--line2)")+'; border-radius:16px; padding:18px; background:#0c1729">'
+    + skillDetailCloseHTML()
+    +'<div style="font-size:20px;font-weight:900;word-break:break-word">'+esc(s.name)+'</div>'
+    +'<div style="margin:4px 0 10px; font-size:12.5px; font-weight:800; color:var(--cyan2)">'+esc(t_("skTeamLabel"))+'：'+esc(teamName||"")+(isDef? ' ・ '+esc(t_("skDefaultLabel")) : "")+'</div>'
+    +(s.source==="external"? '<div class="ext-warn" style="margin:0 0 10px">⚠ '+esc(t_("skExtAdded"))+'</div>' : "")
+    +'<div class="field"><label>'+esc(t_("skSummary"))+'</label><div class="valbox" style="white-space:pre-wrap">'+esc(skillSummary(s)||"—")+'</div></div>'
+    + row(t_("skScene"), s.scene)+row(t_("skSteps"), s.steps)+row(t_("skAccess"), s.access)+row(t_("dScriptsLbl"), s.scripts)+row(t_("skVerify"), s.verify)+row(t_("lblForbidden"), s.forbidden)+row(t_("skToken"), s.token)+originRowF()
+    + ((s.code)? '<div class="field"><label>'+esc(t_("skCodeLabel"))+'</label><div class="script-code">'+esc(s.code)+'</div></div>' : "")
+    + skillDetailBottomHTML() +'</div>';
+  bindSkillDetailClose(el, s);
+}
 function renderSkillEditor(el, s){
   if(isDefaultSkill(s)){ s._editing=false; renderSkillDetail(); return; }
-  el.innerHTML='<div style="border:1.5px solid '+(s.source==="external"?"var(--red)":"var(--line2)")+'; border-radius:16px; padding:18px; background:#0c1729">'
+  el.classList.remove("is-empty"); el.classList.add("is-open");
+  el.innerHTML='<div class="skill-detail-card" style="border:1.5px solid '+(s.source==="external"?"var(--red)":"var(--line2)")+'; border-radius:16px; padding:18px; background:#0c1729">'
+    + skillDetailCloseHTML()
     +'<div style="font-size:20px;font-weight:900;word-break:break-word">'+esc(s.name)+'</div>'
     +(s.source==="external"? '<div class="ext-warn" style="margin:4px 0 10px">⚠ '+t_("skExtLabel")+' / '+t_("skCodeEdit")+'</div>' : "")
     +'<div class="field"><label for="skEdSummary">'+esc(t_("skSummary"))+'</label><textarea id="skEdSummary" rows="3" aria-label="'+esc(t_("skSummary"))+'">'+esc(skillSummary(s))+'</textarea><div class="hint">'+esc(skillSummaryIsAuto(s)? t_("skSummaryAutoHint") : t_("skSummaryManualHint"))+'</div></div>'
     +'<div class="filetabs"><button class="on">SKILL.md</button><button type="button" disabled style="opacity:.55">scripts/（参照）</button><button type="button" disabled style="opacity:.55">references/（参照）</button></div>'
     +'<textarea class="code-editor" id="codeEd" spellcheck="false">'+esc(s.code||"")+'</textarea>'
     +'<div class="hint">'+t_("skEditorHint")+'</div>'
-    +'<div class="btnrow"><button class="btn" id="skEdCancel">'+t_("cancel")+'</button><button class="btn gold" id="skEdDraft">'+t_("draft")+'</button><button class="btn primary" id="skEdSave">'+t_("save")+'</button></div></div>';
+    +'<div class="btnrow"><button class="btn" id="skEdCancel">'+t_("cancel")+'</button><button class="btn gold" id="skEdDraft">'+t_("draft")+'</button><button class="btn primary" id="skEdSave">'+t_("save")+'</button></div>' + skillDetailBottomHTML() +'</div>';
+  bindSkillDetailClose(el, s);
   document.getElementById("skEdCancel").addEventListener("click", function(){ s._editing=false; renderSkillDetail(); });
   document.getElementById("skEdDraft").addEventListener("click", function(){ s.code=document.getElementById("codeEd").value; var es=document.getElementById("skEdSummary"); if(es) s.summary=es.value.trim(); save(); renderSkills(); toast(t_("toastDraft")); });
   document.getElementById("skEdSave").addEventListener("click", function(){ s.code=document.getElementById("codeEd").value; var es2=document.getElementById("skEdSummary"); if(es2) s.summary=es2.value.trim(); s._editing=false; save(); renderSkills(); toast(t_("toastSkillSaved")); });
@@ -2917,7 +3501,11 @@ function addSkill(source){
   if(source==="external") openWarn(s);
   toast(source==="external"? t_("toastSkillExtAdded") : t_("toastSkillAdded"));
 }
-document.getElementById("btnAddSkillManual").addEventListener("click", function(){ addSkill("manual"); });
+document.getElementById("btnAddSkillManual").addEventListener("click", function(){
+  skillAllMode=true; skillForeignSel=null; state.skillOwnerFilter=null; save();
+  setView("skills");
+  var le=document.getElementById("skillList"); if(le) le.scrollTop=0;
+});
 document.getElementById("btnAddSkillExt").addEventListener("click", function(){ openExtImport(); });
 
 /* ================= External skill import (URL / file / paste / list) ================= */
@@ -3288,7 +3876,7 @@ function positionCheckPopup(){
   var W=wrap.clientWidth, H=wrap.clientHeight; if(!W||!H) return;
   var pw=checkPopupEl.offsetWidth, ph=checkPopupEl.offsetHeight; if(!pw||!ph) return;
   var cx=((typeof amo!=="undefined"&&amo)? amo.x:58)/100*W;
-  var topEdge=((typeof amo!=="undefined"&&amo)? amo.y:78)/100*H - 46;
+  var topEdge=((typeof amo!=="undefined"&&amo)? amo.y:62)/100*H - 46;
   var left=Math.min(Math.max(8, cx-pw/2), Math.max(8, W-pw-8));
   var top=topEdge - ph - 14;
   var below=false;
@@ -3456,7 +4044,17 @@ function openExport(){
   document.getElementById("exportFileName").textContent=exportFileName(ev.next);
   document.getElementById("exportOverlay").classList.add("show");
 }
-document.getElementById("btnExportDesign").addEventListener("click", openExport);
+/* 設計図の出力は「設計図」の子のポップアップ（designOverlay）から確認画面を開く */
+function openDesign(){
+  var ct=document.getElementById("designCurTeam"); if(ct) ct.textContent=(state.team&&state.team.name)||t_("unnamedTeam");
+  var cv=document.getElementById("designCurVer"); if(cv) cv.textContent="v"+(state.version||"1.0.0");
+  var le=document.getElementById("designLastExport"); if(le) le.textContent= state.lastExport? ("v"+(state.lastExport.version||"")+" / "+fmtDateTime(state.lastExport.at)) : t_("designNever");
+  document.getElementById("designOverlay").classList.add("show");
+}
+var btnDesignCloseEl=document.getElementById("btnDesignClose");
+if(btnDesignCloseEl) btnDesignCloseEl.addEventListener("click", function(){ document.getElementById("designOverlay").classList.remove("show"); });
+var btnDesignExportEl=document.getElementById("btnDesignExport");
+if(btnDesignExportEl) btnDesignExportEl.addEventListener("click", function(){ document.getElementById("designOverlay").classList.remove("show"); openExport(); });
 document.getElementById("btnExportCancel").addEventListener("click", function(){ document.getElementById("exportOverlay").classList.remove("show"); });
 document.getElementById("btnExportDo").addEventListener("click", function(){
   if(!pendingExport) pendingExport=evalVersionChange();
@@ -3494,12 +4092,28 @@ document.getElementById("btnExportDo").addEventListener("click", function(){
 });
 
 /* ================= Amoeba (確認) ================= */
+/* 子たち（確認・説明・分析・設計図）の移動先の縦の上限（図の高さに対する％）。
+   スマホでは下部タスクバーが固定表示され、縦長になった図の下部はバーの裏に隠れてしまう。
+   そのためスマホでは「ページ先頭でバーの上に見えている範囲」までに移動先を抑え、
+   子たちがいつでも押せる場所に居続けられるようにする。広い画面では従来どおり64%。 */
+function charTargetYMax(){
+  if(!window.matchMedia || !window.matchMedia("(max-width: 900px)").matches) return 64;
+  var wrap=graphWrapEl(); if(!wrap || !wrap.clientHeight) return 50;
+  var bar=document.querySelector(".toolbar");
+  var barH=bar? bar.getBoundingClientRect().height : 110;
+  var rect=wrap.getBoundingClientRect();
+  var docTop=rect.top + (window.scrollY||window.pageYOffset||0);
+  var visPx=(window.innerHeight||0) - docTop - barH - 44;
+  var frac=visPx/wrap.clientHeight*100;
+  if(!isFinite(frac)) return 50;
+  return Math.max(30, Math.min(64, frac));
+}
 var amoebaEl=document.getElementById("amoeba");
 var amoebaSub=document.getElementById("amoebaSub");
 var TEX_ORDER=["puru","fuwa","moko"];
 var TEX_LABEL={puru:"プルプル", fuwa:"ふわふわ", moko:"モコモコ"};
 function texLabel(t){ return curLang()==="en"? ({puru:"Wobbly",fuwa:"Fluffy",moko:"Fuzzy"})[t] : TEX_LABEL[t]; }
-var amo={ x:(state.amoeba&&state.amoeba.x)||58, y:(state.amoeba&&state.amoeba.y)||78, tex:(state.amoeba&&state.amoeba.tex)||"puru",
+var amo={ x:(state.amoeba&&state.amoeba.x)||58, y:(state.amoeba&&state.amoeba.y)||38, tex:(state.amoeba&&state.amoeba.tex)||"puru",
   tx:0, ty:0, hasTarget:false, sulkUntil:0, changing:false, dragging:false, playUntil:0, lastPlayBot:"", lastPlayAt:0, pupilDx:0, pupilDy:0 };
 var _rmq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 var reducedMotion = _rmq ? _rmq.matches : false;
@@ -3536,7 +4150,7 @@ function amoWander(){
   if(typeof checkPopupEl!=="undefined" && checkPopupEl && !checkPopupEl.hidden) positionCheckPopup();
   if(!amo.dragging && !amo.changing && !sulking && now>=amo.playUntil && !motionReduced()){
     if(!amo.hasTarget || Math.hypot(amo.tx-amo.x, amo.ty-amo.y)<2.5){
-      amo.tx=14+Math.random()*72; amo.ty=16+Math.random()*68; amo.hasTarget=true;
+      amo.tx=14+Math.random()*72; amo.ty=14+Math.random()*Math.max(6, charTargetYMax()-14); amo.hasTarget=true;
     }
     var dx=amo.tx-amo.x, dy=amo.ty-amo.y, d=Math.hypot(dx,dy)||1;
     var speed = amo.tex==="fuwa"? 0.055 : (amo.tex==="moko"? 0.085 : 0.07);
@@ -3600,7 +4214,7 @@ amoApplyPos(); amoSetTexClass(); requestAnimationFrame(amoWander);
 var manualEl=document.getElementById("manualChar");
 var manualSub=document.getElementById("manualSub");
 var MAN_COLORS=4;
-var man={ x:(state.manualChar&&state.manualChar.x)||24, y:(state.manualChar&&state.manualChar.y)||74,
+var man={ x:(state.manualChar&&state.manualChar.x)||24, y:(state.manualChar&&state.manualChar.y)||30,
   tex:(state.manualChar&&state.manualChar.tex)||"puru", color:(state.manualChar&&state.manualChar.color)||0,
   tx:0, ty:0, hasTarget:false, sulkUntil:0, changing:false, dragging:false, lastTouchAt:0 };
 function manApplyPos(){ manualEl.style.left=man.x+"%"; manualEl.style.top=man.y+"%"; }
@@ -3626,7 +4240,7 @@ function manWander(){
   manualEl.classList.toggle("sulk", sulking);
   if(!man.dragging && !man.changing && !sulking && !motionReduced()){
     if(!man.hasTarget || Math.hypot(man.tx-man.x, man.ty-man.y)<2.5){
-      man.tx=14+Math.random()*72; man.ty=16+Math.random()*68; man.hasTarget=true;
+      man.tx=14+Math.random()*72; man.ty=14+Math.random()*Math.max(6, charTargetYMax()-14); man.hasTarget=true;
     }
     var dx=man.tx-man.x, dy=man.ty-man.y, d=Math.hypot(dx,dy)||1;
     var speed = man.tex==="fuwa"? 0.05 : (man.tex==="moko"? 0.08 : 0.065);
@@ -3686,7 +4300,7 @@ document.getElementById("btnManualClose").addEventListener("click", function(){ 
 var analyzeEl=document.getElementById("analyzeChar");
 var analyzeSub=document.getElementById("analyzeSub");
 var ANA_COLORS=4;
-var ana={ x:(state.analyzeChar&&state.analyzeChar.x)||76, y:(state.analyzeChar&&state.analyzeChar.y)||58,
+var ana={ x:(state.analyzeChar&&state.analyzeChar.x)||76, y:(state.analyzeChar&&state.analyzeChar.y)||34,
   tex:(state.analyzeChar&&state.analyzeChar.tex)||"puru", color:(state.analyzeChar&&state.analyzeChar.color)||0,
   tx:0, ty:0, hasTarget:false, sulkUntil:0, changing:false, dragging:false, lastTouchAt:0 };
 function anaApplyPos(){ if(analyzeEl){ analyzeEl.style.left=ana.x+"%"; analyzeEl.style.top=ana.y+"%"; } }
@@ -3713,7 +4327,7 @@ function anaWander(){
     analyzeEl.classList.toggle("sulk", sulking);
     if(!ana.dragging && !ana.changing && !sulking && !motionReduced()){
       if(!ana.hasTarget || Math.hypot(ana.tx-ana.x, ana.ty-ana.y)<2.5){
-        ana.tx=14+Math.random()*72; ana.ty=16+Math.random()*68; ana.hasTarget=true;
+        ana.tx=14+Math.random()*72; ana.ty=14+Math.random()*Math.max(6, charTargetYMax()-14); ana.hasTarget=true;
       }
       var dx=ana.tx-ana.x, dy=ana.ty-ana.y, d=Math.hypot(dx,dy)||1;
       var speed = ana.tex==="fuwa"? 0.05 : (ana.tex==="moko"? 0.08 : 0.065);
@@ -3767,6 +4381,105 @@ if(analyzeEl){ anaApplyPos(); anaSetClass(); requestAnimationFrame(anaWander); }
   analyzeEl.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
 })();
 
+/* ================= Design character （設計図） =================
+   確認・説明・分析と同じ属性：図の中を動き回る／ドラッグで動かせる／Botに触れると質感と色が変わる／
+   端に置くとしょぼんする／位置は保存される。クリックで設計図ポップアップが開く。 */
+var designEl=document.getElementById("designChar");
+var DES_COLORS=4;
+var des={ x:(state.designChar&&state.designChar.x)||42, y:(state.designChar&&state.designChar.y)||46,
+  tex:(state.designChar&&state.designChar.tex)||"puru", color:(state.designChar&&state.designChar.color)||0,
+  tx:0, ty:0, hasTarget:false, sulkUntil:0, changing:false, dragging:false, lastTouchAt:0 };
+function desApplyPos(){ if(designEl){ designEl.style.left=des.x+"%"; designEl.style.top=des.y+"%"; } }
+function desSetClass(){ if(!designEl) return; designEl.className="amoeba design tex-"+des.tex+" color-"+des.color+(designEl.classList.contains("changing")?" changing":"")+(designEl.classList.contains("sulk")?" sulk":"")+(designEl.classList.contains("playing")?" playing":""); }
+function desUpdateSub(){ /* 名前の下の形態・カラー表示は無い（名前だけ表示）。互換のため関数は残す */ }
+function desSave(){ state.designChar={x:Math.round(des.x*10)/10, y:Math.round(des.y*10)/10, tex:des.tex, color:des.color}; save(); }
+function desChange(){
+  if(des.changing || des.dragging || !designEl) return;
+  var idx=TEX_ORDER.indexOf(des.tex); var next=TEX_ORDER[(idx+1)%TEX_ORDER.length];
+  des.changing=true;
+  designEl.classList.add("changing"); designEl.classList.add("to-"+next);
+  setTimeout(function(){
+    des.tex=next; des.color=(des.color+1)%DES_COLORS; desSetClass(); designEl.classList.add("changing"); designEl.classList.add("to-"+next); desUpdateSub();
+  }, 880);
+  setTimeout(function(){
+    designEl.classList.remove("changing"); designEl.classList.remove("to-puru"); designEl.classList.remove("to-fuwa"); designEl.classList.remove("to-moko");
+    des.changing=false; desSave(); desUpdateSub();
+  }, 1620);
+}
+function desWander(){
+  var now=Date.now();
+  if(designEl){
+    var sulking = now < des.sulkUntil;
+    designEl.classList.toggle("sulk", sulking);
+    if(!des.dragging && !des.changing && !sulking && !motionReduced()){
+      if(!des.hasTarget || Math.hypot(des.tx-des.x, des.ty-des.y)<2.5){
+        des.tx=14+Math.random()*72; des.ty=14+Math.random()*Math.max(6, charTargetYMax()-14); des.hasTarget=true;
+      }
+      var dx=des.tx-des.x, dy=des.ty-des.y, d=Math.hypot(dx,dy)||1;
+      var speed = des.tex==="fuwa"? 0.05 : (des.tex==="moko"? 0.08 : 0.065);
+      des.x+=dx/d*speed; des.y+=dy/d*speed*(des.tex==="fuwa"?0.7:1);
+      desApplyPos();
+      if(now-des.lastTouchAt>4200){
+        for(var i=0;i<state.bots.length;i++){ var b=state.bots[i]; if(!b.assigned) continue;
+          if(Math.hypot(b.x-des.x,(b.y-des.y)*1.15)<11){ des.lastTouchAt=now;
+            des.hasTarget=false; desChange(); break; } }
+      }
+    }
+  }
+  requestAnimationFrame(desWander);
+}
+if(designEl){ desApplyPos(); desSetClass(); requestAnimationFrame(desWander); }
+/* 保存された子の位置がスマホの見える範囲より下にある時は、読み込み直後から
+   バーの上に見える位置へ寄せておく（パソコンで下の方に置いた子が、
+   スマホでバーの裏から歩いてくるのを待たなくて済むように）。
+   広い画面では charTargetYMax() が64%を返すため、64%以下には一切触れない。 */
+function clampCharsToVisible(){
+  var cap=charTargetYMax();
+  var moved=false;
+  [[amo,amoApplyPos],[man,manApplyPos],[ana,anaApplyPos],[des,desApplyPos]].forEach(function(pair){
+    var c=pair[0]; if(!c) return;
+    if(typeof c.y==="number" && c.y>cap){ c.y=cap; c.hasTarget=false; pair[1](); moved=true; }
+  });
+  return moved;
+}
+(function(){
+  if(!designEl) return;
+  var downInfo=null;
+  designEl.addEventListener("pointerdown", function(ev){
+    ev.preventDefault(); ev.stopPropagation();
+    downInfo={x:ev.clientX, y:ev.clientY, moved:false};
+    des.dragging=true;
+    var wrap=document.getElementById("graphWrap");
+    function move(e){
+      if(!downInfo) return;
+      if(Math.abs(e.clientX-downInfo.x)+Math.abs(e.clientY-downInfo.y)>5) downInfo.moved=true;
+      var r=wrap.getBoundingClientRect();
+      des.x=Math.min(97,Math.max(3,(e.clientX-r.left)/r.width*100));
+      des.y=Math.min(95,Math.max(6,(e.clientY-r.top)/r.height*100));
+      desApplyPos();
+    }
+    function up(){
+      document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", cancel);
+      des.dragging=false;
+      if(downInfo && !downInfo.moved){ openDesign(); }
+      else if(downInfo){
+        if(des.x<10||des.x>90||des.y<12||des.y>88){ des.sulkUntil=Date.now()+8000; des.hasTarget=false; desUpdateSub(); }
+        desSave();
+      }
+      downInfo=null;
+    }
+    function cancel(){
+      document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", cancel);
+      des.dragging=false;
+      if(downInfo && downInfo.moved) desSave();
+      downInfo=null;
+    }
+    document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", cancel);
+  });
+  designEl.addEventListener("keydown", function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openDesign(); } });
+  designEl.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
+})();
+
 /* ================= Analysis: 指示書ファイルと返事ファイル =================
    このツールからGrok Botへ直接アクセスはできない。受け渡しはファイルで行う。
    差分はBot側に出させる：Botは前回の状態を目印（marker）と一緒に保持し、
@@ -3802,7 +4515,7 @@ function buildAnalysisInstruction(){
     skills: state.skills.map(function(s){return {id:s.id, name:s.name};}),
     instructions:[
       "あなたは Grok bot チームツクールの「分析」担当です。今のチームの状態を調べて、結果を返事ファイル（JSON）として返してください。このツールからあなたへ直接アクセスすることはできないので、受け渡しはファイルで行います。",
-      "調べる範囲：チーム名・概要・目的・ルール／Botごとの名前・種類（person／grok／llm／tool）・役割・ルール・禁止事項・ルーティン・担当タスク・アクセス先と範囲・スクリプト・トークン使用量の目安（1日あたり週間総量の％）・階層（orgTier：0=本人 1=統括 2=Grok Bot 3=その他）・配属（assigned）／やり取りの線（from・to・指示内容・関係・受け渡し内容・方向（bidir）・量（volume：1〜3））／スキル（名前・概要・使う場面・手順・検証方法・禁止事項・出どころ。本文（code）は追加時と変更時だけ）。",
+      "調べる範囲：チーム名・概要・目的・ルール／Botごとの名前・種類（person／grok／llm／tool）・役割・ルール・禁止事項・ルーティン・担当タスク・アクセス先と範囲・スクリプト・トークン使用量の目安（1日あたり週間総量の％）・階層（orgTier：0=マスター 1=統括 2=Grok Bot 3=その他）・配属（assigned）／やり取りの線（from・to・指示内容・関係・受け渡し内容・方向（bidir）・量（volume：1〜3））／スキル（名前・概要・使う場面・手順・検証方法・禁止事項・出どころ。本文（code）は追加時と変更時だけ）。",
       "機密情報（パスワード・APIキー・個人情報など）は絶対に含めないでください。",
       "差分の出し方（あなたの処理が軽くなる方法）：前回あなたが出した状態を、目印（marker）と一緒にあなた側に保存しておいてください。今回は、保存した状態と今の状態を項目ごとに比べ、変わった分だけを返事の added／updated／removed に入れてください。比べる時は項目ごとのハッシュで十分で、本文を全部読み直す必要はありません。",
       "この指示書の knownMarker が、あなたが前回返事を出した時に受け取った目印と違う場合、または前回の状態を保存していない場合は、差分ではなく全量を返してください（mode を \"full\" にし、team・bots・links・skills の全部を入れてください）。",
@@ -4109,13 +4822,14 @@ document.getElementById("btnSettingsSave").addEventListener("click", function(){
 });
 document.getElementById("btnTeamSettingsClose").addEventListener("click", closeTeamSettings);
 document.getElementById("btnTeamSettingsSave").addEventListener("click", saveTeamSettings);
+var _bdt=document.getElementById("btnDeleteTeam"); if(_bdt) _bdt.addEventListener("click", deleteSelectedTeam);
 document.getElementById("btnExport").addEventListener("click", downloadDataToDevice);
 document.getElementById("btnImport").addEventListener("click", function(){ document.getElementById("importFile").click(); });
 document.getElementById("importFile").addEventListener("change", function(){
   var f=this.files[0]; if(!f) return;
-  var rd=new FileReader(); rd.onload=function(){ try{ var parsed=JSON.parse(rd.result); var s=(parsed && parsed.data && parsed.data.bots)? parsed.data : parsed; if(s && s.bots){ sanitizeStateImages(s); state=s; if(!state.view) state.view="graph"; if(state.view!=="graph"&&state.view!=="org"&&state.view!=="er"&&state.view!=="skills") state.view="graph"; ensureTeams(); seedDemoTeams(); sanitizeStateImages(state); save(); renderAll(); setView(state.view||"graph"); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("toastDataLoaded")); } else { toast(t_("toastLoadBadFormat")); } }catch(e){ toast(t_("toastLoadFail")); } }; rd.readAsText(f); this.value="";
+  var rd=new FileReader(); rd.onload=function(){ try{ var parsed=JSON.parse(rd.result); var s=(parsed && parsed.data && parsed.data.bots)? parsed.data : parsed; if(s && s.bots){ sanitizeStateImages(s); state=s; if(!state.view) state.view="graph"; if(state.view!=="graph"&&state.view!=="org"&&state.view!=="er"&&state.view!=="skills") state.view="graph"; ensureTeams(); seedDemoTeams(); pruneUntouchedEmptyTeams(); sanitizeStateImages(state); save(); renderAll(); setView(state.view||"graph"); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("toastDataLoaded")); } else { toast(t_("toastLoadBadFormat")); } }catch(e){ toast(t_("toastLoadFail")); } }; rd.readAsText(f); this.value="";
 });
-document.getElementById("btnResetAll").addEventListener("click", function(){ var keepLang=state.lang||"ja"; var keepTheme=state.theme||"default"; var keepMotion=state.charMotion||"on"; var keepMotionSet=!!state.charMotionSet; state=defaultState(); state.lang=keepLang; state.theme=keepTheme; state.charMotion=keepMotion; state.charMotionSet=keepMotionSet; ensureTeams(); seedDemoTeams(); save(); renderAll(); setView("graph"); applyLang(); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("resetDone")); });
+document.getElementById("btnResetAll").addEventListener("click", function(){ var keepLang=state.lang||"ja"; var keepTheme=state.theme||"default"; var keepMotion=state.charMotion||"on"; var keepMotionSet=!!state.charMotionSet; state=defaultState(); state.lang=keepLang; state.theme=keepTheme; state.charMotion=keepMotion; state.charMotionSet=keepMotionSet; ensureTeams(); seedDemoTeams(); pruneUntouchedEmptyTeams(); save(); renderAll(); setView("graph"); applyLang(); document.getElementById("settingsOverlay").classList.remove("show"); toast(t_("resetDone")); });
 
 /* overlay click-outside close */
 document.querySelectorAll(".overlay").forEach(function(ov){ ov.addEventListener("click", function(e){ if(e.target===ov) ov.classList.remove("show"); }); });
@@ -4124,6 +4838,7 @@ var _resizeTimer=null;
 window.addEventListener("resize", function(){
   if(_resizeTimer) clearTimeout(_resizeTimer);
   _resizeTimer=setTimeout(function(){
+    applyGraphFit();
     if(state.view==="graph") renderGraph();
     if(state.view==="org") renderOrg();
     if(state.view==="er") renderER();
@@ -4152,10 +4867,10 @@ skills:{ja:"スキル", en:"Skills"},
 scripts:{ja:"実行中スクリプト", en:"Running Scripts"},
 settings:{ja:"設定", en:"Settings"},
 graphTitle:{ja:"チーム相関図", en:"Team Diagram"},
-graphSub:{ja:"線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明」と「分析」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます。触れるとすぐ消えます。吹き出しが出ている時にもう一度押すと閉じます）、説明の子を押すと説明が開き、分析の子を押すと分析のポップアップが開きます。3体ともドラッグで動かせて、Botに触れると質感が変わります（説明と分析の子は色も変わります）。", en:"Line color, intensity and thickness = interaction volume. Chevrons flow toward the receiver. Drag bots to move them. Lines show who instructs, reports to, or hands work to whom. Click a bot to select it, then press the Links button to add a line. Click an existing line to edit it. The black character wandering the diagram is Check; the colored ones are the Manual and Analysis. Tap the black one and a speech bubble shows the version and a summary of the current team (it disappears after 4 seconds, or as soon as you touch it; tap the character again while it is open to close it). Tap the manual character to open the manual, and the analysis character to open the analysis popup. All three can be dragged, and their texture changes when they touch a bot (the manual and analysis ones also change color)."},
+graphSub:{ja:"線の色・濃さ・太さ ＝ やり取り量 ／ 矢羽根は受ける側へ流れます。Botはドラッグで自由に動かせます。誰が誰に指示・報告・受け渡しをするかを表す線を追加します。Botをクリックして選んでから『やり取りの線』ボタンを押すと、線の設定が開きます。既にある線はクリックで編集できます。図の中を動き回る黒い子が「確認」、色のついた子が「説明」「分析」「設計図」です。黒い子を押すと、バージョンと今のチームの要約が吹き出しで出て（4秒で消えます。触れるとすぐ消えます。吹き出しが出ている時にもう一度押すと閉じます）、説明の子を押すと説明が開き、分析の子を押すと分析のポップアップが開き、設計図の子を押すと、今のチームの情報をGrok Botに読ませるための形式で保存する窓が開きます。4体ともドラッグで動かせて、Botに触れると質感が変わります（色のついた子は色も変わります）。", en:"Line color, intensity and thickness = interaction volume. Chevrons flow toward the receiver. Drag bots to move them. Lines show who instructs, reports to, or hands work to whom. Click a bot to select it, then press the Links button to add a line. Click an existing line to edit it. The black character wandering the diagram is Check; the colored ones are the Manual, Analysis and Design. Tap the black one and a speech bubble shows the version and a summary of the current team (it disappears after 4 seconds, or as soon as you touch it; tap the character again while it is open to close it). Tap the manual character to open the manual, the analysis character to open the analysis popup, and the design character to open the window that saves the current team's information in a format for Grok Bot to read. All four can be dragged, and their texture changes when they touch a bot (the colored ones also change color)."},
 searchPh:{ja:"Bot名で検索", en:"Search by bot name"},
 fAll:{ja:"すべて", en:"All"},
-fPerson:{ja:"本人", en:"Person"},
+fPerson:{ja:"マスター", en:"Master"},
 fLlm:{ja:"ローカルLLM", en:"Local LLM"},
 fTool:{ja:"設計ツール", en:"Design Tool"},
 resetLayout:{ja:"配置を初期化", en:"Reset layout"},
@@ -4165,6 +4880,17 @@ botList:{ja:"ボット一覧", en:"Bots"},
 teamListSub:{ja:"チーム名を押すと、そのチームに切り替わります。下の「チームの設定」は、表示中のチームの設定を開きます。別のチームの設定を変えるときは、先にそのチームに切り替えてください。", en:"Tap a team name to switch to that team. The Team Settings button below opens the settings of the team currently shown. To change another team's settings, switch to that team first."},
 botListSub:{ja:"配属中・未配属のすべてのBotです。Botを押すとプロフィールが開きます。未配属には配属ボタンがあります。", en:"All bots, assigned and unassigned. Tap a bot to open its profile. Unassigned bots have an Assign button."},
 exportDesign:{ja:"設計図を出力する", en:"Export Design"},
+designChar:{ja:"設計図", en:"Design"},
+designTitle:{ja:"設計図", en:"Design"},
+designIntro:{ja:"今のチームの情報が、Grok Botに読ませるための形式でファイルに保存されます。", en:"Your current team's information will be saved to a file in a format made for Grok Bot to read."},
+designDesc:{ja:"保存されるのは、今表示しているチームの情報です。チームの目的とルール、各Botの名前・役割・ルール・禁止事項・ルーティン・担当タスク・アクセス範囲・スクリプト・スキル、Bot同士のやり取りの線が、Grok Botがそのまま読み取ってチームを組み立てられる形式（JSONの設計図ファイル）で書き出されます。ダウンロードしたファイルをGrok Botへ渡して下さい。", en:"What is saved is the team you are currently viewing: the team's purpose and rules, each bot's name, role, rules, forbidden actions, routine, tasks, access scope, scripts and skills, and the interaction lines between bots — written out as a JSON design file that Grok Bot can read directly to build the team. Please give the downloaded file to Grok Bot."},
+designDesc2:{ja:"下のボタンを押すと、出力の確認画面が開きます。前回の出力との変更点と、バージョンの自動評価を確認してから保存できます。", en:"Press the button below to open the export confirmation. You can review the changes since the last export and the automatic version evaluation before saving."},
+designCurTeam:{ja:"今のチーム", en:"Current team"},
+designCurVer:{ja:"設計図バージョン", en:"Design version"},
+designLastExport:{ja:"最後の出力", en:"Last export"},
+designNever:{ja:"まだ出力していません", en:"Not exported yet"},
+designCharLbl:{ja:"設計図（押すと設計図のポップアップが開きます。ドラッグで動かせます）", en:"Design (tap to open the design popup; drag to move)"},
+designCharTitle:{ja:"設計図 — 押すと設計図のポップアップが開き、ドラッグで移動", en:"Design — tap to open the design popup; drag to move"},
 syncChar:{ja:"確認", en:"Check"},
 manualChar:{ja:"説明", en:"Manual"},
 volLow:{ja:"<span class=\"sw\" style=\"background:var(--green)\"></span>少ない", en:"<span class=\"sw\" style=\"background:var(--green)\"></span>Low"},
@@ -4175,11 +4901,16 @@ orgTitle:{ja:"現在の組織図", en:"Current Org Chart"},
 orgSub:{ja:"確認した時点の参加者・役割・階層と、各Botの中身を反映します（<span id=\"orgStamp\">未確認</span>時点）", en:"Shows the members, roles, levels, and each bot's details as of the last check (as of <span id=\"orgStamp\">Not checked</span>)"},
 orgHint:{ja:"カードを押すと右側にそのBotの詳細が表示されます。階層は種類と役割のキーワードから自動で振り分けられますが、『人事移動』ボタンでドラッグして自由に変えられます。手動で決めた階層は自動判定より優先され、保存されます。", en:"Tap a card to see that bot's details on the right. Levels are assigned automatically from each bot's type and role keywords, but you can rearrange them freely by dragging with the Personnel Move button. A level you set manually takes priority over the automatic assignment and is saved."},
 erTitle:{ja:"ER図", en:"ER Diagram"},
-erSub:{ja:"Bot・やり取りの線・タスク・スクリプト・アクセス・使用履歴の関係。各項目名の横のアイコンは画像をアップロードして変更できます。", en:"Relationships between bots, links, tasks, scripts, access and usage history. Upload an image to change the icon next to each item name."},
-erHint:{ja:"アイコンをクリックすると、その項目のアイコン画像を変更できます。", en:"Click an icon to change the image for that item."},
-skillsSub:{ja:"スキルのカードを押すと詳細が開き、もう一度押すと閉じます。デフォルトスキルは見るだけです（無効化・編集・保存はできません）。", en:"Tap a skill card to open its details; tap it again to close. Default skills are view-only (they cannot be disabled, edited, or saved)."},
+erSub:{ja:"相関図で表示されているチームの状態をそのまま反映した図です。源泉のマスターから、チーム・Bot・線・スキル・スクリプト・アクセス・トークンがカードになっています。", en:"This diagram reflects the team exactly as shown in the correlation diagram. Starting from the Master as the source, cards show the team, bots, links, skills, scripts, access and tokens."},
+erMasterName:{ja:"マスター", en:"Master"},
+erMasterRole:{ja:"目的を決め、Bot同士に任せ、要所だけ承認する人", en:"The person who sets the goal, lets the bots handle the work between themselves, and approves only the critical points"},
+erMasterP1:{ja:"目的と「何をもって完了か」を決めるのは人間", en:"The human decides the purpose and what counts as done"},
+erMasterP2:{ja:"作業の分解・実行・引き継ぎはBot同士に任せ、人間が中継役にならない", en:"Leave task breakdown, execution, and handovers to the bots — the human does not act as a relay"},
+erMasterP3:{ja:"送信・公開・購入・削除みたいな取り返しのつかない操作だけ、人間が承認する", en:"The human approves only irreversible actions such as sending, publishing, purchasing, or deleting"},
+erMasterP4:{ja:"成功したやり方をスキルとして残し、繰り返しはルーチンにする", en:"Save successful approaches as skills, and turn repeated work into routines"},
+erHint:{ja:"カードはドラッグで自由に動かせます。カードを押すと、右の詳細にその説明が出ます。", en:"Drag cards to move them freely. Click a card to see its description in the detail panel on the right."},
 backToGraph:{ja:"← 図に戻る", en:"← Back to diagram"},
-addSkillManual:{ja:"＋ 手動追加", en:"＋ Add manually"},
+addSkillManual:{ja:"スキル一覧", en:"Skill List"},
 addSkillExt:{ja:"↓ GitHubなどから追加", en:"↓ Add from GitHub etc."},
 extImportTitle:{ja:"外部スキルを追加", en:"Add an External Skill"},
 extImportSub:{ja:"追加方法を選んでください。URL取得・mdファイル・文章の貼り付け・登録済み一覧から選べます。外部扱いのものは、追加前に赤い警告で確認します。", en:"Choose how to add it: fetch from a URL, an .md file, pasted text, or the registered list. Anything treated as external asks you to confirm a red warning before it is added."},
@@ -4237,6 +4968,8 @@ deleteBotConfirm:{ja:"本当に削除しますか？<small>もう一度押すと
 cancel:{ja:"キャンセル", en:"Cancel"},
 close:{ja:"閉じる", en:"Close"},
 save:{ja:"保存", en:"Save"},
+placeBot:{ja:"Botを配置", en:"Place bot"},
+closeWindow:{ja:"ウィンドウを閉じる", en:"Close window"},
 create:{ja:"作成", en:"Create"},
 draft:{ja:"下書き", en:"Draft"},
 profileTitle:{ja:"プロフィール設定", en:"Profile Settings"},
@@ -4320,6 +5053,19 @@ teamSettingsTitle:{ja:"チーム設定", en:"Team Settings"},
 teamSettingsBtnLabel:{ja:"チームの設定：", en:"Team Settings: "},
 teamSettingsSub:{ja:"このチームだけの設定です。名前・要約・目的・ルールを編集できます。", en:"Settings for this team only. You can edit its name, summary, purpose, and rules."},
 teamSettingsSaved:{ja:"チーム設定を保存しました", en:"Team settings saved"},
+teamDeleteTitle:{ja:"チームを削除", en:"Delete team"},
+teamDeleteDesc:{ja:"選択中のチームを削除します。チームの中のBot・線・スキルも一緒に消えます。元に戻せません。", en:"Deletes the selected team. Its bots, links and skills will also be removed. This cannot be undone."},
+teamDeleteLastNote:{ja:"最後の1チームは削除できません。先に別のチームを追加してください。", en:"The last team cannot be deleted. Add another team first."},
+teamDeleteBtn:{ja:"このチームを削除", en:"Delete this team"},
+teamDeleteConfirmBtn:{ja:"本当に削除しますか？ もう一度押すと削除します", en:"Really delete? Press again to delete"},
+teamDeleteConfirmToast:{ja:"本当に削除する場合は、もう一度「このチームを削除」を押してください", en:"Press Delete this team again to confirm"},
+teamDeleteLastToast:{ja:"最後の1チームは削除できません", en:"The last team cannot be deleted"},
+teamDeletedSuffix:{ja:"を削除しました。表示中：", en:" was deleted. Now showing: "},
+botDeleteTitle:{ja:"Botを削除", en:"Delete bot"},
+botDeleteDesc:{ja:"このBotを削除します。このBotにつながるやり取りの線も一緒に消えます。元に戻せません。", en:"Deletes this bot. Interaction lines connected to this bot will also be removed. This cannot be undone."},
+botDeleteBtn:{ja:"このBotを削除", en:"Delete this bot"},
+botDeleteConfirmBtn:{ja:"本当に削除しますか？ もう一度押すと削除します", en:"Really delete? Press again to delete"},
+botDeleteConfirmToast:{ja:"本当に削除する場合は、もう一度「このBotを削除」を押してください", en:"Press Delete this bot again to confirm"},
 gearLabel:{ja:"設定", en:"Settings"},
 teamName:{ja:"チーム名", en:"Team name"},
 teamSummary:{ja:"チーム要約", en:"Team summary"},
@@ -4343,7 +5089,7 @@ manSecP2:{ja:"Bot同士の関係を表す図です。Botはドラッグで動か
 manSecH3:{ja:"やり取りの線", en:"Links"},
 manSecP3:{ja:"誰が誰に指示・報告・受け渡しをするかを表す線です。Botをクリックして選び、『やり取りの線』ボタンから線の設定が開きます。線の色と太さは、やり取りの量を表します。", en:"Lines showing who instructs, reports to, or hands work to whom. Click a bot to select it, then open link settings from the Links button. Line color and thickness show interaction volume."},
 manSecH4:{ja:"チーム一覧・ボット一覧", en:"Team list & bot list"},
-manSecP4:{ja:"図の左上の丸ボタンがチーム一覧、右上がボット一覧です。もう一度押すと閉じます。チーム名を押すと、そのチームの設計図に切り替わります。一覧の下にある「チームの設定」ボタンを押すと、表示中のチームの設定（名前・要約・目的・ルール）が開きます。別のチームの設定を変えるときは、先にそのチームに切り替えてから開いてください。ボット一覧では未配属のBotも見られて、プロフィールを開いたり配属したりできます。一覧の下のボタンからBotを追加することもできます。", en:"The round button at the top-left of the diagram opens the team list; top-right opens the bot list. Press again to close. Tap a team name to switch the diagram to that team. The Team Settings button at the bottom of the list opens the settings (name, summary, purpose, rules) of the team currently shown; to change another team's settings, switch to that team first. The bot list also shows unassigned bots; you can open their profiles or assign them, and add a new bot from the button at the bottom of the list."},
+manSecP4:{ja:"図の左上の丸ボタンがチーム一覧、右上がボット一覧です。もう一度押すか、一覧の下の「ウィンドウを閉じる」ボタンを押すと閉じます。チーム名を押すと、そのチームの設計図に切り替わります。一覧の下にある「チームの設定」ボタンを押すと、表示中のチームの設定（名前・要約・目的・ルール）が開きます。別のチームの設定を変えるときは、先にそのチームに切り替えてから開いてください。チーム設定からは、選択中のチームを削除できます（最後の1チームは削除できません）。ボット一覧では未配属のBotも見られて、プロフィールを開いたり配属したりできます。一覧の下のボタンからBotを追加することもできます。各Botのプロフィール（右側の詳細とプロフィール設定）からは、そのBotを削除できます。削除すると、そのBotにつながるやり取りの線も一緒に消えます。", en:"The round button at the top-left of the diagram opens the team list; top-right opens the bot list. Press again, or use the Close window button at the bottom of the list, to close it. Tap a team name to switch the diagram to that team. The Team Settings button at the bottom of the list opens the settings (name, summary, purpose, rules) of the team currently shown; to change another team's settings, switch to that team first. From Team Settings you can also delete the selected team (the last team cannot be deleted). The bot list also shows unassigned bots; you can open their profiles or assign them, and add a new bot from the button at the bottom of the list. From each bot's profile (the detail panel on the right and the profile settings) you can delete that bot; deleting a bot also removes the interaction lines connected to it."},
 manSecH5:{ja:"組織図・ER図", en:"Org chart & ER diagram"},
 manSecP5:{ja:"組織図は上下関係を表す図です。階層は種類と役割から自動で振り分けられますが、『人事移動』ボタンでカードをドラッグして階層を変えることもでき、手動で決めた階層が優先されます。ER図はデータ同士の関係を表す図で、相関図の内容から自動で組み立てられます。", en:"The org chart shows hierarchy. Levels are assigned automatically from each bot's type and role, but you can also drag cards to a different level with the Personnel Move button; a level you set manually takes priority. The ER diagram shows relationships between data and is built automatically from the diagram."},
 manSecH6:{ja:"スキル", en:"Skills"},
@@ -4354,12 +5100,12 @@ manSecH8:{ja:"確認（黒い子）", en:"Check (the black character)"},
 manSecP8:{ja:"図の中を動き回る黒い子です。押すと吹き出しが出て、ツールのバージョンと今のチームの要約（Botの数・線の数・スキル数・役割が未設定のBot・線が無いBot・最後に出力した設計図・トークン目安）と、ツールの更新の有無を知らせます。吹き出しは4秒で消えます。吹き出しが出ている時に黒い子をもう一度押すと、吹き出しが閉じます。Botに触れると、プルプル／ふわふわ／モコモコの質感が変わります。", en:"The black character wandering the diagram. Tap it and a speech bubble shows the tool version and a summary of the current team (bot count, link count, skill count, bots without a role, bots without links, the last exported design, and the token estimate), plus whether a tool update is available. The bubble disappears after 4 seconds; tap the black character again while it is open to close it. When it touches a bot, its texture changes (wobbly / fluffy / fuzzy)."},
 manSecH9:{ja:"説明（色のついた子）", en:"Manual (the colored character)"},
 manSecP9:{ja:"この説明を開く子です。黒い子と同じように動き回り、ドラッグでも動かせます。Botに触れると質感と一緒に色も変わります。", en:"This character opens the manual. It wanders like the black one and can be dragged. When it touches a bot, its color changes along with its texture."},
-manSecH10:{ja:"設計図を出力する", en:"Exporting the design"},
-manSecP10:{ja:"図の中の右下のボタンです。今の設計をファイルとして書き出します。前回との変更点とバージョンが自動で付きます。出力された設計図はBotに渡してください。渡されたBotが内容を確認して、設計図通りのチームを組み立てます。", en:"The button at the bottom-right of the diagram. It writes the current design to a file, with changes from last time and a version attached automatically. Give the exported design to a bot. The bot that receives it checks the contents and builds the team exactly as designed."},
+manSecH10:{ja:"設計図（色のついた子）", en:"Design (a colored character)"},
+manSecP10:{ja:"今のチームの情報を、Grok Botに読ませるための形式で保存するための子です。押すと設計図のポップアップが開き、保存される内容の説明と、出力のボタンが出ます。ボタンから確認画面を開くと、前回との変更点とバージョンの自動評価を確認してから、今の設計をファイルとして書き出せます。出力された設計図はBotに渡してください。渡されたBotが内容を確認して、設計図通りのチームを組み立てます。他の子と同じように動き回り、ドラッグでも動かせます。Botに触れると質感と一緒に色も変わります。", en:"This character saves your current team's information in a format made for Grok Bot to read. Tap it to open the design popup, which explains what will be saved and has the export button. From there, the confirmation screen shows the changes since the last export and the automatic version evaluation before you write the current design to a file. Give the exported design to a bot. The bot that receives it checks the contents and builds the team exactly as designed. It wanders like the other characters and can be dragged; when it touches a bot, its color changes along with its texture."},
 manSecH11:{ja:"データの保存と読み込み", en:"Saving & loading data"},
 manSecP11:{ja:"データは基本、このブラウザに保存されます。別の端末やブラウザへ移す時は「データを端末に保存」でファイルに書き出し、移し先では設定の「端末から読み込む」から読み戻してください。", en:"Data is stored in this browser by default. To move it to another device or browser, export a file with Save to Device, then load it via Load from Device in Settings on the destination."},
 manSecH12:{ja:"ツールの設定とチーム設定", en:"Tool settings & team settings"},
-manSecP12:{ja:"上の「設定」はツールの設定だけです（言語・色・子の動き・データの保存と読み込み・初期化）。チーム名・要約・目的・ルールは、チーム一覧の「チームの設定」ボタンから開く「チーム設定」で編集できます（表示中のチームが対象です）。ツールの設定にある「初期状態に戻す」を押すと、空の初期状態に戻ります。", en:"Settings at the top are the tool's settings only (language, colors, character motion, saving and loading data, and resetting). To edit a team's name, summary, purpose, and rules, open Team Settings from the Team Settings button in the team list (it edits the team currently shown). Reset to initial state in the tool settings returns everything to the empty initial state."},
+manSecP12:{ja:"上の「設定」はツールの設定だけです（言語・色・子の動き・データの保存と読み込み・初期化）。チーム名・要約・目的・ルールは、チーム一覧の「チームの設定」ボタンから開く「チーム設定」で編集できます（表示中のチームが対象です）。ツールの設定にある「初期状態に戻す」を押すと、デモチームだけの初期状態に戻ります。", en:"Settings at the top are the tool's settings only (language, colors, character motion, saving and loading data, and resetting). To edit a team's name, summary, purpose, and rules, open Team Settings from the Team Settings button in the team list (it edits the team currently shown). Reset to initial state in the tool settings returns everything to the initial state with only the demo teams."},
 notSynced:{ja:"未確認", en:"Not checked"},
 notSyncedLabel:{ja:"未確認 — 確認した時点の状態だけを表示します", en:"Not checked — only the state at check time is shown"},
 syncAtLabel:{ja:"確認時点：", en:"Checked at: "},
@@ -4526,7 +5272,7 @@ orgDescDirector:{ja:"工程・判定・報告", en:"Process, decisions, and repo
 orgMove:{ja:"人事移動", en:"Personnel Move"},
 orgMoveDone:{ja:"人事移動完了", en:"Finish Move"},
 orgMoveHintText:{ja:"ドラッグで階層を移動できます", en:"Drag cards to move them to another level"},
-orgTier0:{ja:"本人", en:"Person"},
+orgTier0:{ja:"マスター", en:"Master"},
 orgTier1:{ja:"統括", en:"Coordinators"},
 orgTier2:{ja:"Grok Bot", en:"Grok Bots"},
 orgTier3:{ja:"その他", en:"Others"},
@@ -4538,7 +5284,7 @@ scrOwner:{ja:"担当：", en:"Owner: "},
 scrSource:{ja:"記録元：", en:"Source: "},
 scrSummary:{ja:"要約", en:"Summary"},
 scrContent:{ja:"スクリプトの中身", en:"Script contents"},
-skNone:{ja:"スキルがありません。「手動追加」または「GitHubなどから追加」で追加できます。", en:"No skills yet. Add one with Add manually or Add from GitHub etc."},
+skNone:{ja:"スキルがありません。「GitHubなどから追加」で追加できます。", en:"No skills yet. Add one with Add from GitHub etc."},
 skExtLabel:{ja:"外部追加スキル", en:"External skill"},
 skManualLabel:{ja:"手動追加スキル", en:"Manually added skill"},
 skDisabledSuffix:{ja:" ・ 無効化中", en:" / Disabled"},
@@ -4546,7 +5292,7 @@ skAllTitle:{ja:"すべてのスキルを見る", en:"View all skills"},
 skAllSub:{ja:"手動で作成 / GitHubから取り込み", en:"Created manually / imported from GitHub"},
 skAllCurrent:{ja:"いま全てのスキルを表示しています", en:"Showing all skills now"},
 skDefaultLabel:{ja:"デフォルトスキル", en:"Default skill"},
-skViewOnly:{ja:"このスキルはツール付属のデフォルトスキルです。見るだけで、無効化・編集・保存はできません。", en:"This is a built-in default skill. It is view-only: it cannot be disabled, edited, or saved."},
+skTeamLabel:{ja:"所属チーム", en:"Team"},
 skCodeLabel:{ja:"SKILL.mdの中身", en:"SKILL.md contents"},
 skSelectPrompt:{ja:"左の一覧からスキルを選んでください。", en:"Select a skill from the list on the left."},
 skExtAdded:{ja:"GitHubなど外部から追加されたスキル", en:"Skill added from an external source such as GitHub"},
@@ -4562,7 +5308,7 @@ skToken:{ja:"トークン目安", en:"Token estimate"},
 skOrigin:{ja:"取得元", en:"Source"},
 skEnable:{ja:"有効化", en:"Enable"},
 skDisable:{ja:"無効化", en:"Disable"},
-skEditCode:{ja:"編集（コード）", en:"Edit (code)"},
+skEditCode:{ja:"編集", en:"Edit"},
 skCodeEdit:{ja:"コード編集", en:"Code editing"},
 skEditorHint:{ja:"ここには、Botへの作業手順を書きます。冒頭の --- で囲まれた部分には名前や説明を書き、その下に手順・判断の目安・禁止事項を書きます。", en:"Write the bot's work steps here. In the section enclosed by --- at the top, write the name and description; below it, write the steps, decision guides, and prohibitions."},
 sulkText:{ja:"しょぼん…端っこでおとなしくしています", en:"Feeling down... staying quiet in the corner"},
@@ -4620,11 +5366,11 @@ charMotionLabel:{ja:"子の動き", en:"Character motion"},
 charMotionAuto:{ja:"自動", en:"Auto"},
 charMotionOn:{ja:"動かす", en:"Move"},
 charMotionOff:{ja:"止める", en:"Stop"},
-charMotionHint:{ja:"相関図の中を動き回る子（確認・説明・分析）の動きです。既定は「動かす」で、パソコンでもスマホでも、端末の視差軽減（アニメーションを減らす）設定が有効でも最初から子が歩いてプルプルします。「自動」は視差軽減設定に従います。「止める」を選ぶと、歩行もプルプルも含めて常に止まります。", en:"Motion of the characters (Check, Manual, Analysis) that wander the diagram. The default is Move: on desktop and mobile alike, they walk and wobble from the start even when your device's reduce-motion setting is on. Auto follows the reduce-motion setting. Stop always stops them, including the wobbling."},
+charMotionHint:{ja:"相関図の中を動き回る子（確認・説明・分析・設計図）の動きです。既定は「動かす」で、パソコンでもスマホでも、端末の視差軽減（アニメーションを減らす）設定が有効でも最初から子が歩いてプルプルします。「自動」は視差軽減設定に従います。「止める」を選ぶと、歩行もプルプルも含めて常に止まります。", en:"Motion of the characters (Check, Manual, Analysis, Design) that wander the diagram. The default is Move: on desktop and mobile alike, they walk and wobble from the start even when your device's reduce-motion setting is on. Auto follows the reduce-motion setting. Stop always stops them, including the wobbling."},
 manSecH13:{ja:"分析（色のついた子）", en:"Analysis (a colored character)"},
 manSecP13:{ja:"Grok Botに今のチームを調べてもらうための子です。押すと分析のポップアップが開きます。ポップアップから指示書ファイルを出力してGrok Botへ渡し、返ってきた返事ファイルを入れると、差分を確認してから図に反映できます。2回目からは変わった分だけを送るので、トークンの負担が小さくなります。このツールからGrok Botへ直接アクセスはできないので、受け渡しはファイルで行います。", en:"This character has Grok Bot look into your current team. Tap it to open the analysis popup. Export the instruction file from the popup and give it to Grok Bot; load the reply file that comes back, review the changes, and apply them to the diagram. From the second time on, only the changes are sent, so the token cost stays small. This tool cannot access Grok Bot directly, so the handoff is done by file."},
 manSecH14:{ja:"子の動きの設定", en:"Character motion setting"},
-manSecP14:{ja:"設定の「子の動き」で、図の中の子（確認・説明・分析）の動きを切り替えられます。既定は「動かす」で、端末の視差軽減設定が有効でも最初から動きます。「自動」は視差軽減設定に従い、「止める」は歩行もプルプルも含めて常に止めます。自分で「自動」や「止める」を選んだ場合は、その選択が優先されます。", en:"Use Character motion in Settings to switch how the characters in the diagram (Check, Manual, Analysis) move. The default is Move, so they move from the start even when reduce-motion is on. Auto follows your device's reduce-motion setting, and Stop always stops them, including the wobbling. If you choose Auto or Stop yourself, that choice takes priority."},
+manSecP14:{ja:"設定の「子の動き」で、図の中の子（確認・説明・分析・設計図）の動きを切り替えられます。既定は「動かす」で、端末の視差軽減設定が有効でも最初から動きます。「自動」は視差軽減設定に従い、「止める」は歩行もプルプルも含めて常に止めます。自分で「自動」や「止める」を選んだ場合は、その選択が優先されます。", en:"Use Character motion in Settings to switch how the characters in the diagram (Check, Manual, Analysis, Design) move. The default is Move, so they move from the start even when reduce-motion is on. Auto follows your device's reduce-motion setting, and Stop always stops them, including the wobbling. If you choose Auto or Stop yourself, that choice takes priority."},
 filterKindLbl:{ja:"種類で絞り込み", en:"Filter by type"},
 teamListToggle:{ja:"チーム一覧を開く・閉じる", en:"Open or close the team list"},
 botListToggle:{ja:"ボット一覧を開く・閉じる", en:"Open or close the bot list"},
@@ -4661,15 +5407,16 @@ function applyLang(){
   var chEl=document.getElementById("amoeba"); if(chEl){ chEl.setAttribute("aria-label", t_("checkCharLbl")); chEl.setAttribute("title", t_("checkCharTitle")); }
   var mnEl=document.getElementById("manualChar"); if(mnEl){ mnEl.setAttribute("aria-label", t_("manualCharLbl")); mnEl.setAttribute("title", t_("manualCharTitle")); }
   var anEl=document.getElementById("analyzeChar"); if(anEl){ anEl.setAttribute("aria-label", t_("analyzeCharLbl")); anEl.setAttribute("title", t_("analyzeCharTitle")); }
-  var OVLBL={botActionOverlay:"botActionTitle", profileOverlay:"profileTitle", linkOverlay:"linkSettings", linkHelpOverlay:"linkHelpTitle", estimateOverlay:"estimateTitle", warnOverlay:"warnTitle", accessOverlay:"accessTitle", scriptsOverlay:"scriptsTitle", exportOverlay:"exportConfirmTitle", settingsOverlay:"settingsTitle", teamSettingsOverlay:"teamSettingsTitle", manualOverlay:"manualTitle", extSkillOverlay:"extImportTitle", analyzeOverlay:"anaTitle"};
+  var dsEl=document.getElementById("designChar"); if(dsEl){ dsEl.setAttribute("aria-label", t_("designCharLbl")); dsEl.setAttribute("title", t_("designCharTitle")); }
+  var OVLBL={botActionOverlay:"botActionTitle", profileOverlay:"profileTitle", linkOverlay:"linkSettings", linkHelpOverlay:"linkHelpTitle", estimateOverlay:"estimateTitle", warnOverlay:"warnTitle", accessOverlay:"accessTitle", scriptsOverlay:"scriptsTitle", exportOverlay:"exportConfirmTitle", settingsOverlay:"settingsTitle", teamSettingsOverlay:"teamSettingsTitle", manualOverlay:"manualTitle", extSkillOverlay:"extImportTitle", analyzeOverlay:"anaTitle", designOverlay:"designTitle"};
   Object.keys(OVLBL).forEach(function(id){ var ov=document.getElementById(id); if(ov) ov.setAttribute("aria-label", t_(OVLBL[id])); });
 }
 
 /* ================= Render all ================= */
 function renderAll(){ renderTokenBar(); renderStaging(); renderSyncLabel(); if(state.view==="graph") renderGraph(); if(state.view==="org") renderOrg(); if(state.view==="er") renderER(); if(state.view==="skills") renderSkills(); renderDetail(); var _so=document.getElementById("scriptsOverlay"); if(_so && _so.classList.contains("show")) renderScripts(); applyLang(); applyTheme(); applyAppVersion(); applyCharMotion(); }
 function setLang(l){ state.lang=l; save(); renderAll(); setView(state.view||"graph"); applyLang(); applyTheme(); }
-document.getElementById("langJa").addEventListener("click", function(){ setLang("ja"); });
-document.getElementById("langEn").addEventListener("click", function(){ setLang("en"); });
+var _lj=document.getElementById("langJa"); if(_lj) _lj.addEventListener("click", function(){ setLang("ja"); });
+var _le=document.getElementById("langEn"); if(_le) _le.addEventListener("click", function(){ setLang("en"); });
 var _slj=document.getElementById("setLangJa"); if(_slj) _slj.addEventListener("click", function(){ setLang("ja"); });
 var _sle=document.getElementById("setLangEn"); if(_sle) _sle.addEventListener("click", function(){ setLang("en"); });
 /* ===== appearance theme （色の設定） ===== */
@@ -4702,7 +5449,7 @@ try{
   IS_MAC=!_isIOS && (/mac/i.test(_pf) || /Macintosh/.test(_ua));
 }catch(e){}
 if(IS_MAC) document.documentElement.classList.add("is-mac");
-var MODAL_CLOSE_BTN={botActionOverlay:"btnBotActionCancel", profileOverlay:"btnProfileCancel", linkOverlay:"btnLinkCancel", linkHelpOverlay:"btnLinkHelpClose", estimateOverlay:"btnEstimateClose", warnOverlay:"btnWarnClose", accessOverlay:"btnAccessDeny", scriptsOverlay:"btnScriptsClose", exportOverlay:"btnExportCancel", settingsOverlay:"btnSettingsClose", teamSettingsOverlay:"btnTeamSettingsClose", manualOverlay:"btnManualClose", extSkillOverlay:"btnExtMethodCancel", analyzeOverlay:"btnAnaClose"};
+var MODAL_CLOSE_BTN={botActionOverlay:"btnBotActionCancel", profileOverlay:"btnProfileCancel", linkOverlay:"btnLinkCancel", linkHelpOverlay:"btnLinkHelpClose", estimateOverlay:"btnEstimateClose", warnOverlay:"btnWarnClose", accessOverlay:"btnAccessDeny", scriptsOverlay:"btnScriptsClose", exportOverlay:"btnExportCancel", settingsOverlay:"btnSettingsClose", teamSettingsOverlay:"btnTeamSettingsClose", manualOverlay:"btnManualClose", extSkillOverlay:"btnExtMethodCancel", analyzeOverlay:"btnAnaClose", designOverlay:"btnDesignClose"};
 document.querySelectorAll(".overlay").forEach(function(ov){
   var modal=ov.querySelector(".modal"); if(!modal || modal.querySelector(".modal-x")) return;
   var x=document.createElement("button"); x.type="button"; x.className="modal-x"; x.textContent="✕"; x.setAttribute("aria-label", t_("close"));
@@ -4719,7 +5466,10 @@ document.querySelectorAll(".list-panel").forEach(function(pn){
   pn.appendChild(x);
 });
 state.view="graph"; renderAll(); setView("graph"); applyLang(); applyTheme(); applyAppVersion();
-amoUpdateSub(); manUpdateSub(); anaUpdateSub(); applyCharMotion();
+/* スマホでは図の枠の下端が下部タスクバーより上で終わるよう高さを実測で合わせる（フォント読み込み後にも再計算） */
+applyGraphFit(); if(typeof clampCharsToVisible==="function") clampCharsToVisible(); if(state.view==="graph") renderGraph();
+setTimeout(function(){ applyGraphFit(); if(typeof clampCharsToVisible==="function") clampCharsToVisible(); if(state.view==="graph") renderGraph(); }, 350);
+amoUpdateSub(); manUpdateSub(); anaUpdateSub(); desUpdateSub(); applyCharMotion();
 </script>
 <script>
 /* ===== v1.3.0 スマホ向けUI補助（狭い画面幅の時だけ効く。広い画面では従来の表示のまま） =====
@@ -4822,13 +5572,6 @@ amoUpdateSub(); manUpdateSub(); anaUpdateSub(); applyCharMotion();
       });
     };
   }
-
-  /* 丸い出力ボタン（スマホ表示）にツールチップ／読み上げ名を付ける。
-     ボタンは図エリア内の右下に置いたままにする（画面固定だと説明文に重なるため、body直下へは移さない）。 */
-  var fab = document.getElementById("btnExportDesign");
-  if(fab){ var setFabTitle = function(){ var tx = (fab.textContent || "").trim(); if(tx){ fab.title = tx; fab.setAttribute("aria-label", tx); } }; setFabTitle(); setTimeout(setFabTitle, 300);
-    /* 言語が切り替わったら、ボタンの文言に合わせて読み上げ名も付け直す */
-    if(typeof applyLang === "function"){ var origApplyLang = applyLang; applyLang = function(){ origApplyLang(); setFabTitle(); }; } }
 
   /* 初期状態：スマホではシートを閉じておき、広い画面では常時表示に戻す */
   var wasMobile = isMobile();
