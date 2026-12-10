@@ -233,6 +233,23 @@ html[data-theme] .tool-skill-card.sel{background:var(--panel); border-color:var(
 .tool-skills-head h3{margin:0; font-size:16px; flex:1 1 auto; min-width:140px}
 #toolSkillDetail .skill-detail-close-bottom{display:block; width:100%; margin-top:14px}
 #toolSkillDetail:empty{display:none}
+/* ===== v2.1.0: ツール内スキル一覧のカード → 詳細はポップアップ（モーダル）で開く ===== */
+#toolSkillOverlay{z-index:95; padding:12px; padding-bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+#toolSkillOverlay .modal.tool-skill-modal{width:min(620px,100%); max-height:min(88dvh,760px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:18px}
+#toolSkillPopupBody:empty{display:none}
+#toolSkillPopupBody .skill-detail-card{position:relative; border:none !important; background:transparent !important; padding:4px 2px 0 !important; border-radius:0 !important}
+#toolSkillPopupBody .skill-detail-x{display:flex; align-items:center; justify-content:center; position:absolute; top:0; right:0; width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; border:1.5px solid var(--line); background:var(--panel); color:var(--text); font-size:16px; line-height:1; z-index:6; cursor:pointer}
+#toolSkillPopupBody .skill-detail-x:active{transform:scale(.93)}
+html.is-mac #toolSkillPopupBody .skill-detail-x{right:auto; left:0}
+#toolSkillPopupBody .skill-detail-card>div:first-of-type{padding-right:52px}
+html.is-mac #toolSkillPopupBody .skill-detail-card>div:first-of-type{padding-right:0; padding-left:52px}
+#toolSkillPopupBody .skill-detail-close-bottom{display:block; width:100%; margin-top:14px}
+.tool-skill-card:focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
+#warnOverlay{z-index:120}
+@media(max-width:760px){
+  #toolSkillOverlay{padding:10px; padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); align-items:center}
+  #toolSkillOverlay .modal.tool-skill-modal{width:100%; max-height:calc(100dvh - 24px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); padding:16px 14px}
+}
 #skillTeamList{max-height:max(240px, min(560px, calc(100dvh - 300px))); overflow-y:auto; overscroll-behavior:contain; padding-right:2px}
 @media(max-width:760px){ #skillTeamList{max-height:32dvh} }
 .skill-item{border:1.5px solid var(--line2); border-radius:12px; padding:12px 14px; margin-bottom:10px; cursor:pointer; background:#0c1729}
@@ -934,7 +951,7 @@ html[data-theme] [style*="background:#0c1729"]{background:var(--panel) !importan
           <h3 data-i18n="toolSkillsTitle">ツール内のスキル一覧</h3>
           <button class="btn small" id="btnBackToTeamSkills" data-i18n="backToTeamSkills">← チームのスキルに戻る</button>
         </div>
-        <p class="sub" data-i18n="toolSkillsSub" style="margin-top:0">このツールに保存されているすべてのスキルです。カードを押すと詳細が見られます。</p>
+        <p class="sub" data-i18n="toolSkillsSub" style="margin-top:0">このツールに保存されているすべてのスキルです。カードを押すと詳細がポップアップで開きます。</p>
         <div class="tool-skill-grid" id="toolSkillGrid"></div>
         <div id="toolSkillDetail" style="margin-top:12px"></div>
       </div>
@@ -1272,7 +1289,7 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
     </div>
     <!-- バージョン番号はスクリプト先頭の APP_VERSION が正本。ここは表示用で、開いた時に APP_VERSION で上書きされる -->
     <div class="field"><label data-i18n="versionCheckTitle">バージョン確認</label>
-      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v2.0.0</span></div>
+      <div class="valbox app-version-box"><span data-i18n="versionCurrentLabel">現在のバージョン</span><span class="app-version-num" id="appVersionText">v2.1.0</span></div>
       <p class="hint" data-i18n="versionCheckDesc">このツールのバージョンです。新しいバージョンが出ているかは、GitHubのリリースページで確認できます。URLで使っている場合は開き直すと最新版になります。ファイルをダウンロードして使っている場合は、最新版のファイルをダウンロードして置き換えてください。</p>
       <a class="btn app-version-link" id="appReleasesLink" href="https://github.com/avarice001/grok-bot-team-tsukuuru/releases" target="_blank" rel="noopener noreferrer" data-i18n="versionReleasesLink">GitHubのリリースページを開く ↗</a>
     </div>
@@ -1389,13 +1406,20 @@ Botごとに、1日あたり週間総量の何％を使っているかを、目�
   </div>
 </div>
 
+<!-- ===== ツール内スキル詳細ポップアップ（v2.1.0：ツール内のスキル一覧のカードを押すと開く） ===== -->
+<div class="overlay" id="toolSkillOverlay" role="dialog" aria-modal="true" aria-label="スキルの詳細">
+  <div class="modal tool-skill-modal">
+    <div id="toolSkillPopupBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <input type="file" accept="image/*" class="hidden-file" id="erIconFile">
 
 <script>
 "use strict";
 /* ================= App version (ツールのバージョンはここだけを変更する) ================= */
-var APP_VERSION = "2.0.0";
+var APP_VERSION = "2.1.0";
 var APP_RELEASES_URL = "https://github.com/avarice001/grok-bot-team-tsukuuru/releases";
 function applyAppVersion(){
   var v=document.getElementById("appVersionText"); if(v) v.textContent="v"+APP_VERSION;
@@ -3418,6 +3442,7 @@ function renderToolSkillTiles(){
     var isSel = en.isCurrent ? (!skillForeignSel && state.selectedSkill===s.id) : !!(skillForeignSel && skillForeignSel.skill===s);
     var card=document.createElement("button"); card.type="button"; card.className="tool-skill-card"+(isSel?" sel":"");
     card.setAttribute("aria-pressed", isSel?"true":"false");
+    card.setAttribute("aria-haspopup", "dialog");
     var typeText=skillSuitableBotType(s, en.bots||[]);
     var sum=skillSummary(s)||"—";
     card.innerHTML='<span class="ts-name">'+esc(s.name)+'</span><span class="ts-type">'+esc(t_("skillSuitableLabel"))+'：'+esc(typeText)+'</span><span class="ts-summary">'+esc(sum)+'</span><span class="ts-meta">'+esc(en.teamName)+(isDefaultSkill(s)?' ・ '+esc(t_("skDefaultLabel")):"")+(s.source==="external"?' ・ ⚠ '+esc(t_("skExtLabel")):"")+(s.enabled?"":esc(t_("skDisabledSuffix")))+'</span>';
@@ -3481,6 +3506,7 @@ function renderSkills(){
   if(mainArea) mainArea.hidden=false;
   if(toolArea) toolArea.hidden=true;
   var detTool=document.getElementById("toolSkillDetail"); if(detTool) detTool.innerHTML="";
+  hideToolSkillPopup();
   renderSkillTeamList();
   var headEl=document.getElementById("skillTeamSkillsHead");
   var owner = (!skillAllMode && state.skillOwnerFilter)? botById(state.skillOwnerFilter) : null;
@@ -3556,6 +3582,9 @@ function skillDetailCloseHTML(){
 function skillDetailBottomHTML(){
   return '<button type="button" class="btn skill-detail-close-bottom">ウィンドウを閉じる</button>';
 }
+/* v2.1.0: ツール内スキル一覧では詳細をポップアップで開く */
+function showToolSkillPopup(){ var ov=document.getElementById("toolSkillOverlay"); if(ov && !ov.classList.contains("show")) ov.classList.add("show"); }
+function hideToolSkillPopup(){ var ov=document.getElementById("toolSkillOverlay"); if(ov) ov.classList.remove("show"); var pb=document.getElementById("toolSkillPopupBody"); if(pb) pb.innerHTML=""; }
 function closeSkillDetailWindow(cur){
   if(cur) cur._editing=false;
   state.selectedSkill=null; skillForeignSel=null; save(); renderSkills();
@@ -3567,9 +3596,9 @@ function bindSkillDetailClose(el, cur){
   });
 }
 function renderSkillDetail(){
-  var el= skillToolMode ? document.getElementById("toolSkillDetail") : document.getElementById("skillDetail");
+  var el= skillToolMode ? document.getElementById("toolSkillPopupBody") : document.getElementById("skillDetail");
   if(!el) return;
-  if(skillForeignSel){ renderForeignSkillDetail(el, skillForeignSel.skill, skillForeignSel.teamName); return; }
+  if(skillForeignSel){ renderForeignSkillDetail(el, skillForeignSel.skill, skillForeignSel.teamName); if(skillToolMode) showToolSkillPopup(); return; }
   /* チーム画面で他チームを見ている時は、今のチームの選択中スキルを横に出さない */
   if(!skillToolMode && !skillAllMode){
     var tdNow=skillTeamData(skillTeamId);
@@ -3577,8 +3606,9 @@ function renderSkillDetail(){
     if(!tdNow){ el.classList.add("is-empty"); el.classList.remove("is-open"); el.innerHTML='<div class="panel" style="padding:16px">'+esc(t_("skillSelectTeamPrompt"))+'</div>'; return; }
   }
   var s=state.skills.find(function(x){return x.id===state.selectedSkill;});
-  if(!s){ el.classList.add("is-empty"); el.classList.remove("is-open"); el.innerHTML= skillToolMode ? "" : '<div class="panel" style="padding:16px">'+t_("skSelectPrompt")+'</div>'; return; }
+  if(!s){ el.classList.add("is-empty"); el.classList.remove("is-open"); el.innerHTML= skillToolMode ? "" : '<div class="panel" style="padding:16px">'+t_("skSelectPrompt")+'</div>'; if(skillToolMode) hideToolSkillPopup(); return; }
   el.classList.remove("is-empty"); el.classList.add("is-open");
+  if(skillToolMode) showToolSkillPopup();
   var isDef=isDefaultSkill(s);
   if(isDef) s._editing=false;
   if(s._editing){ renderSkillEditor(el, s); return; }
@@ -3675,12 +3705,22 @@ document.getElementById("btnAddSkillManual").addEventListener("click", function(
 document.getElementById("btnAddSkillExt").addEventListener("click", function(){ openExtImport(); });
 document.getElementById("btnViewToolSkills").addEventListener("click", function(){
   skillToolMode=true; skillAllMode=false;
+  /* 一覧を開いた時点ではポップアップは出さない（カードを選んだ時だけ開く） */
+  state.selectedSkill=null; skillForeignSel=null; save();
   setView("skills");
   renderSkills();
   var ga=document.getElementById("toolSkillsArea"); if(ga) ga.scrollIntoView({block:"start"});
 });
 document.getElementById("btnBackToTeamSkills").addEventListener("click", function(){
-  skillToolMode=false; renderSkills();
+  skillToolMode=false; skillForeignSel=null; renderSkills();
+});
+/* ツール内スキル詳細ポップアップ：外側クリック／Escapeで閉じたら、カードの選択も解除する */
+var toolSkillOvEl=document.getElementById("toolSkillOverlay");
+if(toolSkillOvEl) toolSkillOvEl.addEventListener("click", function(e){ if(e.target===toolSkillOvEl) closeSkillDetailWindow(); });
+document.addEventListener("keydown", function(e){
+  if(e.key!=="Escape") return;
+  var ovEsc=document.getElementById("toolSkillOverlay");
+  if(ovEsc && ovEsc.classList.contains("show")) closeSkillDetailWindow();
 });
 
 /* ================= External skill import (URL / file / paste) ================= */
@@ -5083,7 +5123,7 @@ addSkillManual:{ja:"スキル一覧", en:"Skill List"},
 addSkillExt:{ja:"スキルをツールに追加", en:"Add skill to tool"},
 viewToolSkills:{ja:"ツール内のスキル一覧を見る", en:"View skills in this tool"},
 toolSkillsTitle:{ja:"ツール内のスキル一覧", en:"Skills in this tool"},
-toolSkillsSub:{ja:"このツールに保存されているすべてのスキルです。カードを押すと詳細が見られます。", en:"All skills saved in this tool. Tap a card to see its details."},
+toolSkillsSub:{ja:"このツールに保存されているすべてのスキルです。カードを押すと詳細がポップアップで開きます。", en:"All skills saved in this tool. Tap a card and its details open in a popup."},
 backToTeamSkills:{ja:"← チームのスキルに戻る", en:"← Back to team skills"},
 skillTeamSub:{ja:"チームを選ぶと、そのチームに組み込まれているスキルが横に表示されます。", en:"Pick a team to see the skills built into it, shown beside the list."},
 skillSelectTeamPrompt:{ja:"チームを選んでください", en:"Please select a team"},
